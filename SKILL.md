@@ -1,0 +1,346 @@
+---
+name: alix2d-whatif-history
+description: Make 16:9 2D/2.5D history "What If / Imagine you wake up in…" videos in the approved Alix style, on a CPU-only machine.
+---
+
+# Alix 2D history What If videos
+
+Follow this guide in order. The engine, characters and camera come from **AlixAutomation/What-If-Skill** (https://github.com/AlixAutomation/What-If-Skill). This kit uses only its 2D canvas mode. Do not switch to 3D: the target machine is weak.
+
+Before starting, watch `examples/egypt/whatif_egypt_alix_preview_720p.mp4` and read `examples/egypt/src/05_world.js` and `examples/egypt/src/10_film.js`. The 720p file is a preview of the approved full-HD Egypt render, which was too large to include in this repository. These are the approved reference. Reuse the engine and the structure, but write a new story and build new sets, costumes and props for every video.
+
+## 0. Install once
+
+Requirements: **Node.js 20 or newer**, **Google Chrome**, **FFmpeg** (ffmpeg and ffprobe on PATH), and **Python 3.9+** with faster-whisper and numpy.
+
+Windows PowerShell:
+```powershell
+winget install --id OpenJS.NodeJS.LTS -e
+winget install --id Google.Chrome -e
+winget install --id Gyan.FFmpeg -e
+winget install --id Python.Python.3.12 -e
+```
+Close and reopen PowerShell after installing so PATH updates. Then:
+```powershell
+Set-Location "D:\Video\Alix2D-WhatIf-Kit"
+npm install --prefix .\engine
+py -3 -m pip install faster-whisper numpy
+```
+The kit uses `playwright-core`, which drives the installed Chrome. You do not need to download a separate Playwright browser. Chrome is found automatically in its usual Windows locations. If it is installed elsewhere:
+```powershell
+$env:CHROME = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+```
+
+Linux/macOS: install the same tools, run `npm install --prefix engine`, and use `python3 -m pip install faster-whisper numpy`.
+
+If pip or PowerShell blocks something, do not change system security settings; run `npm.cmd` instead of `npm` if PowerShell refuses the npm script, or use a Python virtual environment.
+
+### Windows path rules
+- Put double quotes around every path, especially paths with spaces: `"D:\My Videos\egypt 01"`.
+- In PowerShell, set environment variables with `$env:CHROME = "..."`, not `CHROME=... command` or `export`.
+- Use the Node commands below. Do not rely on bash commands such as `cat src/*.js > web/shots.js`, trailing backslash line continuations, or `&` to launch parallel jobs.
+- In PowerShell 5.1, separate commands with `;` rather than `&&`.
+- Save text files as UTF-8. Do not create scripts with redirections that write UTF-16 in older PowerShell.
+
+## 1. Create a working project
+
+Run from the kit folder. Keep the kit itself clean and edit only the new project.
+
+PowerShell:
+```powershell
+$KIT = "D:\Video\Alix2D-WhatIf-Kit"
+$P   = "D:\Video\Viking Episode 01"
+node "$KIT\kit.mjs" new "$P"
+```
+A new project starts with simple placeholder shots in `src/05_world.js` and `src/10_film.js`. Replace both with original scenes for the episode.
+
+To reproduce the approved example instead:
+```powershell
+node "$KIT\kit.mjs" new "D:\Video\Egypt Test" --egypt
+```
+A new project is a copy of `engine/` and uses the dependencies installed in `engine/`. If you move the kit folder, run `node "$KIT\kit.mjs" link "$P"`. Alternatively run `npm install` inside the project itself.
+
+Linux: same commands with Linux paths, for example `node kit.mjs new "/tmp/my episode"`.
+
+## 2. Write the script
+
+Save only the narration to `<project>/script.txt`, UTF-8.
+
+- Original English, for a broad US history audience. **Second person: "you".**
+- About 150–170 spoken words for one minute. Generate the voice and measure it; Muse's natural pace may differ. The Egypt example is 169 words and 55.4 s with its placeholder voice.
+- **First frame: the main character is in tension**, in the middle of an action or problem. Never open on an empty landscape or an empty prop.
+- **Within 10 seconds:** land the premise. Where and when did you wake up, and what do you see, hear or smell? Follow the tension shot with the globe/map zoom-in.
+- **By about 0:20–0:30:** ask the story question that keeps the viewer watching.
+- Use concrete sensory period details: smells, sounds, textures, food, tools, weather.
+- **Be historically accurate.** Check clothing, technology, food, dates and architecture. Do not present popular myths as facts. Use cautious wording for estimates or disputed details.
+- No partisan framing and no "expert advice" persona. Write a distinct story for each episode.
+
+## 3. Voice, word alignment and lip sync
+
+1. Generate the narration with **Muse TTS at its default speed 1x** (Muse's standard pace). Use the channel's fixed male voice. Do not change the speed.
+2. Save the WAV as `<project>/voice/narration.wav` (Muse output is typically 24 kHz mono; other WAV formats are converted automatically). Include a short tail after the last word. The video length equals the audio length.
+3. Align the words:
+```powershell
+py -3 "$P\tools\prepare_voice.py" "$P" --model base.en
+```
+Linux: `python3 "$P/tools/prepare_voice.py" "$P" --model base.en`.
+
+The first run downloads the faster-whisper model and needs internet. The script matches the recognized words to `script.txt` and writes:
+- `voice/words.json`: array of `{"w": word, "s": start, "e": end}`, in seconds.
+- `voice/word_index.txt`: readable index list. In shot code, `T(i)` is the start of word `i` (zero-based), and `TE(i)` is its end.
+- `web/words.js`: `WT`, `WE`, `DUR`.
+- `web/env.js`: 60 Hz mouth envelope used for lip sync.
+
+Use `--reuse` to rebuild `words.js` and `env.js` from an existing `voice/words.json` without transcribing again.
+
+Only the narrator on the globe/map uses automatic lip sync, through `presenter()`. In story scenes the hero is a character and does not narrate on camera. For a short quoted line by another character, use `...say(T(i), TE(j))`.
+
+## 4. Build the film
+
+Project files are joined in filename order into `web/shots.js`:
+- `src/00_head.js`: imports and helpers. Keep it.
+- `src/05_world.js`: **new** costumes, sets and props.
+- `src/10_film.js`: **new** cast and shots.
+- `src/99_play.js`: camera and transition engine. Keep it.
+
+Do not put backups or notes with numbered `.js` names in `src/`; they would be included and cause duplicate-name errors. Always edit `src/`, never `web/shots.js`. Build with:
+```powershell
+node "$KIT\kit.mjs" build "$P"
+```
+The preview and render commands also rebuild automatically.
+
+### Visual rules
+- Flat 2D characters with **ink-black round heads**, drawn facial features, simple mitten hands and soft contact shadows. Use the built-in rig in `web/rig.js`. Do not replace them with AI images or 3D models.
+- Keep the main character consistent in every shot by reusing one character object.
+- Draw with code. Do not make the video from AI-generated still images.
+- **Cuts every 1.5–3 seconds**, about **25–35 shots per minute**. Mostly hard cuts on word boundaries, with a special transition roughly every 3–5 shots.
+- Vary wide, full, medium, close-up and insert shots. Every shot should contain the character or the action being narrated.
+- Crowds: 4–6 individually varied people in the middle ground, with different heights, depths, expressions and poses.
+- **No captions, subtitles, HUD labels or floating explanations.** Only small diegetic text written on an object in the scene (a shop sign, a clock face). The globe intro may show the place name, as in the approved example.
+- **No channel branding**, logos, watermarks or subscribe graphics.
+
+### Costumes
+Pattern: `egyptian(seed, role)` and the `HERO` override in `examples/egypt/src/05_world.js`. Start from `extra(seed)` and override clothing:
+```javascript
+function viking(seed, role = 'farmer') {
+  const b = extra(seed + 40);
+  return {
+    ...b,
+    age: b.age === 'kid' ? 'adult' : b.age,
+    top: { kind: 'tunic', col: role === 'leader' ? '#8a3a32' : '#6f7f68', belt: '#5a3a22' },
+    legs: { kind: 'pants', col: '#5b5046' },
+    shoes: { kind: 'boot', col: '#4a3020' },
+    acc: [],            // e.g. 'headband', 'scarf', 'cap', 'necklace', 'backpack'
+    band: '#a8743e'
+  };
+}
+HERO = { ...viking(1), top: { kind: 'tunic', col: '#3f78a8', belt: '#c99a3a' }, acc: ['headband'], band: '#2e8b8a' };
+```
+Available tops include `tunic`, `toga`, `fur`, `hide`, `apron`, `coat`, `dress`, `shirt`, `vest`, `jacket`. Legs include `bare`, `pants`, `shorts`, `skirt`, `furskirt`. Shoes include `sandal`, `bare`, `wrap`, `boot`. Set `hat: '#color'` when using `cap`. Build crowds with different seeds: `[1,2,3,4,5,6].map(s => viking(s * 11))`. See `web/rig.js` for more options.
+
+### Sets and parallax
+Pattern: `gizaVillage()`, `gizaRamp()` and `gizaBakery()` in the same file. The ground line is usually `y = 0`; negative y goes upward. Characters stand on the ground at about `y = 120` to `180`.
+
+```javascript
+function myVillage(o = {}) {
+  ST.tint = o.tod === 'sunset' ? '#d98f6a' : null;   // set explicitly; begin() resets each shot
+  dof(o.dof || 0);
+  back(() => { P.rr(-4000,-2600,8000,2700,0); vgrad(-2600,0,'#2b6cb0','#d6d4be'); ell(800,-1000,120,120,'#fff4cc'); }, { par: 0.2 }); // sky
+  back(() => { /* distant mountains, landmark */ }, { par: 0.45 });
+  back(() => { /* buildings */ }, { par: 0.88 });
+  back(() => { P.rr(-4000,-10,8000,1300,0); vgrad(-10,900,'#d8ba88','#b5905c'); }, { par: 1.0 });
+  if (o.fg !== false) front(() => { ell(-1280,320,260,180,'#4a6b3a'); }, { par: 1.25, blur: 12 });
+  rays(-1000,-1500,0.5,5,2200,'#fff2c4',0.14,U);
+}
+```
+- `back(fn, {par})`: background, drawn before characters.
+- `put(y, fn)`: object standing on the ground. Use its ground/feet y as the depth. Characters use `actor()`, which sorts itself the same way. Larger y is nearer.
+- `front(fn, {par, blur})`: blurred foreground at the frame edges. Do not cover faces.
+- `glowL(fn)`: light sources, e.g. `glowL(() => glow(x, y, 260, '#ff9c3b', 0.45))`.
+- Make every set much wider than the screen (extend to about x = ±3000) so camera moves never reveal an edge.
+
+### Props
+Pattern: `clayJar()`, `limestoneSledge()`, `breadOven()` and `mudbrickHouse()`. Write a function that saves and restores the transform, draws around a ground origin, and registers depth:
+```javascript
+function crate(x, y, s = 1) {
+  put(y, () => {
+    g.save(); g.translate(x, y); g.scale(s, s);
+    cshadow(0, 4, 120, 0.28);
+    rr(-60, -100, 120, 100, 5, '#8f633c');
+    line([[-50,-80],[50,-80]], 4, '#6e4626');
+    g.restore();
+  });
+}
+```
+Drawing helpers: `rr(x,y,w,h,r,color)`, `ell(x,y,rx,ry,color)`, `poly([[x,y],...],color)`, `blob([[x,y],...],color)`, `line([[x,y],...],width,color)`, `curve(start,control,end,width,color)`, `vgrad(y0,y1,c0,c1)`, `shade(color,k)`, `rgba(color,a)`, `glow(x,y,r,color,a)`. Diegetic text: `text('BAKERY', x, y, 34, '#f2dfb8')`, drawn inside the prop.
+
+### Characters in a shot
+```javascript
+actor(HERO, -160, 175, {
+  view: 0.5,                       // -1 facing left, 0 front, 1 facing right
+  expr: ex([[a, 'neutral'], [T(31), 'wow']]),
+  armL: 'relax',
+  armR: [[a, 'down'], [T(31), 'point']],
+  headTilt: -0.06,
+  s: 1
+});
+
+const w = walkTo(HERO, -540, -140, a, { speed: 190, endView: 0.5 });
+actor(HERO, w.x, 175, { walk: w.walk, view: w.view, expr: 'happy' });
+```
+Expressions: `neutral, happy, joy, laugh, angry, furious, worried, sad, cry, shock, scared, wow, sleepy, suspicious, annoyed, determined, think, dizzy, smug, nervous, skeptical, grin, grimace, tired`. Arm poses include `down, relax, point, show, open, hold, carry, cross, hip, think, face, clap, cheer`. Check `web/rig.js` if a different pose does not show as expected.
+
+## 5. Camera kit
+
+`shot(startTime, camera, drawFunction, options)`. Wrap each shot in `{ const a = T(i); shot(a, ...); }`. `T(i)` times are absolute seconds. `U` inside a draw function is the current absolute time. `p` is progress through the shot, 0 to 1. Maximum zoom is 3.
+
+Framing presets: `fr('wide' | 'full' | 'medium' | 'close', x, y, s)`, where x, y are the character's feet.
+
+| Move | Code |
+|---|---|
+| Globe/map intro | See the example below. Camera must be `null`. |
+| Whip arrival | `shot(a, camera, draw, { tr: 'whip' })`; add `dir: -1` to reverse. |
+| Dolly push with blurred crowd | `shot(a, { x:-300, y:-300, z:1.05, to:{ x:-300, y:-330, z:1.75 } }, () => { myVillage({ dof: 2 + 6 * smooth(clamp((U-a)/2)) }); /* actors */ });` |
+| Parallax track | `shot(a, (u,p) => ({ x: lerp(-420, 320, smooth(p)), y:-380, z:1.05 }), draw);` Use a multi-layer set. |
+| Rack focus | Change `dof()` during the shot: `myVillage({ dof: 3 + 6 * smooth(clamp((U-a)/2.0)) });` Reverse the values to pull focus toward the background. |
+| Close-up punch-in | `shot(a, fr('close', x, 175), draw, { tr:'push', punch:[[T(i), 0.08]] });` |
+| Impact shake | `{ shake:[[T(i), 0.4, 9]] }` = time, duration in seconds, strength. Use only for impacts. |
+| Handheld drift | On by default. Add `drift: 1.4` for more or `drift: 0` to lock the camera. |
+
+Other transitions: `cut`, `fade`, `flash`, `push`, `iris`, `zoom`, `ink`, `blinds`, `leak`, `page`, `object`. Use `leak` or `fade` for a change of time of day.
+
+Globe intro:
+```javascript
+shot(a, null, () => {
+  MAP.map({
+    t0: a, style: 'globe',
+    cam: [[a, { at: [-10, 24], zoom: 0.95 }],
+          [a + 1.2, { at: [31.1, 29.98], zoom: 2.15, dur: 1.2 }]], // [longitude, latitude]
+    highlight: [{ c: 'Egypt', t0: a + 1.2, col: '#ffd23f', label: false }],
+    cities: [{ at: 'Cairo', cap: 1, t0: a + 1.2 }],
+    traffic: { ships: 3, planes: 0, cars: 0, people: 0 }
+  });
+  presenter(a + 0.08, a + 4, { side: 'L', expr: () => 'wow' });
+}, { tr: 'cut' });
+```
+See the comment above `map()` in `web/maps.js` for routes and other styles. The approved Egypt example also passes a map `title`; you can omit the title and keep only the highlighted location if you want strictly diegetic text.
+
+Set the overall look at the top of `05_world.js`: `PROD.pack = 'history'; PROD.grade = 'golden';`.
+
+## 6. Music, sound effects and loudness
+
+Use only free local audio or procedural sound. No paid assets.
+
+The generic mixer creates a quiet procedural music bed and adds effects listed in an optional `<project>/sound.json`:
+```json
+{
+  "musicDb": -17,
+  "sfx": [
+    { "word": 4, "name": "thud", "db": -11 },
+    { "t": 2.04, "name": "whoosh_air_short", "db": -13 },
+    { "t": 12.5, "file": "voice/free-door.wav", "db": -14 }
+  ]
+}
+```
+- `word` uses the same zero-based index as `T(i)`; `t` is absolute seconds.
+- Built-in effects: `whoosh_in`, `whoosh_air`, `whoosh_air_short`, `whip`, `thud`, `boom`, `impact_big`, `ding_land`, `pop0`–`pop2`, `crash`, `swish0`–`swish2`. See `tools/sfx_synth.mjs`.
+- To use a free local music file, add `"music": "voice/music.wav"`. Set `"music": false` for no music.
+- Use effects sparingly. Do not add a whoosh to every cut.
+
+```powershell
+node "$P\tools\mix_audio.mjs" "$P"
+ffmpeg -hide_banner -nostats -i "$P\out\mix.wav" -af ebur128 -f null -
+```
+The mixer uses two-pass loudness normalization to **about −14 LUFS**, true peak −1.5 dBTP. Check the final integrated loudness (I) in the `ebur128` summary; it should be between about −15 and −13 LUFS.
+
+The original approved Egypt mixer is `examples/egypt/tools/mix_audio.mjs`. A project created with `--egypt` copies it to `tools/mix_egypt.mjs`:
+```powershell
+node "$P\tools\mix_egypt.mjs" "$P\voice\narration.wav" "$P\voice\words.json" "$P\out\mix.wav"
+```
+Its music sections and effect cues are timed specifically to the Egypt script.
+
+## 7. Preview and QC before the full render
+
+```powershell
+node "$KIT\kit.mjs" preview "$P"
+```
+This renders frame 0 and the middle of every shot into `out/preview/`, plus `out/preview_sheet.jpg` and `out/preview/shots.txt`. Open the contact sheet and inspect full-size images wherever something looks wrong. For extra frames:
+```powershell
+cd "$P"
+node .\render.mjs ".\out\check" "0,45,120"
+cd "$KIT"
+```
+Enter comma-separated frame numbers without spaces.
+
+### QC checklist
+- [ ] **Broken bodies:** every character has a complete torso and connected arms and legs. If bodies disappear, check the `innerShade` patch.
+- [ ] **Clipping:** characters and props do not pass through each other, walls or the ground; no black edges appear during camera moves.
+- [ ] **Floating props:** objects rest on the ground or furniture and have contact shadows. Held objects touch the hands; ropes meet hands and loads.
+- [ ] **Small characters in wide shots:** the main subject is still readable. Raise camera zoom (usually 1.0 or higher) or move the character closer.
+- [ ] **Empty frames:** no frame is blank, black, or a transition showing an empty set.
+- [ ] **Cropped heads:** heads stay inside the frame unless a deliberate close insert hides the whole head.
+- [ ] Foreground blur does not hide the main character.
+- [ ] First frame shows tension; hook within 10 s; story question by 0:20–0:30.
+- [ ] No captions or branding; historical details match the period.
+
+Fix problems and preview again before rendering the full video.
+
+## 8. Final render, join and encode
+
+Default: **4 parallel chunk workers**, **1920x1080**, **30 fps**, **without swiftshader**.
+
+```powershell
+node "$KIT\kit.mjs" render "$P" --workers 4
+```
+The command builds the film, splits all frames across workers, checks that no frame is missing, joins the frames with `out/mix.wav`, encodes H.264/AAC (`yuv420p`, fast start), and writes:
+- `out/final.mp4`
+- `out/frame_sheet.jpg`
+- `out/render_timing.txt`
+
+Options:
+- `--start 0 --end 89`: render only part of the film (90 frames = 3 seconds).
+- `--resume`: keep existing frames after an interruption. Do not resume after changing the visuals; delete the old frames by running without `--resume`.
+- `--audio "D:\path\mix.wav"`: use another audio file.
+- `--workers 2`: use fewer workers if the PC runs out of memory. Dropping below 4 is safe; playback speed of the video does not change.
+
+Manual equivalent for a short range, from the project folder:
+```powershell
+node .\build.mjs
+$jobs = @()
+$jobs += Start-Process node -ArgumentList 'render.mjs','frames','0-22' -WorkingDirectory $P -NoNewWindow -PassThru
+$jobs += Start-Process node -ArgumentList 'render.mjs','frames','23-45' -WorkingDirectory $P -NoNewWindow -PassThru
+$jobs += Start-Process node -ArgumentList 'render.mjs','frames','46-67' -WorkingDirectory $P -NoNewWindow -PassThru
+$jobs += Start-Process node -ArgumentList 'render.mjs','frames','68-89' -WorkingDirectory $P -NoNewWindow -PassThru
+$jobs | Wait-Process
+ffmpeg -y -framerate 30 -start_number 0 -i ".\frames\f%04d.jpg" -i ".\out\mix.wav" -map 0:v -map 1:a -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -t 3 -movflags +faststart ".\out\manual.mp4"
+```
+Prefer `kit.mjs`, which handles errors and missing frames.
+
+After encoding, check `ffprobe` output and look at the final contact sheet:
+```powershell
+ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,r_frame_rate -of compact "$P\out\final.mp4"
+```
+JPEG frames use a lot of disk space. Delete only the project's `frames/` folder after the final video is approved.
+
+## 9. Measured speed
+
+Approved Egypt clip on the Linux test box (8 CPU cores, no GPU used): 55.43 s of video, 1,663 frames, 4 parallel workers, no swiftshader.
+- Frame rendering: **211.78 s = 3.82 min per video minute**.
+- Including audio mixing and encoding: **246.01 s = 4.44 min per video minute** (about **4.4**).
+
+Earlier Alix render with the old swiftshader flags: 35.3 min per video minute with 4 workers. Your Windows PC may be slower or faster than the test box; time a short range to estimate it.
+
+For an 8–20 minute episode, split the story into chapter-sized projects, render each chapter, and join the finished chapter videos. This limits memory, disk use and lost work if one render fails.
+
+## 10. Known pitfalls
+
+- **Never enable swiftshader.** Do not add `--use-angle=swiftshader`, `--enable-unsafe-swiftshader` or `--ignore-gpu-blocklist`. They make this 2D canvas render many times slower.
+- **Keep `innerShade()` disabled** in `web/core.js`. In Chrome 157 its even-odd shadow fill erased character bodies, leaving only heads and arms. The patch makes clothing slightly flatter but keeps bodies intact. Do not restore the duplicate unpatched files from elsewhere.
+- If you edit `web/shots.js`, the next build overwrites it. Edit `src/`.
+- All files in `src/` share one scope. Give every top-level function and constant a unique name.
+- `curve()` takes three points: start, control, end. The Egypt palm-tree helper passes an extra array as its first argument; the approved image still renders, but use the documented three-point form in new code.
+- The Egypt example has a few known framing flaws: in shot 21 the water-pourer's head is cropped at the top, and some ropes end in front of or behind characters. Match its style, but avoid repeating those flaws.
+- Frame files are padded to at least 4 digits. The supplied renderer and encoder use the same naming; split very long videos into chapters.
+- If the page fails to load, read the `ERR` line printed by the renderer. A missing favicon is harmless.
+- If Chrome is not found after installation, set `CHROME` to the full executable path.
+- If you change the voice, rerun word alignment and check every shot's `T(i)`.

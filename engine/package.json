@@ -1,0 +1,17 @@
+{
+  "name": "alix2d-whatif-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Patched 2D engine from AlixAutomation/What-If-Skill",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

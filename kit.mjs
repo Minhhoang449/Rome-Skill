@@ -1,0 +1,179 @@
+// Cross-platform helper (Windows PowerShell, Linux, macOS). Run from anywhere.
+// node kit.mjs new <project> [--egypt]      create a working project
+// node kit.mjs link <project>               point an existing project at this kit after moving it
+// node kit.mjs build <project>
+// node kit.mjs preview <project>            one still near the middle of every shot + contact sheet
+// node kit.mjs render <project> [--start 0] [--end 89] [--workers 4] [--resume]
+import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
+import { spawn, spawnSync } from 'child_process';
+
+const KIT = path.dirname(fileURLToPath(import.meta.url));
+const ENGINE = path.join(KIT, 'engine');
+const [cmd, target, ...rest] = process.argv.slice(2);
+const FF = process.env.FFMPEG || 'ffmpeg';
+const opt = (k, d) => { const i = rest.indexOf('--' + k); return i < 0 ? d : rest[i + 1]; };
+const has = k => rest.includes('--' + k);
+function die(m) { console.error(m); process.exit(1); }
+if (!cmd || !target) die('usage: node kit.mjs new|link|build|preview|render <project> [options]');
+const P = path.resolve(target);
+const frameFile = (dir, f) => path.join(dir, 'f' + String(f).padStart(4, '0') + '.jpg');
+
+function run(exe, args, cwd = P) {
+  const r = spawnSync(exe, args, { cwd, stdio: 'inherit', windowsHide: true });
+  if (r.error) die('Could not run ' + exe + ': ' + r.error.message);
+  if (r.status !== 0) die(exe + ' failed with exit code ' + r.status);
+}
+function runQuiet(exe, args) {
+  return spawnSync(exe, args, { cwd: P, encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 28 });
+}
+function link() {
+  fs.writeFileSync(path.join(P, 'kit-location.json'), JSON.stringify({ engine: ENGINE }, null, 2));
+}
+function duration() {
+  const s = fs.readFileSync(path.join(P, 'web', 'words.js'), 'utf8');
+  const m = s.match(/DUR\s*=\s*([\d.]+)/);
+  if (!m) die('No DUR in web/words.js');
+  return Number(m[1]);
+}
+function build() { run(process.execPath, [path.join(P, 'build.mjs'), P]); }
+
+async function shotTimes() {
+  const { findChrome, loadChromium } = await import(pathToFileURL(path.join(P, 'platform.mjs')).href);
+  const http = await import('http');
+  const root = path.join(P, 'web');
+  const mime = { js:'text/javascript', html:'text/html', png:'image/png', json:'application/json', ttf:'font/ttf' };
+  const srv = http.createServer((q, s) => {
+    const p = path.join(root, decodeURIComponent(q.url.split('?')[0]));
+    if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { s.writeHead(404); return s.end(); }
+    s.writeHead(200, { 'Content-Type': mime[path.extname(p).slice(1)] || 'application/octet-stream' });
+    fs.createReadStream(p).pipe(s);
+  }).listen(0, '127.0.0.1');
+  await new Promise(r => srv.on('listening', r));
+  const browser = await loadChromium(P).launch({ executablePath: findChrome(), args: [] });
+  try {
+    const pg = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+    await pg.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
+    await pg.waitForFunction(() => window.ready || window.err, null, { timeout: 180000 });
+    const info = await pg.evaluate(() => ({ shots: window.SHOTS, total: window.TOTAL, err: window.err }));
+    if (info.err) throw new Error(info.err);
+    return info;
+  } finally { await browser.close(); srv.close(); }
+}
+
+async function sheetFrom(files, dest) {
+  // Build a contact sheet with ffmpeg without any text filter dependency.
+  const tmp = path.join(P, 'out', '.sheet');
+  fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
+  files.forEach((f, i) => fs.copyFileSync(f, path.join(tmp, 's' + String(i).padStart(4, '0') + '.jpg')));
+  const cols = Math.min(6, files.length), rows = Math.ceil(files.length / cols);
+  run(FF, ['-v','error','-y','-framerate','1','-i',path.join(tmp,'s%04d.jpg'),'-vf','scale=480:270,tile=' + cols + 'x' + rows,'-frames:v','1','-q:v','3',dest]);
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log('contact sheet: ' + dest);
+}
+async function preview() {
+  build();
+  const info = await shotTimes();
+  const dir = path.join(P, 'out', 'preview');
+  fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  const frames = info.shots.map((t, i) => {
+    const end = i + 1 < info.shots.length ? info.shots[i + 1] : duration();
+    return Math.min(info.total - 1, Math.floor((t + end) / 2 * 30));
+  });
+  if (!frames.includes(0)) frames.unshift(0);
+  run(process.execPath, [path.join(P, 'render.mjs'), dir, frames.join(',')]);
+  const lines = info.shots.map((t, i) => {
+    const end = i + 1 < info.shots.length ? info.shots[i + 1] : duration();
+    return 'shot ' + (i + 1) + ': ' + t.toFixed(2) + '-' + end.toFixed(2) + ' s (' + (end - t).toFixed(2) + ' s)';
+  });
+  fs.writeFileSync(path.join(P, 'out', 'preview', 'shots.txt'), 'Contact sheet order, left to right, top to bottom: frame 0, then the middle of each shot.\n' + lines.join('\n') + '\n');
+  await sheetFrom(frames.map(f => frameFile(dir, f)), path.join(P, 'out', 'preview_sheet.jpg'));
+  console.log(lines.join('\n'));
+}
+
+async function renderAll() {
+  build();
+  const total = Math.round(duration() * 30);
+  const start = Number(opt('start', 0));
+  const end = Math.min(total - 1, Number(opt('end', total - 1)));
+  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start) die('Invalid frame range');
+  const count = end - start + 1;
+  const workers = Math.max(1, Math.min(count, Number(opt('workers', 4))));
+  const full = start === 0 && end === total - 1;
+  const dir = path.join(P, full ? 'frames' : 'frames-preview-range');
+  const resume = has('resume');
+  if (!resume) fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true }); fs.mkdirSync(path.join(P, 'out'), { recursive: true });
+
+  // Find audio before spending time on frames. A missing full-length mix is an error for full renders.
+  const audio = path.resolve(P, opt('audio', path.join('out', 'mix.wav')));
+  if (!fs.existsSync(audio) && !has('silent')) die('Audio not found: ' + audio + '. Mix audio first (see SKILL.md), pass --audio <file>, or pass --silent.');
+
+  const t0 = Date.now();
+  console.log('Rendering frames ' + start + '-' + end + ' (' + count + ') with ' + workers + ' workers, 1920x1080, 30 fps, no swiftshader.');
+  const jobs = [];
+  for (let i = 0; i < workers; i++) {
+    const a = start + Math.floor(i * count / workers), b = start + Math.floor((i + 1) * count / workers) - 1;
+    jobs.push(new Promise(resolve => {
+      const env = { ...process.env }; delete env.RESUME; if (resume) env.RESUME = '1';
+      const ch = spawn(process.execPath, [path.join(P, 'render.mjs'), dir, a + '-' + b], { cwd: P, env, windowsHide: true });
+      ch.stdout.on('data', d => process.stdout.write('[worker ' + i + '] ' + d));
+      ch.stderr.on('data', d => process.stderr.write('[worker ' + i + '] ' + d));
+      ch.on('error', e => { console.error(e); resolve(1); });
+      ch.on('close', c => resolve(c ?? 1));
+    }));
+  }
+  const codes = await Promise.all(jobs);
+  if (codes.some(c => c !== 0)) die('A render worker failed: ' + codes.join(',') + '. Fix the error and rerun with --resume.');
+  const missing = []; for (let f = start; f <= end; f++) if (!fs.existsSync(frameFile(dir, f))) missing.push(f);
+  if (missing.length) die('Missing ' + missing.length + ' frames; first missing: ' + missing[0]);
+  const frameSec = (Date.now() - t0) / 1000;
+
+  const name = opt('out', full ? 'final.mp4' : 'range_' + start + '_' + end + '.mp4');
+  const dest = path.resolve(P, 'out', name);
+  const videoSec = count / 30;
+  const args = ['-v','error','-y','-framerate','30','-start_number',String(start),'-i',path.join(dir,'f%04d.jpg')];
+  if (fs.existsSync(audio) && !has('silent')) {
+    if (start > 0) args.push('-ss', String(start / 30));
+    args.push('-i', audio, '-map','0:v:0','-map','1:a:0','-c:a','aac','-b:a','192k','-af','apad');
+  } else args.push('-map','0:v:0');
+  args.push('-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-t',videoSec.toFixed(3),'-movflags','+faststart',dest);
+  run(FF, args);
+  const totalSec = (Date.now() - t0) / 1000;
+  const timing = [
+    'workers: ' + workers,
+    'frames: ' + count + ' (' + start + '-' + end + ')',
+    'video_duration_s: ' + videoSec.toFixed(2),
+    'frame_render_wall_s: ' + frameSec.toFixed(2),
+    'total_wall_incl_encode_s: ' + totalSec.toFixed(2),
+    'render_min_per_video_min_frames_only: ' + (frameSec / videoSec).toFixed(2),
+    'render_min_per_video_min_total: ' + (totalSec / videoSec).toFixed(2)
+  ].join('\n') + '\n';
+  fs.writeFileSync(path.join(P, 'out', full ? 'render_timing.txt' : 'range_timing.txt'), timing);
+  console.log(timing + 'video: ' + dest);
+  const picked = []; const n = Math.min(count, 36);
+  for (let i = 0; i < n; i++) picked.push(start + Math.min(count - 1, Math.floor((i + 0.5) * count / n)));
+  await sheetFrom(picked.map(f => frameFile(dir, f)), path.join(P, 'out', full ? 'frame_sheet.jpg' : 'range_sheet.jpg'));
+}
+
+if (cmd === 'new') {
+  if (fs.existsSync(P) && fs.readdirSync(P).length) die('Target already exists and is not empty: ' + P);
+  fs.mkdirSync(P, { recursive: true });
+  fs.cpSync(ENGINE, P, { recursive: true, filter: src => !src.split(path.sep).includes('node_modules') });
+  fs.mkdirSync(path.join(P, 'voice'), { recursive: true }); fs.mkdirSync(path.join(P, 'out'), { recursive: true });
+  if (has('egypt')) {
+    const ex = path.join(KIT, 'examples', 'egypt');
+    for (const f of fs.readdirSync(path.join(ex, 'src'))) fs.copyFileSync(path.join(ex, 'src', f), path.join(P, 'src', f));
+    fs.copyFileSync(path.join(ex, 'voice', 'words.js'), path.join(P, 'web', 'words.js'));
+    fs.copyFileSync(path.join(ex, 'voice', 'env.js'), path.join(P, 'web', 'env.js'));
+    fs.copyFileSync(path.join(ex, 'voice', 'words.json'), path.join(P, 'voice', 'words.json'));
+    fs.copyFileSync(path.join(ex, 'voice', 'narration.wav'), path.join(P, 'voice', 'narration.wav'));
+    fs.copyFileSync(path.join(ex, 'script.txt'), path.join(P, 'script.txt'));
+    fs.copyFileSync(path.join(ex, 'tools', 'mix_audio.mjs'), path.join(P, 'tools', 'mix_egypt.mjs'));
+  }
+  link(); build();
+  console.log('Project ready: ' + P);
+} else if (cmd === 'link') { link(); build(); console.log('Linked to ' + ENGINE); }
+else if (cmd === 'build') build();
+else if (cmd === 'preview') await preview();
+else if (cmd === 'render') await renderAll();
+else die('Unknown command: ' + cmd);
