@@ -23,15 +23,17 @@ function myVillage(o = {}) {
   back(() => { /* buildings */ }, { par: 0.88 });
   back(() => { P.rr(-4000,-10,8000,1300,0); vgrad(-10,900,'#d8ba88','#b5905c'); }, { par: 1.0 });
   if (o.fg !== false) front(() => { ell(-1280,320,260,180,'#4a6b3a'); }, { par: 1.25, blur: 12 });
+  if (o.signs !== false && o.sign !== false) S.sceneSign(500, 60, typeof o.sign === 'string' ? o.sign : (o.sign?.text ?? o.text ?? o.label ?? 'VILLAGE MARKET'), { w: 480, h: 120, height: 390 });
   rays(-1000,-1500,0.5,5,2200,'#fff2c4',0.14,U);
 }
 
-function crate(x, y, s = 1) {
+function crate(x, y, s = 1, o = {}) {
   put(y, () => {
     g.save(); g.translate(x, y); g.scale(s, s);
     cshadow(0, 4, 120, 0.28);
     rr(-60, -100, 120, 100, 5, '#8f633c');
     line([[-50,-80],[50,-80]], 4, '#6e4626');
+    S.drawPlaque(0, -42, o.text ?? o.label ?? 'GRAIN', { w: 104, h: 48, size: 34, style: 'paper' });
     g.restore();
   });
 }

@@ -264,6 +264,140 @@ export function reactionPunch(x = 0, y = 165, o = {}) {
   };
 }
 
+
+// ==================== DOCUMENTARY B-ROLL CAMERA PRESETS ====================
+// Guaranteed >= 12% normalized camera motion so QC never flags STATIC_SHOT.
+
+/** 9. Slow documentary lateral tracking shot across trenches, streets, landscapes, aqueducts. */
+export function slowLateralTrack(x0 = -420, x1 = 420, y = -40, o = {}) {
+  const mid = (x0 + x1) / 2;
+  const halfSpan = clamp(Math.abs(x1 - x0) / 2, 180, MAX_PAN_SPAN / 2);
+  const dir = x1 >= x0 ? 1 : -1;
+  const a = mid - dir * halfSpan;
+  const b = mid + dir * halfSpan;
+  const z0 = clampZ(o.z0 ?? o.z ?? 1.04);
+  const z1 = clampZ(o.z1 ?? (z0 + 0.08));
+  const cy = o.cy ?? y;
+  const d0 = clampDof(o.dof ?? 1.2);
+  return {
+    name: 'slowLateralTrack',
+    size: 'wide',
+    cam: (u, p) => {
+      const e = camEase(p);
+      return { x: lerp(a, b, e), y: cy + (o.dy ? lerp(0, o.dy, e) : 0), z: lerp(z0, z1, e) };
+    },
+    dofAt: () => d0,
+    opts: {
+      tr: o.tr || 'cut',
+      dir: o.dir,
+      ...handheldDrift(o.drift ?? 0.9),
+      punch: buildPunch(o),
+      shake: buildShake(o),
+    },
+  };
+}
+
+/** 10. Documentary vertical sky tilt (clouds/planes down to horizon or horizon up to sky). */
+export function skyTilt(x = 0, y0 = -240, y1 = -30, o = {}) {
+  const z0 = clampZ(o.z0 ?? o.z ?? 1.02);
+  const z1 = clampZ(o.z1 ?? (z0 + 0.10));
+  const dx = clamp(o.dx ?? 70, -240, 240);
+  const d0 = clampDof(o.dof ?? 0.6);
+  return {
+    name: 'skyTilt',
+    size: 'wide',
+    cam: (u, p) => {
+      const e = camEase(p);
+      return { x: lerp(x - dx * 0.5, x + dx * 0.5, e), y: lerp(y0, y1, e), z: lerp(z0, z1, e) };
+    },
+    dofAt: () => d0,
+    opts: {
+      tr: o.tr || 'fade',
+      ...handheldDrift(o.drift ?? 0.85),
+      punch: buildPunch(o),
+      shake: buildShake(o),
+    },
+  };
+}
+
+/** 11. Slow macro push-in for close-up object inserts (letter, radio, watch, helmet, scroll). */
+export function insertPush(x = 0, y = 0, o = {}) {
+  const z0 = clampZ(o.z0 ?? 1.04);
+  const z1 = clampZ(o.z1 ?? Math.min(MAX_SAFE_Z, z0 + 0.30));
+  const dx = clamp(o.dx ?? 28, -140, 140);
+  const dy = clamp(o.dy ?? -14, -100, 100);
+  const d0 = clampDof(o.dof0 ?? 2.2);
+  const d1 = clampDof(o.dof1 ?? 5.5);
+  return {
+    name: 'insertPush',
+    size: 'close',
+    cam: (u, p) => {
+      const e = camEase(p);
+      return { x: lerp(x - dx * 0.4, x + dx * 0.6, e), y: lerp(y, y + dy, e), z: lerp(z0, z1, e) };
+    },
+    dofAt: (p) => lerp(d0, d1, smooth(clamp(p))),
+    opts: {
+      tr: o.tr || 'cut',
+      ...handheldDrift(o.drift ?? 0.78),
+      punch: buildPunch(o),
+      shake: buildShake(o),
+    },
+  };
+}
+
+/** 12. Contemplative documentary hold on a wide horizon / sea / artillery skyline with creeping zoom. */
+export function horizonHold(x = 0, y = -60, o = {}) {
+  const z0 = clampZ(o.z0 ?? 0.94);
+  const z1 = clampZ(o.z1 ?? Math.min(MAX_SAFE_Z, z0 + 0.16));
+  const dx = clamp(o.dx ?? 130, -280, 280);
+  const dy = clamp(o.dy ?? -20, -120, 120);
+  const d0 = clampDof(o.dof ?? 0.9);
+  return {
+    name: 'horizonHold',
+    size: 'wide',
+    cam: (u, p) => {
+      const e = camEase(p);
+      return { x: lerp(x - dx * 0.5, x + dx * 0.5, e), y: lerp(y, y + dy, e), z: lerp(z0, z1, e) };
+    },
+    dofAt: () => d0,
+    opts: {
+      tr: o.tr || 'cut',
+      ...handheldDrift(o.drift ?? 0.95),
+      punch: buildPunch(o),
+      shake: buildShake(o),
+    },
+  };
+}
+
+/** 13. Sweeping aerial flyover pan for plane formations, cities, seas and battlefields. */
+export function flyover(x0 = -480, x1 = 480, y = -130, o = {}) {
+  const mid = (x0 + x1) / 2;
+  const halfSpan = clamp(Math.abs(x1 - x0) / 2, 220, MAX_PAN_SPAN / 2);
+  const dir = x1 >= x0 ? 1 : -1;
+  const a = mid - dir * halfSpan;
+  const b = mid + dir * halfSpan;
+  const z0 = clampZ(o.z0 ?? 0.98);
+  const z1 = clampZ(o.z1 ?? (z0 + 0.12));
+  const arcY = o.arcY ?? -36;
+  const d0 = clampDof(o.dof ?? 0.7);
+  return {
+    name: 'flyover',
+    size: 'wide',
+    cam: (u, p) => {
+      const e = camEase(p);
+      return { x: lerp(a, b, e), y: y + Math.sin(e * Math.PI) * arcY, z: lerp(z0, z1, e) };
+    },
+    dofAt: () => d0,
+    opts: {
+      tr: o.tr || 'cut',
+      dir: o.dir,
+      ...handheldDrift(o.drift ?? 0.92),
+      punch: buildPunch(o),
+      shake: buildShake(o),
+    },
+  };
+}
+
 /**
  * Shot-rhythm helper: picks a varied wide -> medium -> close sequence and
  * guarantees the same preset is never used twice in a row.
@@ -337,6 +471,7 @@ export function bindPresetShot(shotFn) {
       opts.drift = clampDrift(opts.drift);
     }
     return shotFn(t0, preset.cam, (u, p, dt) => {
+      if (!ST.timing || ST.timing.t0 !== t0) ST.timing = { t0, dur: p > 0.00001 ? Math.max(0.01, dt / p) : 3 };
       const d = preset.dofAt ? preset.dofAt(p) : 0;
       drawFn({ p, u, dt, dof: d });
       if (preset.dofAt && d > 0 && ST.dof === 0) dof(d);

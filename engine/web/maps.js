@@ -156,7 +156,7 @@ export function map(o) { ui(() => { const sty = { parchment: 'table', atlas: 'gl
     const rg = ((U - (ci.t0 ?? o.t0)) % 1.6) / 1.6; g.beginPath(); g.arc(p[0], p[1], r + rg * 26, 0, TAU); g.lineWidth = 2; g.strokeStyle = rgba(S.hi[0], 0.6 * (1 - rg) * k); g.stroke();
     if (sty === 'table') { ell(p[0] + 5, p[1] + 4, 7, 4, 'rgba(40,25,10,.35)'); line([[p[0], p[1]], [p[0] - 3, p[1] - 14]], 2, '#8a8a8a'); ell(p[0] - 4, p[1] - 18, 9, 9, ci.cap ? '#c0392b' : '#d8573a'); ell(p[0] - 6, p[1] - 21, 3, 3, 'rgba(255,255,255,.7)'); }
     else if (ci.cap) { poly([0, 1, 2, 3, 4].flatMap((i) => [[p[0] + Math.cos(-Math.PI / 2 + i * TAU / 5) * r * 1.3, p[1] + Math.sin(-Math.PI / 2 + i * TAU / 5) * r * 1.3], [p[0] + Math.cos(-Math.PI / 2 + (i + 0.5) * TAU / 5) * r * 0.55, p[1] + Math.sin(-Math.PI / 2 + (i + 0.5) * TAU / 5) * r * 0.55]]), S.ink); } else { ell(p[0], p[1], r, r, S.ink); ell(p[0], p[1], r * 0.5, r * 0.5, S.paper); }
-    if (ci.name !== '') label(ci.name || ci.at, p[0] + 14, p[1] - 12, 26, S, k, 'city'); }
+    if (ci.name !== '') label(ci.name || ci.at, p[0] + (ci.dx ?? 14), p[1] + (ci.dy ?? -12), ci.size || 26, S, k, 'city'); }
   for (const h of o.highlight || []) if (h.label !== false) { const f = byName(res, h.c); if (!f) continue; const p = proj(cent(f)); if (p) label(h.text || f.properties.name, p[0], p[1], h.size || 40, S, smooth(rp((h.t0 ?? o.t0) + 0.3, (h.t0 ?? o.t0) + 0.8)), 'country'); }
   for (const l of o.labels || []) { const p = proj(LL(l.at)); if (p) label(l.text, p[0], p[1], l.size || 34, S, smooth(rp(l.t0 ?? o.t0, (l.t0 ?? o.t0) + 0.4)), l.kind || 'country'); }
   // frame furniture per style

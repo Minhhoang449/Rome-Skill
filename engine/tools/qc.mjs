@@ -137,6 +137,7 @@ async function runQC() {
 
     const issues = [];
     const perShotCams = new Map();
+    const perShotChars = new Map();
     const frameResults = [];
 
     for (const sp of samples) {
@@ -169,6 +170,8 @@ async function runQC() {
         return {
           mean, std, darkFrac: dark / n, sig,
           cam: qc.cam ? { ...qc.cam } : null,
+          broll: !!qc.broll,
+          brollKind: qc.brollKind || null,
           actors: qc.actors.map(a => ({ ...a })),
           bubbles: qc.bubbles.map(b => ({ ...b })),
         };
@@ -176,6 +179,14 @@ async function runQC() {
 
       const frameIssues = [];
       const highlights = [];
+
+      // Track B-roll vs character shot telemetry per shot
+      if (!perShotChars.has(sp.shot)) perShotChars.set(sp.shot, { broll: false, brollKind: null, mainActors: 0, hasBubbles: false });
+      const ps = perShotChars.get(sp.shot);
+      if (data.broll) { ps.broll = true; ps.brollKind = data.brollKind; }
+      if (data.bubbles.length > 0) ps.hasBubbles = true;
+      const onScreenMain = data.actors.filter(a => !a.isExtra && a.headRight > 30 && a.headLeft < 1890 && a.headBot > 10 && a.y0 < 1070).length;
+      if (onScreenMain > ps.mainActors) ps.mainActors = onScreenMain;
 
       // Track camera motion + pixel motion per shot
       if (data.cam) {
@@ -306,6 +317,56 @@ async function runQC() {
       }
     }
 
+    // 5b. Documentary B-roll ratio & consecutive character-shot check
+    let brollShots = 0, charShots = 0, curRun = 0, maxRun = 0, runStart = 0;
+    const longRuns = [];
+    let dialogueBubbleShots = 0;
+    for (const s of shots) {
+      const ps = perShotChars.get(s.idx) || { broll: false, mainActors: 0, hasBubbles: false };
+      if (ps.hasBubbles) dialogueBubbleShots++;
+      const isBroll = ps.broll || ps.mainActors === 0;
+      if (isBroll) {
+        brollShots++;
+        if (curRun > 3) longRuns.push({ from: runStart, to: s.idx - 1, len: curRun });
+        curRun = 0;
+      } else {
+        charShots++;
+        if (curRun === 0) runStart = s.idx;
+        curRun++;
+        if (curRun > maxRun) maxRun = curRun;
+      }
+    }
+    if (curRun > 3) longRuns.push({ from: runStart, to: shots[shots.length - 1].idx, len: curRun });
+    const brollRatio = shots.length > 0 ? brollShots / shots.length : 0;
+    const isComedyDialogue = dialogueBubbleShots >= Math.max(3, Math.floor(shots.length * 0.25));
+    if (shots.length >= 6 && !isComedyDialogue) {
+      if (brollRatio < 0.25) {
+        issues.push({
+          severity: 'WARN',
+          code: 'LOW_BROLL_RATIO',
+          shot: null,
+          frame: null,
+          detail: `B-roll/environment shots = ${brollShots}/${shots.length} (${(brollRatio * 100).toFixed(1)}%, target 35-50% for documentary pacing)`,
+        });
+      }
+      for (const r of longRuns) {
+        issues.push({
+          severity: 'WARN',
+          code: 'CONSECUTIVE_CHAR_SHOTS',
+          shot: r.from,
+          frame: frameResults.find(fr => fr.shot === r.from && fr.pos === 'mid')?.frame ?? null,
+          detail: `S${String(r.from).padStart(2,'0')}-S${String(r.to).padStart(2,'0')} has ${r.len} consecutive character shots (recommended max 2-3)`,
+        });
+      }
+    }
+    const brollSummary = {
+      broll_shots: brollShots,
+      character_shots: charShots,
+      ratio: +(brollRatio.toFixed(3)),
+      max_consecutive_character_shots: maxRun,
+      is_comedy_dialogue: isComedyDialogue,
+    };
+
     // 6. Audio check
     const { audioInfo, issues: audioIssues } = checkAudio(dur);
     issues.push(...audioIssues);
@@ -376,6 +437,7 @@ async function runQC() {
       shots: shots.length,
       sampled_frames: samples.length,
       summary: { errors: errors.length, warnings: warns.length, status: errors.length === 0 ? (warns.length === 0 ? 'PASS' : 'PASS_WITH_WARNINGS') : 'FAIL' },
+      broll: brollSummary,
       audio: audioInfo,
       issues,
       sheet: sheetPath,
@@ -387,6 +449,7 @@ async function runQC() {
     const lines = [
       `QC Report: ${path.basename(P)} (${dur.toFixed(2)}s, ${shots.length} shots, ${samples.length} sampled frames)`,
       `Status: ${report.summary.status} (errors=${errors.length}, warnings=${warns.length})`,
+      `B-roll: ${brollShots}/${shots.length} (${(brollRatio * 100).toFixed(1)}%), max consecutive character shots: ${maxRun}`,
       `Sheet: ${sheetPath}`,
       '',
     ];

@@ -227,8 +227,100 @@ lines.push(`  return punchInCloseup(x, y, o);`);
 lines.push(`}`);
 lines.push('');
 
+
+// 4b. Documentary B-roll keyword + era selector (targets 35-50% environment shots, never >2-3 char shots in a row)
+const BROLL_RULES = {
+  ww2: [
+    { re: /\b(plane|bomber|fighter|air|overhead|sky|fly|wing|squadron)\b/, preset: 'flyover', call: (tod, weather, dof) => `BROLL.ww2.planesFormation({ tod: '${tod}', count: 7, flak: true, dof: ${dof} })` },
+    { re: /\b(ship|boat|sea|ocean|surf|water|beach|ramp|shore|fleet|convoy|tide|landing)\b/, preset: 'horizonHold', call: (tod, weather, dof) => `BROLL.ww2.shipsAtSea({ tod: '${tod}', weather: '${weather}', landingCraft: true, dof: ${dof} })` },
+    { re: /\b(trench|mud|wire|barbed|sandbag|trap|obstacle|frontline|dugout)\b/, preset: 'slowLateralTrack', call: (tod, weather, dof) => `BROLL.ww2.trenchTrack({ tod: '${tod}', weather: '${weather}', dof: ${dof} })` },
+    { re: /\b(shell|artillery|ridge|blast|explode|erupt|cannon|bomb|horizon|fire|battle)\b/, preset: 'horizonHold', call: (tod, weather, dof) => `BROLL.ww2.artilleryHorizon({ tod: '${tod}', flashes: true, smoke: true, dof: ${dof} })` },
+    { re: /\b(street|village|ruin|shattered|town|jeep|supply|rubble|city)\b/, preset: 'slowLateralTrack', call: (tod, weather, dof) => `BROLL.ww2.ruinedStreet({ tod: '${tod}', weather: '${weather}', jeep: true, dof: ${dof} })` },
+    { re: /\b(searchlight|midnight|night sky|radar|blackout)\b/, preset: 'skyTilt', call: (tod, weather, dof) => `BROLL.ww2.searchlightsSky({ tod: 'night', planes: true, dof: ${dof} })` },
+    { re: /\b(letter|envelope|pocket|note|home)\b/, preset: 'insertPush', call: (tod, weather, dof) => `BROLL.objectInsert({ object: 'letter', surface: 'wood', tod: '${tod}', flicker: true, dof: ${dof} })` },
+    { re: /\b(radio|broadcast|message|signal|news)\b/, preset: 'insertPush', call: (tod, weather, dof) => `BROLL.objectInsert({ object: 'radio', surface: 'wood', tod: '${tod}', flicker: true, dof: ${dof} })` },
+    { re: /\b(helmet|gear|steel)\b/, preset: 'insertPush', call: (tod, weather, dof) => `BROLL.objectInsert({ object: 'helmet', surface: 'mud', tod: '${tod}', weather: '${weather}', dof: ${dof} })` },
+    { re: /\b(map|coast|plan|route|pin|strategy|invasion)\b/, preset: 'globeZoomIn', call: (tod, weather, dof, tExpr) => `BROLL.mapInsert({ t0: ${tExpr}, style: 'war', from: 'London', to: 'Normandy', title: 'OPERATIONS MAP' })` },
+  ],
+  rome: [
+    { re: /\b(aqueduct|water|valley|hill|bridge)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.rome.aqueductPan({ tod: '${tod}', weather: '${w}', dof: ${dof} })` },
+    { re: /\b(forum|senate|temple|marble|pillar|column|law|debate)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.rome.forumColumns({ tod: '${tod}', dof: ${dof} })` },
+    { re: /\b(sea|ship|galley|fleet|mediterranean|port|sail)\b/, preset: 'horizonHold', call: (tod, w, dof) => `BROLL.rome.galleysAtSea({ tod: '${tod}', dof: ${dof} })` },
+    { re: /\b(road|march|travel|journey|empire|mile)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.rome.romanRoad({ tod: '${tod}', dof: ${dof} })` },
+    { re: /\b(scroll|letter|decree|edict|tax|record)\b/, preset: 'insertPush', call: (tod, w, dof) => `BROLL.objectInsert({ object: 'scroll', surface: 'stone', tod: '${tod}', dof: ${dof} })` },
+  ],
+  egypt: [
+    { re: /\b(pyramid|giza|monument|tomb|stone|pharaoh)\b/, preset: 'horizonHold', call: (tod, w, dof) => `BROLL.egypt.pyramidsDawn({ tod: '${tod}', dof: ${dof} })` },
+    { re: /\b(nile|river|boat|water|flood|reed|sail)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.egypt.nileBoats({ tod: '${tod}', dof: ${dof} })` },
+    { re: /\b(temple|pillar|hall|priest|god|carve)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.egypt.templePillars({ tod: '${tod}', dof: ${dof} })` },
+    { re: /\b(desert|sand|dune|heat|sun|dry)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.egypt.desertDunes({ tod: '${tod}', dof: ${dof} })` },
+    { re: /\b(scroll|scribe|papyrus|record|write)\b/, preset: 'insertPush', call: (tod, w, dof) => `BROLL.objectInsert({ object: 'scroll', surface: 'stone', tod: '${tod}', dof: ${dof} })` },
+  ],
+  medieval: [
+    { re: /\b(castle|fortress|tower|king|lord|wall|siege)\b/, preset: 'horizonHold', call: (tod, w, dof) => `BROLL.medieval.castleFog({ tod: '${tod}', weather: '${w || "fog"}', dof: ${dof} })` },
+    { re: /\b(night|torch|guard|watch|dark|gate|rampart)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.medieval.torchWall({ tod: 'night', dof: ${dof} })` },
+    { re: /\b(market|town|village|trade|coin|bread|crowd|street)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.medieval.marketDistance({ tod: '${tod}', dof: ${dof} })` },
+    { re: /\b(field|farm|rain|harvest|mud|peasant|mill|crop)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.medieval.rainyFields({ tod: '${tod}', weather: '${w || "rain"}', dof: ${dof} })` },
+    { re: /\b(scroll|decree|tax|letter|charter)\b/, preset: 'insertPush', call: (tod, w, dof) => `BROLL.objectInsert({ object: 'scroll', surface: 'wood', tod: '${tod}', dof: ${dof} })` },
+  ],
+  viking: [
+    { re: /\b(ship|longship|sea|fjord|sail|raid|coast)\b/, preset: 'horizonHold', call: (tod, w, dof) => `BROLL.viking.longshipsFjord({ tod: '${tod}', dof: ${dof} })` },
+    { re: /\b(snow|winter|mountain|cold|ice|north)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.viking.snowyMountains({ tod: '${tod}', weather: 'snow', dof: ${dof} })` },
+    { re: /\b(sword|blade|hall|fire|weapon|battle)\b/, preset: 'insertPush', call: (tod, w, dof) => `BROLL.viking.meadHallFire({ tod: '${tod}', dof: ${dof} })` },
+  ],
+  japan: [
+    { re: /\b(shrine|gate|torii|mist|fog|spirit|mountain)\b/, preset: 'horizonHold', call: (tod, w, dof) => `BROLL.japan.toriiMist({ tod: '${tod}', dof: ${dof} })` },
+    { re: /\b(temple|pagoda|castle|blossom|city|kyoto|edo)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.japan.pagodaBlossoms({ tod: '${tod}', dof: ${dof} })` },
+    { re: /\b(forest|bamboo|wind|road|path|travel)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.japan.bambooWind({ tod: '${tod}', dof: ${dof} })` },
+  ],
+  wildwest: [
+    { re: /\b(canyon|desert|mesa|horizon|ride|trail)\b/, preset: 'horizonHold', call: (tod, w, dof) => `BROLL.wildwest.canyonHorizon({ tod: '${tod}', dof: ${dof} })` },
+    { re: /\b(town|street|saloon|dust|sheriff|bank)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.wildwest.dustyMainStreet({ tod: '${tod}', dof: ${dof} })` },
+    { re: /\b(sunset|dusk|evening|sky|night)\b/, preset: 'skyTilt', call: (tod, w, dof) => `BROLL.wildwest.desertSunset({ tod: 'dusk', dof: ${dof} })` },
+  ],
+};
+
+const GENERIC_BROLL = [
+  { re: /\b(sky|dawn|dusk|sunset|sunrise|cloud|hours|day|night)\b/, preset: 'skyTilt', call: (tod, w, dof) => `BROLL.skyPass({ tod: '${tod}', weather: '${w}', dof: ${dof} })` },
+  { re: /\b(watch|clock|time|hour|minute|wait)\b/, preset: 'insertPush', call: (tod, w, dof) => `BROLL.objectInsert({ object: 'watch', surface: 'wood', tod: '${tod}', dof: ${dof} })` },
+  { re: /\b(compass|north|south|east|west|navigate|voyage)\b/, preset: 'insertPush', call: (tod, w, dof) => `BROLL.objectInsert({ object: 'compass', surface: 'wood', tod: '${tod}', dof: ${dof} })` },
+  { re: /\b(land|hill|valley|river|rain|storm|snow|fog|mist|wind)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.landscapePan({ tod: '${tod}', weather: '${w}', dof: ${dof} })` },
+];
+
+function pickWeather(text) {
+  const low = text.toLowerCase();
+  if (/\b(rain|storm|wet|mud|drizzle)\b/.test(low)) return 'rain';
+  if (/\b(snow|winter|frost|blizzard)\b/.test(low)) return 'snow';
+  if (/\b(fog|mist|haze)\b/.test(low)) return 'fog';
+  if (/\b(smoke|fire|burn|ash|shell|ruin)\b/.test(low)) return 'smoke';
+  if (/\b(dust|desert|sand|dry)\b/.test(low)) return 'dust';
+  return 'none';
+}
+
+function pickBrollRule(text, eraName, fallbackIdx) {
+  const low = text.toLowerCase();
+  const eraRules = BROLL_RULES[eraName] || [];
+  for (const r of eraRules) if (r.re.test(low)) return { rule: r, matched: true };
+  for (const r of GENERIC_BROLL) if (r.re.test(low)) return { rule: r, matched: true };
+  const pool = [...eraRules, ...GENERIC_BROLL];
+  return { rule: pool[fallbackIdx % pool.length], matched: false };
+}
+
+function brollPresetExpr(presetName, dir) {
+  if (presetName === 'globeZoomIn') return 'globeZoomIn()';
+  if (presetName === 'flyover') return `flyover(${dir > 0 ? '-460, 460' : '460, -460'}, -120)`;
+  if (presetName === 'skyTilt') return 'skyTilt(0, -240, -30)';
+  if (presetName === 'insertPush') return 'insertPush(0, 0)';
+  if (presetName === 'horizonHold') return `horizonHold(0, -60, { dx: ${dir > 0 ? 140 : -140} })`;
+  return `slowLateralTrack(${dir > 0 ? '-420, 420' : '420, -420'}, -30)`;
+}
+
 let usedGlobe = false;
 let prevSetId = null;
+let charRun = 0;
+let brollRun = 0;
+let brollCount = 0;
+let brollFallbackIdx = 0;
 const moodCues = [];
 
 for (let i = 0; i < beats.length; i++) {
@@ -238,6 +330,7 @@ for (let i = 0; i < beats.length; i++) {
   const setObj = pickSet(b.text, prevSetId, i);
   prevSetId = setObj.id;
   const tod = pickTod(b.text);
+  const weather = pickWeather(b.text);
   const castPicked = pickCast(b.text);
   const propsPicked = pickProps(b.text);
   const expr = pickExpr(b.text);
@@ -250,35 +343,87 @@ for (let i = 0; i < beats.length; i++) {
   lines.push(`// Shot ${i + 1}: ${safeComment}`);
   if (place) {
     usedGlobe = true;
+    brollCount++;
+    charRun = 0;
+    brollRun++;
     lines.push(`{ const a = ${tExpr};`);
     lines.push(`  cshot(a, globeZoomIn(), () => {`);
     lines.push(`    MAP.map({ t0: a, style: 'globe', cam: [[a, { at: [${(place.lon - 18).toFixed(2)}, ${(place.lat - 8).toFixed(2)}], zoom: 0.98 }], [a + 1.8, { at: [${place.lon}, ${place.lat}], zoom: 2.25, dur: 2.2 }]], title: { text: '${place.label}', t0: a + 0.6 }, traffic: { ships: 3, planes: 0, cars: 0, people: 0 } });`);
-    lines.push(`    actor(HERO, -640, 290, { s: 0.72, view: 0.5, expr: '${expr}', armR: 'point' });`);
     lines.push(`  }, { tr: 'fade' });`);
     lines.push(`}`);
   } else {
-    const sizeCycle = i === 0 ? 'wide' : (i % 3 === 1 ? 'medium' : i % 3 === 2 ? 'close' : 'wide');
-    const heroX = sizeCycle === 'close' ? 0 : -170;
-    const castX = sizeCycle === 'close' ? 560 : 170;
-    const camX = sizeCycle === 'close' ? 0 : 0;
-    lines.push(`{ const a = ${tExpr};`);
-    lines.push(`  cshot(a, nextPreset('${sizeCycle}', ${camX}, 165), ({ dof }) => {`);
-    lines.push(`    ${setObj.call(tod, 'dof')};`);
-    propsPicked.forEach((pr, pi) => {
-      const px = pi === 0 ? -520 : 540;
-      lines.push(`    ${pr.call(px, 145)};`);
-    });
-    lines.push(`    actor(HERO, ${heroX}, 165, { view: 0.35, expr: '${expr}', armR: ${i % 2 === 0 ? "'point'" : "'hip'"} });`);
-    if (sizeCycle !== 'close') {
-      const cIdx = Math.max(0, era.costumes.cast.findIndex(c => c.role === castPicked[0].role));
-      lines.push(`    actor(CAST_${cIdx}, ${castX}, 160, { view: -0.45, expr: 'neutral', armL: 'hip' });`);
+    // Documentary rhythm in narrator mode: target ~42% B-roll (35-50%), max 2-3 character shots in a row
+    const brPick = pickBrollRule(b.text, eraKey, brollFallbackIdx);
+    const curRatio = i > 0 ? brollCount / i : 0;
+    const mustBroll = !isComedyScript && charRun >= 2 && (charRun >= 3 || curRatio < 0.44);
+    const wantBroll = !isComedyScript && brollRun < 2 && (
+      mustBroll ||
+      (brPick.matched && curRatio < 0.50 && i > 0) ||
+      (i === 0 && brPick.matched)
+    );
+
+    if (wantBroll) {
+      brollCount++;
+      brollFallbackIdx++;
+      charRun = 0;
+      brollRun++;
+      const dir = brollCount % 2 === 0 ? -1 : 1;
+      const presetExpr = brollPresetExpr(brPick.rule.preset, dir);
+      lines.push(`{ const a = ${tExpr};`);
+      lines.push(`  cshot(a, ${presetExpr}, ({ dof }) => {`);
+      let generatedBroll = brPick.rule.call(tod, weather, 'dof', 'a');
+      if (/object: '(letter|scroll|papyrus|note|typed|telegram|parchment|postcard)'/.test(generatedBroll)) {
+        // Generated documents contain actual narration; rewrite them as period-appropriate text.
+        const words = String(b.text || '').trim().split(/\s+/).filter(Boolean);
+        const chosen = [];
+        for (const word of words) {
+          if (chosen.length && (chosen.join(' ') + ' ' + word).length > 110) break;
+          chosen.push(word);
+        }
+        while (chosen.length > 1 && chosen.length < words.length && /^(a|an|the|and|or|of|to|in|into|as|with|your)$/i.test(chosen[chosen.length - 1])) chosen.pop();
+        let docText = chosen.join(' ');
+        if (docText && !/[.!?]$/.test(docText)) docText = docText.replace(/[,;:]+$/, '') + '.';
+        const typed = /\b(typed|telegram|telegraph)\b/i.test(b.text);
+        const eraInsert = { rome: 'rome', egypt: 'egypt', medieval: 'medieval', viking: 'viking', japan: 'japan', wildwest: 'wildwest' }[eraKey];
+        const end = generatedBroll.lastIndexOf('}');
+        generatedBroll = generatedBroll.slice(0, end) + ', text: ' + JSON.stringify(docText) + (typed ? ', typed: true' : '') + ' });';
+        if (eraInsert) {
+          generatedBroll = generatedBroll.replace('BROLL.objectInsert', 'BROLL.' + eraInsert + '.insert');
+          if (eraKey === 'rome') generatedBroll = generatedBroll.replace("object: 'scroll'", "object: 'scroll'");
+          if (eraKey === 'egypt') generatedBroll = generatedBroll.replace("object: 'scroll'", "object: 'papyrus'");
+          if (eraKey === 'medieval') generatedBroll = generatedBroll.replace("object: 'scroll'", "object: 'parchment'");
+        }
+        lines.push('    ' + generatedBroll);
+      } else {
+        lines.push('    ' + generatedBroll + ';');
+      }
+      lines.push(`  });`);
+      lines.push(`}`);
+    } else {
+      charRun++;
+      brollRun = 0;
+      const sizeCycle = i === 0 ? 'wide' : (i % 3 === 1 ? 'medium' : i % 3 === 2 ? 'close' : 'wide');
+      const heroX = sizeCycle === 'close' ? 0 : -170;
+      const castX = sizeCycle === 'close' ? 560 : 170;
+      lines.push(`{ const a = ${tExpr};`);
+      lines.push(`  cshot(a, nextPreset('${sizeCycle}', 0, 165), ({ dof }) => {`);
+      lines.push(`    ${setObj.call(tod, 'dof')};`);
+      propsPicked.forEach((pr, pi) => {
+        const px = pi === 0 ? -520 : 540;
+        lines.push(`    ${pr.call(px, 145)};`);
+      });
+      lines.push(`    actor(HERO, ${heroX}, 165, { view: 0.35, expr: '${expr}', armR: ${i % 2 === 0 ? "'point'" : "'hip'"} });`);
+      if (sizeCycle !== 'close') {
+        const cIdx = Math.max(0, era.costumes.cast.findIndex(c => c.role === castPicked[0].role));
+        lines.push(`    actor(CAST_${cIdx}, ${castX}, 160, { view: -0.45, expr: 'neutral', armL: 'hip' });`);
+      }
+      if (sizeCycle === 'wide' && era.costumes.cast.length > 1) {
+        const cIdx2 = (i + 1) % era.costumes.cast.length;
+        lines.push(`    actor(CAST_${cIdx2}, 520, 145, { view: -0.4, s: 0.94, expr: 'neutral' });`);
+      }
+      lines.push(`  });`);
+      lines.push(`}`);
     }
-    if (sizeCycle === 'wide' && era.costumes.cast.length > 1) {
-      const cIdx2 = (i + 1) % era.costumes.cast.length;
-      lines.push(`    actor(CAST_${cIdx2}, 520, 145, { view: -0.4, s: 0.94, expr: 'neutral' });`);
-    }
-    lines.push(`  });`);
-    lines.push(`}`);
   }
 }
 
@@ -296,5 +441,6 @@ if (!fs.existsSync(soundPath)) {
   fs.writeFileSync(soundPath, JSON.stringify(soundCfg, null, 2) + '\n');
 }
 
+const brollPct = beats.length > 0 ? ((brollCount / beats.length) * 100).toFixed(1) : '0.0';
 console.log(`Planned ${beats.length} shots for era "${eraKey}" (${era.name}) -> ${outPath}`);
-console.log(`Globe intro: ${usedGlobe ? 'yes' : 'no'}, mood sections: ${moodCues.map(m => m.mood + '@' + m.t + 's').join(', ')}`);
+console.log(`Documentary B-roll: ${brollCount}/${beats.length} (${brollPct}%), Globe intro: ${usedGlobe ? 'yes' : 'no'}, mood sections: ${moodCues.map(m => m.mood + '@' + m.t + 's').join(', ')}`);

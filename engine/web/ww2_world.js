@@ -1,8 +1,9 @@
+import { sceneSign, sceneCrate, drawPlaque, setSign, fittedText } from './signage.js';
 // Era-accurate, neutral WW2 setting library (no partisan framing, no Nazi symbols, no gore).
 // Same flat 2D round-head style and 5-layer parallax architecture as SET.rome.
 import {
   g, ST, clamp, lerp, smooth, hsh, rng, shade, rgba,
-  P, fill, rr, ell, poly, blob, line, curve, vgrad, glow, cshadow, text,
+  P, fill, rr, ell, poly, blob, line, curve, vgrad, glow, cshadow, text, FONT,
   back, put, front, glowL, dof, rays,
 } from './core.js';
 import * as C from './rig.js';
@@ -249,23 +250,24 @@ export function radio(x, y, s = 1, on = true) {
   if (on) glowL(() => glow(x, y - 20 * s, 95 * s, '#ffd37a', 0.35));
 }
 
-export function rationTin(x, y, s = 1) {
+export function rationTin(x, y, s = 1, o = {}) {
   put(y, () => {
     g.save(); g.translate(x, y); g.scale(s, s);
     cshadow(0, 2, 24, 0.24);
     rr(-20, -28, 40, 28, 5, '#6a7253');
     ell(0, -28, 20, 5, '#899173');
-    rr(-18, -18, 36, 9, 2, '#d8cfb6');
+    rr(-18, -22, 36, 17, 2, '#eee0bc');
+    fittedText(o.text ?? o.label ?? 'FOOD', 0, -13.5, 33, 15, 13, '#2c2218', { font: FONT.osw });
     g.restore();
   });
 }
 
-export function letter(x, y, s = 1, ang = -0.1) {
+export function letter(x, y, s = 1, ang = -0.1, o = {}) {
   put(y, () => {
     g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s);
     cshadow(0, 3, 28, 0.2);
     rr(-28, -18, 56, 36, 3, '#efe6cf');
-    line([[-26, -16], [0, 3], [26, -16]], 2, '#b8a88a');
+    fittedText(o.text ?? o.label ?? 'To Tom', -3, 3, 45, 24, 18, '#282018', { font: FONT.hand });
     rr(14, -14, 9, 10, 1, '#9d534a');
     g.restore();
   });
@@ -343,7 +345,7 @@ function skyPlate(tod) {
 }
 
 /** 1. Frontline trench / foxhole */
-export function trench(o = {}) {
+function trenchBase(o = {}) {
   const tod = o.tod || 'dawn', P0 = pal(tod);
   ST.tint = P0.tint; dof(o.dof || 0);
   skyPlate(tod);
@@ -412,7 +414,12 @@ export function bombedVillage(o = {}) {
         rr(wx, wy, 74, 96, 4, '#3c4048');
       }
       rr(x + w * 0.38, -220, 110, 220, 48, '#533d2e');
-      if (i === 4) text('BOULANGERIE', x + w * 0.5, -260, 28, '#4a3a2a');
+      if (o.signs !== false) {
+        const shops = ['CAFÉ', 'BOULANGERIE', 'ÉPICERIE', 'PHARMACIE', 'HÔTEL'];
+        const value = (typeof o.sign === 'string' ? o.sign : (o.sign?.text ?? o.text ?? o.label));
+        const shop = (o.shopSigns || [])[i] ?? ((i === 5 && value != null) ? value : shops[i % 5]);
+        if (o.sign !== false || i !== 5) drawPlaque(x + w / 2, -280, shop, { w: w - 70, h: 116, size: 78, style: 'dark' });
+      }
       x += w + 18;
     }
     rr(-4000, -34, 8000, 34, 0, '#8d8478');
@@ -431,7 +438,7 @@ export function bombedVillage(o = {}) {
 }
 
 /** 3. Beach landing with landing craft */
-export function beachLanding(o = {}) {
+function beachLandingBase(o = {}) {
   const tod = o.tod || 'dawn', P0 = pal(tod);
   ST.tint = P0.tint; dof(o.dof || 0);
   skyPlate(tod);
@@ -474,6 +481,10 @@ export function beachLanding(o = {}) {
 
 /** 4. Army camp tents / mess */
 export function armyCamp(o = {}) {
+  if (o.crate !== false && o.signs !== false) {
+    const c = o.crate && typeof o.crate === 'object' ? o.crate : {};
+    sceneCrate(c.x ?? 470, c.y ?? 90, typeof o.crate === 'string' ? o.crate : (c.text ?? c.label ?? 'RATIONS'), c);
+  }
   const tod = o.tod || 'morning', P0 = pal(tod);
   ST.tint = P0.tint; dof(o.dof || 0);
   skyPlate(tod);
@@ -492,11 +503,13 @@ export function armyCamp(o = {}) {
         poly([[tx - 320, -310], [tx, -455], [tx + 320, -310]], '#636c4c');
         rr(tx - 300, -310, 600, 310, 4, '#737c5a');
         rr(tx - 240, -240, 480, 240, 4, '#414634');
-        text('MESS', tx, -345, 34, '#e6dfc7');
+        const mess = typeof o.sign === 'string' ? o.sign : (o.sign?.text ?? o.text ?? o.label ?? 'MESS HALL');
+        if (o.sign !== false && o.signs !== false) drawPlaque(tx, -466, mess, { w: 500, h: 116, size: 82, style: 'dark' });
       } else {
         poly([[tx - 240, -240], [tx, -380], [tx + 240, -240]], '#5e6849');
         rr(tx - 220, -240, 440, 240, 4, '#6d7755');
         poly([[tx - 48, 0], [tx, -170], [tx + 48, 0]], '#3a402e');
+        if (o.signs !== false && (i === -1 || i === 1)) drawPlaque(tx, -355, (o.tentSigns || {})[i] ?? (i === -1 ? 'SUPPLY DEPOT' : 'FIRST AID'), { w: 390, h: 100, size: 68, style: 'wood' });
       }
     }
   }, { par: 0.88 });
@@ -511,7 +524,7 @@ export function armyCamp(o = {}) {
 }
 
 /** 5. Home front (1940s kitchen with radio) */
-export function homeFront(o = {}) {
+function homeFrontBase(o = {}) {
   const tod = o.tod || 'dusk';
   ST.tint = tod === 'night' ? '#414a64' : null;
   dof(o.dof || 0);
@@ -590,7 +603,7 @@ export function mapRoom(o = {}) {
     blob([[-660, -540], [-120, -610], [260, -520], [660, -600], [660, -310], [-660, -310]], '#8ea5b4');
     curve([-320, -540], [40, -640], [380, -560], 6, '#b8483c');
     for (const [px, py] of [[-240, -560], [-40, -620], [180, -600], [320, -570]]) ell(px, py, 9, 9, '#c9433a');
-    text('CHANNEL SECTOR', 0, -822, 26, '#524432');
+    drawPlaque(0, -455, o.text ?? o.label ?? (typeof o.sign === 'string' ? o.sign : (o.sign?.text ?? (o.sign === false || o.signs === false ? false : 'CHANNEL SECTOR'))), { w: 850, h: 126, size: 100, style: 'paper', color: '#080604', bg: '#ffffff' });
     // Side filing cabinets
     rr(-1540, -520, 300, 520, 6, '#5a6158');
     rr(1240, -520, 300, 520, 6, '#5a6158');
@@ -620,3 +633,32 @@ export const SET_WW2 = { trench, bombedVillage, beachLanding, armyCamp, homeFron
 export const PROPS_WW2 = { helmet, rifle, sandbags, barbedWire, jeep, landingCraft, radio, rationTin, letter, searchlight, smokePlume, explosionFX, dustDrift };
 export const CAST_WW2 = { gi, tommy, german, officer, nurse, civilian, cast };
 export default { ...SET_WW2, ...PROPS_WW2, ...CAST_WW2, setWW2U };
+
+export function trench(o = {}) {
+  trenchBase(o);
+  setSign(o, {"text": "KEEP YOUR HEAD DOWN", "style": "wood", "x": 540, "y": 60, "w": 520, "h": 126, "height": 360});
+  if (o.crate) {
+    const c = typeof o.crate === 'object' ? o.crate : {};
+    sceneCrate(c.x ?? -560, c.y ?? 65, typeof o.crate === 'string' ? o.crate : (c.text ?? c.label ?? 'RATIONS'), c);
+  }
+}
+
+export function beachLanding(o = {}) {
+  beachLandingBase(o);
+  setSign(o, {"text": "DANGER MINES", "style": "danger", "x": 440, "y": 60, "w": 500, "h": 130, "height": 350});
+  if (o.crate) {
+    const c = typeof o.crate === 'object' ? o.crate : {};
+    sceneCrate(c.x ?? -560, c.y ?? 65, typeof o.crate === 'string' ? o.crate : (c.text ?? c.label ?? 'RATIONS'), c);
+  }
+}
+
+export function homeFront(o = {}) {
+  homeFrontBase(o);
+  if (o.signs === false || o.sign === false || o.text === false || o.label === false) return;
+  const c = o.sign && typeof o.sign === 'object' ? o.sign : {};
+  const v = typeof o.sign === 'string' ? o.sign : (c.text ?? o.text ?? o.label ?? 'WRITE HOME TODAY');
+  back(() => drawPlaque(c.x ?? 720, c.y ?? -465, v, { w: 500, h: 130, size: 76, style: 'paper', ...c }), { par: .88 });
+}
+export function armySupplies(x = -560, y = 65, textValue = 'RATIONS', o = {}) { sceneCrate(x, y, textValue, o); }
+
+export { sceneSign, sceneCrate, drawPlaque };

@@ -153,7 +153,8 @@ export const tw = (s, size, font = FONT.head, sp = 0, wt = '') => { g.font = `${
 
 // ---------- camera ----------
 /** QC telemetry collector (active only when window.__QC_ON is true). */
-export const QC = { actors: [], bubbles: [], texts: [], cam: null, reset() { this.actors = []; this.bubbles = []; this.texts = []; this.cam = null; } };
+export const QC = { actors: [], bubbles: [], texts: [], cam: null, broll: false, brollKind: null, reset() { this.actors = []; this.bubbles = []; this.texts = []; this.cam = null; this.broll = false; this.brollKind = null; } };
+export const markBroll = (kind = 'environment') => { if (typeof window !== 'undefined' && window.__QC_ON) { QC.broll = true; QC.brollKind = kind; } };
 if (typeof window !== 'undefined') window.__QC = QC;
 export const CAM = { x: 0, y: 0, z: 1, r: 0, sx: 0, sy: 0 };
 export const setCam = (c) => { Object.assign(CAM, { sx: 0, sy: 0, r: 0 }, c); if (typeof window !== 'undefined' && window.__QC_ON) QC.cam = { x: CAM.x, y: CAM.y, z: CAM.z, r: CAM.r }; return CAM; };

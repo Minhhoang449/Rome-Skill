@@ -198,6 +198,7 @@ function gizaVillage(o = {}) {
   breadOven(-1050, 70, 0.95, true);
   if (o.fg !== false) front(() => { ell(-1280, 320, 260, 180, '#4a6b3a'); }, { par: 1.25, blur: 12 });
   if (tod !== 'dawn') rays(-1000, -1500, 0.52, 5, 2200, '#fff2c4', 0.14, U);
+  if (o.signs !== false && o.sign !== false) S.sceneSign(500, 60, typeof o.sign === 'string' ? o.sign : (o.sign?.text ?? o.text ?? o.label ?? 'VILLAGE OVENS'), { style: 'stone', w: 480, h: 120, height: 400, ...(typeof o.sign === 'object' ? o.sign : {}) });
 }
 
 // SET 2: Giza Pyramid Ramp & Quarry
@@ -237,6 +238,7 @@ function gizaRamp(o = {}) {
   }, { par: 1.0 });
   if (o.fg !== false) front(() => { rr(1150, 180, 220, 280, 12, '#7a5230'); }, { par: 1.3, blur: 14 });
   rays(-900, -1600, 0.48, 5, 2400, '#fff3c8', o.rays ?? 0.17, U);
+  if (o.signs !== false && o.sign !== false) S.sceneSign(500, 60, typeof o.sign === 'string' ? o.sign : (o.sign?.text ?? o.text ?? o.label ?? 'ROYAL QUARRY'), { style: 'stone', w: 480, h: 120, height: 400, ...(typeof o.sign === 'object' ? o.sign : {}) });
 }
 
 // SET 3: Workers' Bakery & Beer Hall (Sunset Feast)
@@ -256,7 +258,7 @@ function gizaBakery(o = {}) {
     mudbrickHouse(240, 880, 600, '#d2a26c', 2);
     // Diegetic wooden plank above kitchen arch (no floating HUD)
     rr(-560, -560, 360, 74, 8, '#6e4a2c');
-    text('ROYAL BAKERY', -380, -512, 34, '#f2dfb8', { font: FONT.roman || FONT.serif });
+    if (o.signs !== false && o.sign !== false) S.drawPlaque(-380, -522, typeof o.sign === 'string' ? o.sign : (o.sign?.text ?? o.text ?? o.label ?? 'ROYAL BAKERY'), { w: 400, h: 100, size: 68, style: 'stone' });
   }, { par: 0.88 });
   back(() => {
     P.rr(-4000, -10, 8000, 1300, 0);

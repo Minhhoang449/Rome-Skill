@@ -21,7 +21,7 @@ function camOf(s, u, p) {
 }
 const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; };
 const [A, ag] = mk(), [B, bg] = mk();
-function drawShot(i, u) { const s = SH[i], p = clamp((u - s.t0) / Math.max(0.01, endOf(i) - s.t0)); U = u; C.setNow(u); S.setU(u); UI.setUI(u); EXP.setEX(u); MAP.setMU(u); if (typeof WW2 !== 'undefined') WW2.setWW2U(u); begin(); if (PROD.grade) setGrade(s.grade || PROD.grade); UI.setPack(s.pack || PROD.pack);
+function drawShot(i, u) { ST.timing = { t0: SH[i].t0, dur: Math.max(0.01, endOf(i) - SH[i].t0) }; const s = SH[i], p = clamp((u - s.t0) / Math.max(0.01, endOf(i) - s.t0)); U = u; C.setNow(u); S.setU(u); UI.setUI(u); EXP.setEX(u); MAP.setMU(u); if (typeof WW2 !== 'undefined') WW2.setWW2U(u); begin(); if (PROD.grade) setGrade(s.grade || PROD.grade); UI.setPack(s.pack || PROD.pack);
   const c = camOf(s, u, p); setCam(c); let sx = 0, sy = 0; for (const [t, d, a] of s.shake || []) { const [x, y] = impact(t, d, a); sx += x; sy += y; } CAM.sx = sx; CAM.sy = sy;
   if (s.grade) setGrade(s.grade); g.save(); s.fn(u, p, u - s.t0); g.restore(); flush(); }
 window.renderFrame = (f) => { setFrame(f); const u = f / FPS; let i = SH.length - 1; while (i > 0 && SH[i].t0 > u + 1e-6) i--;
