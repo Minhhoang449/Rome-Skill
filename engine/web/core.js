@@ -93,9 +93,32 @@ export function rays(x, y, ang = 0.45, n = 5, len = 1600, col = '#fff2cc', a = 0
 /** thin ink outline (darker tone of the fill, never pure black). OUT.on = 0 turns it off; width is screen-constant */
 export const OUT = { on: 1, w: 1.3, a: 0.55, k: 0.55 };
 export function ink(pathFn, base, o = {}) { if (!OUT.on || o.ink === 0) return; g.save(); pathFn(); const m = g.getTransform(), sc = Math.hypot(m.a, m.b) || 1; g.lineWidth = (o.w ?? OUT.w) / sc; g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = rgba(mixc(base.startsWith('#') ? base : '#444444', '#140c18', o.k ?? OUT.k), o.a ?? OUT.a); g.stroke(); g.restore(); }
-export function innerShade(pathFn, col = 'rgba(20,12,30,.5)', blur = 18, off = [0, 0]) { return; // patched 30 Dec: Chrome 157 even-odd shadow fill erased character bodies
-  g.save(); pathFn(); g.clip(); g.shadowColor = col; g.shadowBlur = blur; g.shadowOffsetX = off[0]; g.shadowOffsetY = off[1];
-  pathFn(); g.rect(-6000, -6000, 12000, 12000); g.fillStyle = '#000'; g.fill('evenodd'); g.restore();
+/** Clothing & shape inner shading flag. Set SHADE.on = 0 (or window.NO_INNER_SHADE = true) to disable. */
+export const SHADE = { on: 1, strength: 0.65 };
+export function setShade(on = 1, strength = 0.65) { SHADE.on = on ? 1 : 0; if (Number.isFinite(strength)) SHADE.strength = strength; }
+export function innerShade(pathFn, col = 'rgba(20,12,30,.5)', blur = 18, off = [0, 0]) {
+  if (!SHADE.on || (typeof window !== 'undefined' && window.NO_INNER_SHADE)) return;
+  const b = Math.max(2, Math.min(48, Number(blur) || 12));
+  const ox = (off && off[0]) || 0, oy = (off && off[1]) || 0;
+  const prevAlpha = g.globalAlpha;
+  g.save();
+  pathFn();
+  g.clip();
+  g.lineJoin = 'round';
+  g.lineCap = 'round';
+  g.strokeStyle = col;
+  if (ox || oy) g.translate(ox, oy);
+  // Three subtle layered strokes inside the clip (drawn on top with source-over, never even-odd / destination-out)
+  g.globalAlpha = prevAlpha * 0.16 * SHADE.strength;
+  g.lineWidth = b * 1.6;
+  pathFn(); g.stroke();
+  g.globalAlpha = prevAlpha * 0.24 * SHADE.strength;
+  g.lineWidth = Math.max(2, b * 0.9);
+  pathFn(); g.stroke();
+  g.globalAlpha = prevAlpha * 0.32 * SHADE.strength;
+  g.lineWidth = Math.max(1.5, b * 0.42);
+  pathFn(); g.stroke();
+  g.restore();
 }
 /** thin rim light on the side facing the light: a soft bright edge inside the shape */
 export function rimLight(pathFn, col = 'rgba(255,244,220,.55)', side = -1, w = 3) {
@@ -129,8 +152,11 @@ export function text(s, x, y, size, col, o = {}) {
 export const tw = (s, size, font = FONT.head, sp = 0, wt = '') => { g.font = `${wt ? wt + ' ' : ''}${size}px ${font}`; g.letterSpacing = `${sp}px`; const m = g.measureText(s).width; g.letterSpacing = '0px'; return m; };
 
 // ---------- camera ----------
+/** QC telemetry collector (active only when window.__QC_ON is true). */
+export const QC = { actors: [], bubbles: [], texts: [], cam: null, reset() { this.actors = []; this.bubbles = []; this.texts = []; this.cam = null; } };
+if (typeof window !== 'undefined') window.__QC = QC;
 export const CAM = { x: 0, y: 0, z: 1, r: 0, sx: 0, sy: 0 };
-export const setCam = (c) => Object.assign(CAM, { sx: 0, sy: 0, r: 0 }, c);
+export const setCam = (c) => { Object.assign(CAM, { sx: 0, sy: 0, r: 0 }, c); if (typeof window !== 'undefined' && window.__QC_ON) QC.cam = { x: CAM.x, y: CAM.y, z: CAM.z, r: CAM.r }; return CAM; };
 /** world transform for a parallax factor (1 = action plane, <1 farther, >1 nearer) */
 export function view(par = 1) { const z = CAM.z * (par < 1 ? 1 + (par - 1) * 0.3 : 1 + (par - 1) * 0.6); g.setTransform(z, 0, 0, z, W / 2 - CAM.x * par * z + CAM.sx, H / 2 - CAM.y * z + CAM.sy); if (CAM.r) { g.translate(CAM.x * par, CAM.y); g.rotate(CAM.r); g.translate(-CAM.x * par, -CAM.y); } }
 export const screen = () => g.setTransform(1, 0, 0, 1, 0, 0);
@@ -144,7 +170,7 @@ export const toScreen = (x, y) => [W / 2 + (x - CAM.x) * CAM.z + CAM.sx, H / 2 +
 // light(fn)            light pools / window beams drawn over the scene before the grade
 // ui(fn)               screen-space graphics and text, drawn AFTER grade + grain, never darkened
 export const ST = { b: [], p: [], f: [], l: [], u: [], gl: [], dof: 0, grade: null, vig: 0.16, grain: 0.05, tint: null };
-export const begin = () => { ST.b = []; ST.p = []; ST.f = []; ST.l = []; ST.u = []; ST.gl = []; ST.dof = 0; ST.grade = null; ST.vig = 0.08; ST.grain = 0.02; ST.vib = 1; ST.tint = null; ST.n = 0; };
+export const begin = () => { if (typeof window !== 'undefined' && window.__QC_ON) QC.reset(); ST.b = []; ST.p = []; ST.f = []; ST.l = []; ST.u = []; ST.gl = []; ST.dof = 0; ST.grade = null; ST.vig = 0.08; ST.grain = 0.02; ST.vib = 1; ST.tint = null; ST.n = 0; };
 export const back = (fn, o = {}) => ST.b.push({ fn, par: o.par ?? 0.9, blur: o.blur });
 export const put = (z, fn, o = {}) => ST.p.push({ z, fn, par: o.par ?? 1, n: ST.n++ });
 export const front = (fn, o = {}) => ST.f.push({ fn, par: o.par ?? 1.25, blur: o.blur ?? 14 });

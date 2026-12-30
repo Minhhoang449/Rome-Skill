@@ -14,6 +14,10 @@ import { ENV, BRI, EHZ } from './env.js';
 import * as CP from './camera_presets.js';
 import { globeZoomIn, whipArrive, dollyPushBlurCrowd, parallaxTrack, rackFocus, punchInCloseup, handheldDrift, establishingCrane, reactionPunch, createRhythm, bindPresetShot } from './camera_presets.js';
 import * as WW2 from './ww2_world.js';
+import * as ERA from './era_worlds.js';
+import { MEDIEVAL, VIKING, JAPAN, WILDWEST } from './era_worlds.js';
+import * as COMEDY from './comedy.js';
+import { LS, LE, BT, talker as talkerBase, lipOf, isTalking, speakerNow, snapZoomReaction, awkwardPauseHold, freezeFrameShot, twoShotWhipPan, cutawayGag, dialogueTwoShot } from './comedy.js';
 await loadFonts(); await C.loadParts(); await MAP.loadMap();
 // ---- production identity: ONE seed per video picks the hero's outfit, the colour grade, the text pack and the transition mix ----
 const VIDEO_SEED = 11; // change per video (e.g. a number from the title) so every video looks different
@@ -60,4 +64,7 @@ const fr = (kind, x, y, s = 1, dx = 0) => { const hc = y - 372 * s; if (kind ===
   if (kind === 'medium') return { x: x + dx, y: hc + 130 / 2.0, z: 2.0 }; return { x: x + dx, y: hc + 110 / 2.7, z: 2.7 }; };
 /** expression by time: ex([[t, 'happy'], [t2, 'shock']]) */
 const ex = (list) => { let e = list[0][1]; for (const [t, v] of list) if (U >= t) e = v; return e; };
+/** COMEDY MODE: talker(speaker, sp, x, y, o) draws a dialogue character with lip sync from that speaker's own lines,
+ *  comic expressions ('deadpan','side-eye','shocked','smug','sweat','panic') and registers the head for speech bubbles. Inert when comedy is off. */
+const talker = (speaker, sp, x, y, o = {}) => talkerBase(actor, speaker, sp, x, y, o);
 /** walk helper: walkTo(spec, a, b, t0, t1) -> { x, walk, view } with feet locked to distance (profile walk) */

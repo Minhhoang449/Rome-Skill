@@ -1,0 +1,404 @@
+// Auto QC tool for Alix2D What-If projects.
+// Usage: node engine/tools/qc.mjs <projectDir>
+// Or via: node kit.mjs qc <projectDir>
+// Checks:
+//   1. Heads cropped by top of frame
+//   2. Characters cut at left/right edges in close shots
+//   3. Speech bubbles / text overlapping faces, overlapping each other, or off-screen
+//   4. Static shots (<5% normalized camera motion)
+//   5. Black or blank frames
+//   6. Audio/video duration mismatch and audio clipping
+// Outputs: <projectDir>/out/qc_report.json, <projectDir>/out/qc_report.txt, <projectDir>/out/qc_sheet.jpg
+import fs from 'fs';
+import path from 'path';
+import http from 'http';
+import { pathToFileURL } from 'url';
+import { spawnSync } from 'child_process';
+
+const P = path.resolve(process.argv[2] || '.');
+const FF = process.env.FFMPEG || 'ffmpeg';
+const FFPROBE = process.env.FFPROBE || 'ffprobe';
+
+function rectOverlap(a, b) {
+  const ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+  const oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+  return ox > 0 && oy > 0 ? ox * oy : 0;
+}
+function rectArea(a) {
+  return Math.max(0, a.x1 - a.x0) * Math.max(0, a.y1 - a.y0);
+}
+
+function getVideoDuration() {
+  const ov = path.join(P, 'render-duration.json');
+  if (fs.existsSync(ov)) {
+    const d = Number(JSON.parse(fs.readFileSync(ov, 'utf8').replace(/^\uFEFF/, '')).duration);
+    if (Number.isFinite(d) && d > 0) return d;
+  }
+  const wj = path.join(P, 'web', 'words.js');
+  if (fs.existsSync(wj)) {
+    const m = fs.readFileSync(wj, 'utf8').match(/DUR\s*=\s*([\d.]+)/);
+    if (m) return Number(m[1]);
+  }
+  return 0;
+}
+
+function checkAudio(videoDur) {
+  const issues = [];
+  const audioInfo = { checked: [] };
+  const candidates = [
+    { label: 'mix', file: path.join(P, 'out', 'mix.wav') },
+    { label: 'narration', file: path.join(P, 'voice', 'narration.wav') },
+  ];
+  for (const c of candidates) {
+    if (!fs.existsSync(c.file)) continue;
+    const pr = spawnSync(FFPROBE, ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', c.file], { encoding: 'utf8', windowsHide: true });
+    const aDur = pr.status === 0 ? parseFloat(pr.stdout.trim()) : NaN;
+    const vd = spawnSync(FF, ['-v', 'info', '-i', c.file, '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 24 });
+    const stderr = vd.stderr || '';
+    const mMax = stderr.match(/max_volume:\s*([-\d.]+)\s*dB/);
+    const mMean = stderr.match(/mean_volume:\s*([-\d.]+)\s*dB/);
+    const maxDb = mMax ? parseFloat(mMax[1]) : null;
+    const meanDb = mMean ? parseFloat(mMean[1]) : null;
+    audioInfo.checked.push({ label: c.label, file: path.relative(P, c.file), duration_s: Number.isFinite(aDur) ? +aDur.toFixed(3) : null, max_db: maxDb, mean_db: meanDb });
+    if (Number.isFinite(aDur) && videoDur > 0 && Math.abs(aDur - videoDur) > 0.45) {
+      // Only error if mix.wav mismatches videoDur, or narration mismatches when no render-duration override exists
+      const hasOverride = fs.existsSync(path.join(P, 'render-duration.json'));
+      const sev = (c.label === 'mix' || !hasOverride) ? 'ERROR' : 'INFO';
+      issues.push({
+        severity: sev,
+        code: 'AUDIO_DURATION_MISMATCH',
+        shot: null,
+        frame: null,
+        detail: `${c.label} (${aDur.toFixed(2)}s) vs video (${videoDur.toFixed(2)}s), diff=${(aDur - videoDur).toFixed(2)}s`,
+      });
+    }
+    if (maxDb !== null && maxDb >= -0.05) {
+      const sev = c.label === 'mix' ? 'ERROR' : 'WARN';
+      issues.push({
+        severity: sev,
+        code: 'AUDIO_CLIPPING',
+        shot: null,
+        frame: null,
+        detail: `${c.label} max_volume=${maxDb.toFixed(2)} dB (0 dBFS${c.label === 'narration' ? '; mix_audio.mjs normalizes to -1.5 dBTP' : ' clipping'})`,
+      });
+    }
+  }
+  if (audioInfo.checked.length === 0) {
+    issues.push({ severity: 'WARN', code: 'NO_AUDIO_FOUND', shot: null, frame: null, detail: 'Neither out/mix.wav nor voice/narration.wav found' });
+  }
+  return { audioInfo, issues };
+}
+
+async function runQC() {
+  const { findChrome, loadChromium } = await import(pathToFileURL(path.join(P, 'platform.mjs')).href);
+  const root = path.join(P, 'web');
+  const MIME = { js:'text/javascript', mjs:'text/javascript', html:'text/html', png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', json:'application/json', ttf:'font/ttf', svg:'image/svg+xml' };
+  const srv = http.createServer((q, s) => {
+    const p = path.join(root, decodeURIComponent(q.url.split('?')[0]));
+    if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { s.writeHead(404); return s.end(); }
+    s.writeHead(200, { 'Content-Type': MIME[path.extname(p).slice(1).toLowerCase()] || 'application/octet-stream' });
+    fs.createReadStream(p).pipe(s);
+  }).listen(0, '127.0.0.1');
+  await new Promise(r => srv.on('listening', r));
+
+  const videoDur = getVideoDuration();
+  const browser = await loadChromium(P).launch({ executablePath: findChrome(), args: [] });
+  try {
+    const pg = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+    await pg.addInitScript(() => { window.__QC_ON = true; });
+    await pg.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
+    await pg.waitForFunction(() => window.ready || window.err, null, { timeout: 180000 });
+    const meta = await pg.evaluate(() => ({ shots: window.SHOTS || [], total: window.TOTAL || 0, err: window.err }));
+    if (meta.err) throw new Error('page error: ' + meta.err);
+
+    const dur = videoDur || (meta.total / 30);
+    const maxFrame = Math.max(0, Math.round(dur * 30) - 1);
+    const shots = meta.shots.map((t0, i) => {
+      const t1 = i + 1 < meta.shots.length ? meta.shots[i + 1] : dur;
+      return { idx: i + 1, t0, t1: Math.min(dur, t1) };
+    }).filter(s => s.t0 < dur - 0.05);
+
+    // Sample 3 points per shot (start+0.3s, mid, end-0.25s)
+    const samples = [];
+    for (const s of shots) {
+      const sd = s.t1 - s.t0;
+      const pts = sd < 0.9
+        ? [{ pos: 'mid', t: (s.t0 + s.t1) / 2 }]
+        : [
+            { pos: 'start', t: s.t0 + Math.min(0.35, sd * 0.2) },
+            { pos: 'mid', t: (s.t0 + s.t1) / 2 },
+            { pos: 'end', t: s.t1 - Math.min(0.25, sd * 0.15) },
+          ];
+      for (const pt of pts) {
+        const f = Math.max(0, Math.min(maxFrame, Math.round(pt.t * 30)));
+        samples.push({ shot: s.idx, shotDur: sd, pos: pt.pos, t: pt.t, frame: f });
+      }
+    }
+
+    const issues = [];
+    const perShotCams = new Map();
+    const frameResults = [];
+
+    for (const sp of samples) {
+      const data = await pg.evaluate((f) => {
+        window.renderFrame(f);
+        const cv = document.getElementById('c');
+        // Downscale to 160x90 for fast black/blank frame pixel analysis
+        if (!window.__qcSm) {
+          window.__qcSm = document.createElement('canvas');
+          window.__qcSm.width = 160; window.__qcSm.height = 90;
+          window.__qcSmG = window.__qcSm.getContext('2d', { willReadFrequently: true });
+        }
+        window.__qcSmG.drawImage(cv, 0, 0, 160, 90);
+        const px = window.__qcSmG.getImageData(0, 0, 160, 90).data;
+        let sum = 0, sum2 = 0, dark = 0;
+        const n = 160 * 90;
+        for (let i = 0; i < px.length; i += 4) {
+          const y = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+          sum += y; sum2 += y * y;
+          if (y < 12) dark++;
+        }
+        const mean = sum / n;
+        const std = Math.sqrt(Math.max(0, sum2 / n - mean * mean));
+        const qc = window.__QC || { actors: [], bubbles: [], texts: [], cam: null };
+        const sig = [];
+        for (let py = 2; py < 90; py += 5) for (let px0 = 2; px0 < 160; px0 += 5) {
+          const idx = (py * 160 + px0) * 4;
+          sig.push(Math.round(0.299 * px[idx] + 0.587 * px[idx + 1] + 0.114 * px[idx + 2]));
+        }
+        return {
+          mean, std, darkFrac: dark / n, sig,
+          cam: qc.cam ? { ...qc.cam } : null,
+          actors: qc.actors.map(a => ({ ...a })),
+          bubbles: qc.bubbles.map(b => ({ ...b })),
+        };
+      }, sp.frame);
+
+      const frameIssues = [];
+      const highlights = [];
+
+      // Track camera motion + pixel motion per shot
+      if (data.cam) {
+        if (!perShotCams.has(sp.shot)) perShotCams.set(sp.shot, { dur: sp.shotDur, cams: [], sigs: [] });
+        perShotCams.get(sp.shot).cams.push(data.cam);
+        perShotCams.get(sp.shot).sigs.push(data.sig);
+      }
+
+      // 5. Black / blank frame check
+      if (data.mean < 8 && data.std < 6) {
+        frameIssues.push({ severity: 'ERROR', code: 'BLACK_FRAME', shot: sp.shot, frame: sp.frame, detail: `mean=${data.mean.toFixed(1)}, std=${data.std.toFixed(1)}` });
+      } else if (data.std < 3.5 && data.darkFrac > 0.95) {
+        frameIssues.push({ severity: 'ERROR', code: 'BLANK_FRAME', shot: sp.shot, frame: sp.frame, detail: `mean=${data.mean.toFixed(1)}, std=${data.std.toFixed(1)}` });
+      }
+
+      // 1. Heads cropped by top of frame + 2. Characters cut at edges in close shots
+      for (const a of data.actors) {
+        const onScreen = a.headRight > 30 && a.headLeft < 1890 && a.headBot > 10 && a.y0 < 1070;
+        if (!onScreen) continue;
+        if (a.headTop < 6) {
+          const sev = a.headTop < -12 ? 'ERROR' : 'WARN';
+          frameIssues.push({
+            severity: sev,
+            code: 'HEAD_CROPPED',
+            shot: sp.shot,
+            frame: sp.frame,
+            detail: `${a.name} headTop=${a.headTop.toFixed(0)}px (camZ=${(a.camZ||1).toFixed(2)})`,
+          });
+          highlights.push({ color: sev === 'ERROR' ? '#ff3b30' : '#ff9f0a', x0: a.headLeft, y0: Math.max(0, a.headTop), x1: a.headRight, y1: a.headBot, label: 'HEAD' });
+        }
+        // Edge cut in close shots (camZ >= 1.55 or big head)
+        const isClose = (a.camZ || 1) >= 1.55 || (a.headBot - a.headTop) > 220;
+        if (isClose && !a.isExtra) {
+          const cutLeft = a.x0 < -20 && a.x1 > 90;
+          const cutRight = a.x1 > 1940 && a.x0 < 1830;
+          if (cutLeft || cutRight) {
+            frameIssues.push({
+              severity: 'WARN',
+              code: 'EDGE_CUT_CLOSE',
+              shot: sp.shot,
+              frame: sp.frame,
+              detail: `${a.name} cut on ${cutLeft ? 'left' : 'right'} edge (x=[${a.x0.toFixed(0)}..${a.x1.toFixed(0)}], camZ=${(a.camZ||1).toFixed(2)})`,
+            });
+            highlights.push({ color: '#ff9f0a', x0: Math.max(0, a.x0), y0: Math.max(0, a.y0), x1: Math.min(1920, a.x1), y1: Math.min(1080, a.y1), label: 'EDGE' });
+          }
+        }
+      }
+
+      // 3. Speech bubbles / text off-screen, overlapping faces, or overlapping each other
+      for (let bi = 0; bi < data.bubbles.length; bi++) {
+        const b = data.bubbles[bi];
+        if (b.x0 < 4 || b.x1 > 1916 || b.y0 < 4 || b.y1 > 1076) {
+          frameIssues.push({
+            severity: 'ERROR',
+            code: 'BUBBLE_OFFSCREEN',
+            shot: sp.shot,
+            frame: sp.frame,
+            detail: `${b.kind} out of bounds [${b.x0.toFixed(0)},${b.y0.toFixed(0)},${b.x1.toFixed(0)},${b.y1.toFixed(0)}]`,
+          });
+          highlights.push({ color: '#ff3b30', x0: Math.max(0, b.x0), y0: Math.max(0, b.y0), x1: Math.min(1920, b.x1), y1: Math.min(1080, b.y1), label: 'OFFSCR' });
+        }
+        for (const a of data.actors) {
+          if (a.isExtra) continue;
+          const hbox = { x0: a.headLeft, y0: a.headTop, x1: a.headRight, y1: a.headBot };
+          const ov = rectOverlap(b, hbox);
+          const ha = rectArea(hbox);
+          if (ha > 0 && ov / ha > 0.15) {
+            frameIssues.push({
+              severity: 'ERROR',
+              code: 'BUBBLE_OVERLAPS_FACE',
+              shot: sp.shot,
+              frame: sp.frame,
+              detail: `${b.kind} overlaps ${a.name}'s face by ${Math.round(100 * ov / ha)}%`,
+            });
+            highlights.push({ color: '#ff3b30', x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, label: 'FACE_OV' });
+          }
+        }
+        for (let bj = bi + 1; bj < data.bubbles.length; bj++) {
+          const b2 = data.bubbles[bj];
+          const ov = rectOverlap(b, b2);
+          const ma = Math.min(rectArea(b), rectArea(b2));
+          if (ma > 0 && ov / ma > 0.10) {
+            frameIssues.push({
+              severity: 'ERROR',
+              code: 'BUBBLE_OVERLAP',
+              shot: sp.shot,
+              frame: sp.frame,
+              detail: `${b.kind} overlaps ${b2.kind} by ${Math.round(100 * ov / ma)}%`,
+            });
+            highlights.push({ color: '#ff3b30', x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, label: 'OVERLAP' });
+          }
+        }
+      }
+
+      issues.push(...frameIssues);
+      frameResults.push({ ...sp, issues: frameIssues, highlights, cam: data.cam });
+    }
+
+    // 4. Static shot check (<5% normalized camera motion across shots >= 1.5s)
+    const staticShots = new Set();
+    for (const [shotIdx, entry] of perShotCams.entries()) {
+      if (entry.dur < 1.5 || entry.cams.length < 2) continue;
+      let maxMotion = 0;
+      const c0 = entry.cams[0];
+      for (const c of entry.cams.slice(1)) {
+        const dx = Math.abs(c.x - c0.x) / 1920;
+        const dy = Math.abs(c.y - c0.y) / 1080;
+        const dz = Math.abs(c.z - c0.z) / Math.max(0.5, c0.z);
+        maxMotion = Math.max(maxMotion, dx + dy + dz);
+      }
+      // If CAM is at identity {0,0,1} (globe/map/explainer shot), check pixel motion instead
+      let isAnimatedScreen = false;
+      if (Math.abs(c0.x) < 1 && Math.abs(c0.y) < 1 && Math.abs(c0.z - 1) < 0.02 && entry.sigs.length >= 2) {
+        const s0 = entry.sigs[0], s1 = entry.sigs[entry.sigs.length - 1];
+        let diff = 0;
+        for (let k = 0; k < s0.length; k++) diff += Math.abs(s0[k] - s1[k]);
+        if (diff / (s0.length * 255) > 0.015) isAnimatedScreen = true;
+      }
+      if (maxMotion < 0.05 && !isAnimatedScreen) {
+        staticShots.add(shotIdx);
+        issues.push({
+          severity: 'WARN',
+          code: 'STATIC_SHOT',
+          shot: shotIdx,
+          frame: frameResults.find(fr => fr.shot === shotIdx && fr.pos === 'mid')?.frame ?? null,
+          detail: `shot ${shotIdx} (${entry.dur.toFixed(1)}s) camera motion=${(maxMotion * 100).toFixed(1)}% (<5%)`,
+        });
+      }
+    }
+
+    // 6. Audio check
+    const { audioInfo, issues: audioIssues } = checkAudio(dur);
+    issues.push(...audioIssues);
+
+    // Build annotated contact sheet (one tile per shot, preferring problem frames if a shot has issues)
+    const tiles = [];
+    for (const s of shots) {
+      const sFrames = frameResults.filter(fr => fr.shot === s.idx);
+      const worst = sFrames.find(fr => fr.issues.some(x => x.severity === 'ERROR'))
+        || sFrames.find(fr => fr.issues.length > 0)
+        || sFrames.find(fr => fr.pos === 'mid')
+        || sFrames[0];
+      if (!worst) continue;
+      const codes = [...new Set([
+        ...worst.issues.map(x => x.code),
+        ...(staticShots.has(s.idx) ? ['STATIC_SHOT'] : []),
+      ])];
+      const sev = worst.issues.some(x => x.severity === 'ERROR') ? 'ERROR'
+        : (codes.length > 0 ? 'WARN' : 'OK');
+      tiles.push({ shot: s.idx, frame: worst.frame, sev, codes, highlights: worst.highlights });
+    }
+
+    // Render annotated contact sheet on an offscreen canvas inside Chromium
+    const sheetB64 = await pg.evaluate((tiles) => {
+      const cols = Math.min(5, Math.max(1, tiles.length));
+      const rows = Math.ceil(tiles.length / cols);
+      const tw = 480, th = 270;
+      const sc = document.createElement('canvas');
+      sc.width = cols * tw; sc.height = rows * th;
+      const sg = sc.getContext('2d');
+      sg.fillStyle = '#121216'; sg.fillRect(0, 0, sc.width, sc.height);
+      const cv = document.getElementById('c');
+      tiles.forEach((tile, idx) => {
+        window.renderFrame(tile.frame);
+        const col = idx % cols, row = Math.floor(idx / cols);
+        const ox = col * tw, oy = row * th;
+        sg.drawImage(cv, ox, oy, tw, th);
+        // Draw highlight boxes
+        const sx = tw / 1920, sy = th / 1080;
+        for (const h of tile.highlights || []) {
+          sg.strokeStyle = h.color; sg.lineWidth = 3;
+          sg.strokeRect(ox + h.x0 * sx, oy + h.y0 * sy, Math.max(4, (h.x1 - h.x0) * sx), Math.max(4, (h.y1 - h.y0) * sy));
+        }
+        // Border color by severity
+        const bcol = tile.sev === 'ERROR' ? '#ff3b30' : tile.sev === 'WARN' ? '#ff9f0a' : '#34c759';
+        sg.strokeStyle = bcol; sg.lineWidth = 6;
+        sg.strokeRect(ox + 3, oy + 3, tw - 6, th - 6);
+        // Label bar
+        const label = `S${String(tile.shot).padStart(2, '0')} f${tile.frame} | ${tile.codes.length ? tile.codes.join(',') : 'OK'}`;
+        sg.fillStyle = 'rgba(12,12,16,0.82)';
+        sg.fillRect(ox + 6, oy + 6, tw - 12, 26);
+        sg.fillStyle = bcol;
+        sg.font = 'bold 14px monospace';
+        sg.fillText(label.slice(0, 56), ox + 12, oy + 24);
+      });
+      return sc.toDataURL('image/jpeg', 0.90).split(',')[1];
+    }, tiles);
+
+    fs.mkdirSync(path.join(P, 'out'), { recursive: true });
+    const sheetPath = path.join(P, 'out', 'qc_sheet.jpg');
+    fs.writeFileSync(sheetPath, Buffer.from(sheetB64, 'base64'));
+
+    const errors = issues.filter(i => i.severity === 'ERROR');
+    const warns = issues.filter(i => i.severity === 'WARN');
+    const report = {
+      project: P,
+      duration_s: +dur.toFixed(2),
+      shots: shots.length,
+      sampled_frames: samples.length,
+      summary: { errors: errors.length, warnings: warns.length, status: errors.length === 0 ? (warns.length === 0 ? 'PASS' : 'PASS_WITH_WARNINGS') : 'FAIL' },
+      audio: audioInfo,
+      issues,
+      sheet: sheetPath,
+    };
+    const jsonPath = path.join(P, 'out', 'qc_report.json');
+    const txtPath = path.join(P, 'out', 'qc_report.txt');
+    fs.writeFileSync(jsonPath, JSON.stringify(report, null, 2));
+
+    const lines = [
+      `QC Report: ${path.basename(P)} (${dur.toFixed(2)}s, ${shots.length} shots, ${samples.length} sampled frames)`,
+      `Status: ${report.summary.status} (errors=${errors.length}, warnings=${warns.length})`,
+      `Sheet: ${sheetPath}`,
+      '',
+    ];
+    if (issues.length === 0) lines.push('No issues found.');
+    else for (const it of issues) lines.push(`[${it.severity}] ${it.code} ${it.shot ? 'S' + it.shot : ''}${it.frame != null ? ' f' + it.frame : ''}: ${it.detail}`);
+    const txt = lines.join('\n') + '\n';
+    fs.writeFileSync(txtPath, txt);
+    console.log(txt);
+  } finally {
+    await browser.close();
+    srv.close();
+  }
+}
+
+runQC().catch(e => { console.error(e); process.exit(1); });

@@ -1,7 +1,7 @@
 // What If — on-screen text + graphics system. Everything here is drawn in the ui() layer: AFTER the grade and
 // grain, so text never gets a dark vignette/shade behind it. Text uses the bundled fonts only (Latin letters + digits).
 // Timing: every element takes (t0, t1) in seconds; NOW comes from setUI(u). All in/out motion is eased, never popping.
-import { g, W, H, TAU, clamp, lerp, ramp, smooth, easeOut, easeIn, ovs, elastic, hsh, rng, shade, rgba, P, fill, rr, ell, poly, line, curve, glow, text, tw, FONT, toScreen, CAM, ui } from './core.js';
+import { g, W, H, TAU, clamp, lerp, ramp, smooth, easeOut, easeIn, ovs, elastic, hsh, rng, shade, rgba, P, fill, rr, ell, poly, line, curve, glow, text, tw, FONT, toScreen, CAM, ui, QC } from './core.js';
 let U = 0; export const setUI = (u) => (U = u);
 const win = (t0, t1, a = 0.18, b = 0.14) => (t1 == null ? ramp(U, t0, t0 + a) : Math.min(ramp(U, t0, t0 + a), 1 - ramp(U, t1 - b, t1)));
 /** TEXT PACKS — one per video (production identity). Fonts + accent colours for HUD / titles / chips / labels. */
@@ -47,6 +47,7 @@ export function bubble(str, wx, wy, t0, t1, o = {}) {  us('popsoft', t0, 0.4); u
   P.poly([[ox - 9, by + bh - 6], [ox + 9, by + bh - 6], [ax + (ox - ax) * 0.25 + (sd > 0 ? 2 : -2), ay - 38]]); fill(C.paper);
   rr(bx - 3, by - 3, bw + 6, bh + 6, 18, C.ink); rr(bx, by, bw, bh, 15, C.paper); rr(ox - 10, by + bh - 4, 20, 8, 0, C.paper);
   lines.forEach((l, i) => text(l, bx + bw / 2, by + 17 + size * 0.62 + i * size * 1.25, size, C.ink, { font: FONT.bub }));
+  if (typeof window !== 'undefined' && window.__QC_ON && k > 0.25) QC.bubbles.push({ kind: 'uiBubble', text: str, x0: bx, y0: by, x1: bx + bw, y1: by + bh });
 }); }
 export function wrap(str, maxW, size, font) { const out = []; let cur = ''; for (const w of str.split(' ')) { const t = cur ? cur + ' ' + w : w; if (tw(t, size, font) > maxW && cur) { out.push(cur); cur = w; } else cur = t; } out.push(cur); return out; }
 

@@ -1,5 +1,7 @@
 // Cross-platform helper (Windows PowerShell, Linux, macOS). Run from anywhere.
-// node kit.mjs new <project> [--egypt | --rome | --ww2]      create a working project
+// node kit.mjs new <project> [--egypt | --rome | --ww2 | --comedy | --era medieval|viking|japan|wildwest]
+// node kit.mjs plan <project> [--era <name>]   auto shot list from script.txt + voice/words.json
+// node kit.mjs qc <project>                    auto QC checks + annotated contact sheet
 // node kit.mjs link <project>               point an existing project at this kit after moving it
 // node kit.mjs build <project>
 // node kit.mjs preview <project>            one still near the middle of every shot + contact sheet
@@ -14,7 +16,7 @@ const FF = process.env.FFMPEG || 'ffmpeg';
 const opt = (k, d) => { const i = rest.indexOf('--' + k); return i < 0 ? d : rest[i + 1]; };
 const has = k => rest.includes('--' + k);
 function die(m) { console.error(m); process.exit(1); }
-if (!cmd || !target) die('usage: node kit.mjs new|link|build|preview|render <project> [options]');
+if (!cmd || !target) die('usage: node kit.mjs new|link|build|preview|render|plan|qc <project> [options]');
 const P = path.resolve(target);
 const frameFile = (dir, f) => path.join(dir, 'f' + String(f).padStart(4, '0') + '.jpg');
 
@@ -124,7 +126,7 @@ async function renderAll() {
   for (let i = 0; i < workers; i++) {
     const a = start + Math.floor(i * count / workers), b = start + Math.floor((i + 1) * count / workers) - 1;
     jobs.push(new Promise(resolve => {
-      const env = { ...process.env }; delete env.RESUME; if (resume) env.RESUME = '1';
+      const env = { ...process.env }; delete env.RESUME; if (resume) env.RESUME = '1'; if (has('no-shade')) env.NO_SHADE = '1';
       const ch = spawn(process.execPath, [path.join(P, 'render.mjs'), dir, a + '-' + b], { cwd: P, env, windowsHide: true });
       ch.stdout.on('data', d => process.stdout.write('[worker ' + i + '] ' + d));
       ch.stderr.on('data', d => process.stderr.write('[worker ' + i + '] ' + d));
@@ -166,13 +168,15 @@ async function renderAll() {
 }
 
 if (cmd === 'new') {
-  const demos = ['egypt', 'rome', 'ww2'].filter(has);
-  if (demos.length > 1) die('Choose only one of --egypt, --rome, or --ww2');
+  const demos = ['egypt', 'rome', 'ww2', 'comedy'].filter(has);
+  if (demos.length > 1) die('Choose only one of --egypt, --rome, --ww2, or --comedy');
   if (fs.existsSync(P) && fs.readdirSync(P).length) die('Target already exists and is not empty: ' + P);
   fs.mkdirSync(P, { recursive: true });
   fs.cpSync(ENGINE, P, { recursive: true, filter: src => !src.split(path.sep).includes('node_modules') });
   fs.mkdirSync(path.join(P, 'voice'), { recursive: true }); fs.mkdirSync(path.join(P, 'out'), { recursive: true });
+  const eraName = opt('era', null);
   const demo = demos[0] || null;
+  if (eraName && demo) die('Choose either a demo flag (--egypt/--rome/--ww2/--comedy) or --era <name>, not both');
   if (demo) {
     const ex = path.join(KIT, 'examples', demo);
     // Remove starter scenes so only the selected demo's source files are built.
@@ -182,13 +186,31 @@ if (cmd === 'new') {
     for (const f of fs.readdirSync(path.join(ex, 'src'))) fs.copyFileSync(path.join(ex, 'src', f), path.join(P, 'src', f));
     fs.copyFileSync(path.join(ex, 'voice', 'words.js'), path.join(P, 'web', 'words.js'));
     fs.copyFileSync(path.join(ex, 'voice', 'env.js'), path.join(P, 'web', 'env.js'));
-    for (const f of fs.readdirSync(path.join(ex, 'voice'))) fs.copyFileSync(path.join(ex, 'voice', f), path.join(P, 'voice', f));
+    for (const f of fs.readdirSync(path.join(ex, 'voice'))) fs.cpSync(path.join(ex, 'voice', f), path.join(P, 'voice', f), { recursive: true });
     fs.copyFileSync(path.join(ex, 'script.txt'), path.join(P, 'script.txt'));
     fs.copyFileSync(path.join(ex, 'tools', 'mix_audio.mjs'), path.join(P, 'tools', 'mix_' + demo + '.mjs'));
     if (fs.existsSync(path.join(ex, 'sound.json')))
       fs.copyFileSync(path.join(ex, 'sound.json'), path.join(P, 'sound.json'));
     if (fs.existsSync(path.join(ex, 'render-duration.json')))
       fs.copyFileSync(path.join(ex, 'render-duration.json'), path.join(P, 'render-duration.json'));
+    if (fs.existsSync(path.join(ex, 'voice', 'dialogue.js')))
+      fs.copyFileSync(path.join(ex, 'voice', 'dialogue.js'), path.join(P, 'web', 'dialogue.js'));
+    if (fs.existsSync(path.join(ex, 'voices.json')))
+      fs.copyFileSync(path.join(ex, 'voices.json'), path.join(P, 'voices.json'));
+  }
+  if (eraName) {
+    const { ERA_CATALOG } = await import(pathToFileURL(path.join(ENGINE, 'tools', 'era_catalog.mjs')).href);
+    const meta = ERA_CATALOG[eraName];
+    if (!meta) die('Unknown era: ' + eraName + '. Available: ' + Object.keys(ERA_CATALOG).join(', '));
+    // Write starter script.txt + minimal synthetic words.json/words.js/env.js + auto-planned 10_film.js
+    fs.writeFileSync(path.join(P, 'script.txt'), meta.sampleScript + '\n');
+    const wToks = meta.sampleScript.split(/\s+/).filter(Boolean);
+    const wArr = wToks.map((w, i) => ({ w, s: +(i * 0.36).toFixed(2), e: +((i + 1) * 0.36 - 0.04).toFixed(2) }));
+    const dur = +(wToks.length * 0.36 + 0.6).toFixed(2);
+    fs.writeFileSync(path.join(P, 'voice', 'words.json'), JSON.stringify(wArr, null, 2));
+    fs.writeFileSync(path.join(P, 'web', 'words.js'), `export const WT = ${JSON.stringify(wArr.map(x => x.s))};\nexport const WE = ${JSON.stringify(wArr.map(x => x.e))};\nexport const DUR = ${dur};\n`);
+    fs.writeFileSync(path.join(P, 'web', 'env.js'), `export const ENV = new Array(${Math.ceil(dur * 60)}).fill(0.25);\nexport const BRI = new Array(${Math.ceil(dur * 60)}).fill(0.25);\nexport const EHZ = 60;\n`);
+    run(process.execPath, [path.join(ENGINE, 'tools', 'plan_film.mjs'), P, '--era', eraName]);
   }
   link(); build();
   console.log('Project ready: ' + P);
@@ -196,4 +218,6 @@ if (cmd === 'new') {
 else if (cmd === 'build') build();
 else if (cmd === 'preview') await preview();
 else if (cmd === 'render') await renderAll();
+else if (cmd === 'qc') { build(); run(process.execPath, [path.join(ENGINE, 'tools', 'qc.mjs'), P]); }
+else if (cmd === 'plan') { const eraArg = opt('era', null); const pArgs = [path.join(ENGINE, 'tools', 'plan_film.mjs'), P]; if (eraArg) pArgs.push('--era', eraArg); run(process.execPath, pArgs); build(); }
 else die('Unknown command: ' + cmd);

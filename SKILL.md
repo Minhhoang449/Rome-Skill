@@ -7,7 +7,7 @@ description: Make 16:9 2D/2.5D history "What If / Imagine you wake up in…" vid
 
 Follow this guide in order. The engine, characters and camera come from **AlixAutomation/What-If-Skill** (https://github.com/AlixAutomation/What-If-Skill). This kit uses only its 2D canvas mode. Do not switch to 3D: the target machine is weak.
 
-Before starting, watch `examples/egypt/whatif_egypt_alix_preview_720p.mp4` and read `examples/egypt/src/05_world.js` and `examples/egypt/src/10_film.js`. The 720p file is a preview of the approved full-HD Egypt render, which was too large to include in this repository. These are the approved reference. The second demo, `examples/rome/`, shows the original Alix Rome sample and four extra camera moves. The third demo, `examples/ww2/`, is a 720p preview of the WW2 D-Day morning video. Reuse the engine and the structure, but write a new story and build new sets, costumes and props for every video.
+Before starting, watch `examples/egypt/whatif_egypt_alix_preview_720p.mp4` and read `examples/egypt/src/05_world.js` and `examples/egypt/src/10_film.js`. The 720p file is a preview of the approved full-HD Egypt render, which was too large to include in this repository. These are the approved reference. The second demo, `examples/rome/`, shows the original Alix Rome sample and four extra camera moves. The other demos (`examples/ww2/`, `examples/comedy/`, `examples/medieval/`) also ship as 720p previews. Reuse the engine and the structure, but write a new story and build new sets, costumes and props for every video.
 
 See **The three demos** at the end of section 1 for all three examples.
 
@@ -414,3 +414,99 @@ For an 8–20 minute episode, split the story into chapter-sized projects, rende
 - If the page fails to load, read the `ERR` line printed by the renderer. A missing favicon is harmless.
 - If Chrome is not found after installation, set `CHROME` to the full executable path.
 - If you change the voice, rerun word alignment and check every shot's `T(i)`.
+
+
+## 11. Comedy mode (dialogue comedy)
+
+Comedy mode adds spoken dialogue between characters on top of the narrator. Create a comedy project with:
+```powershell
+node "$KIT\kit.mjs" new "D:\Video\Comedy Episode 01" --comedy
+```
+This copies the comedy demo (`examples/comedy/`, "What if you were the worst recruit in the Roman legion?", about 60 s). Watch its 720p preview `examples/comedy/whatif_comedy_alix_preview_720p.mp4` and read `examples/comedy/commands.md`, `src/10_film.js` and `script.txt` before writing a new episode. For a new comedy episode, keep the structure and timing helpers but write a new script and new shots. The narrator-led mode is unchanged: projects created without `--comedy` keep comedy switched off.
+
+### What comedy mode adds
+- **Turn-taking dialogue.** Each character's mouth follows the loudness of that character's own line (`talker('RECRUIT', RECRUIT, x, y, {...})`). Only the speaking character's mouth moves.
+- **Cloud speech bubbles (default).** Compact white clouds with soft scalloped edges and a thin dark outline sit beside the speaker's head without covering faces. A small trail of circles shows who is speaking; there is no name tag. Text is 30–36 px at 1080p, in at most two short lines; longer dialogue is split into successive clouds. Clouds pop in and out with a small bounce.
+  Choose the style at the top level of the project's `voices.json`, then rerun `python tools/prepare_dialogue.py <project>`:
+  - `"style": "cloud"`: compact cloud bubbles (default for comedy).
+  - `"style": "bubbles"`: the original larger rounded-rectangle bubbles with a coloured name tag.
+  - `"style": "none"`: no speech bubbles or captions; only the voice and mouth movement remain. Freeze-frame cards still appear.
+  - `"style": "captions"` or `"style": "both"`: bottom captions, alone or together with the original bubbles.
+  The comedy demo already sets `"style": "cloud"`. Keep an explicit `"style"` in `voices.json` when writing a new episode. To switch an existing project immediately, change `"style"` in its `web/dialogue.js` as well.
+- **Comic expressions:** `deadpan`, `side-eye`, `shocked`, `smug`, `sweat` (nervous plus a sweat drop), `panic`, plus all normal expressions. `shockLines: true` draws comic shock lines.
+- **Comic camera presets** for `cshot`: `snapZoomReaction(x, y, { at })` (fast springy zoom on a reaction), `awkwardPauseHold(x, y)` (locked frame, let the silence work), `freezeFrameShot(x, y)`, `twoShotWhipPan(xA, xB, y, { at })` (fast pan from one speaker to the other), `cutawayGag(x, y)` (quick insert on a prop, animal or bystander), `dialogueTwoShot(xMid, y)` (both speakers in frame).
+- **Freeze frame with a caption card:** the tag `[freeze: MEANWHILE, IN THE THIRD ROW...]` holds the picture and shows a card.
+- **Comic sound effects** made in code (no downloads): `record_scratch`, `crickets`, `boing`, `rimshot`, `sad_trombone`. Beat tags add them to `sound.json` automatically.
+
+### Script format
+One spoken line per row: `SPEAKER: text`. `NARRATOR:` is the voice-over (no bubble). Other names in capitals are characters, for example `CENTURION:`, `RECRUIT:`. Beat tags go on their own row: `[beat]`, `[record-scratch]`, `[reaction]`, `[awkward]`, `[rimshot]`, `[freeze: CARD TEXT]`, and optionally `[boing]`, `[trombone]`, `[crickets]`.
+
+Timing helpers in shot code: `LS(n)` = start of line n, `LE(n)` = end of line n (n is the 0-based line number in `voice/dialogue.json`), `BT('reaction', i)` = time of the i-th beat of that kind. Always time shots with these, never with fixed seconds, so the film follows the voices when they are replaced.
+
+### Script rules
+- **Natural dialogue amount (no quota):** the narrator usually carries the story with dry, deadpan narration, and characters speak only where a line is genuinely funnier or more natural than narration. **Never force a fixed number of character lines** — let each topic decide: a story built on banter can have many lines, another may need only a few. Only avoid wall-to-wall back-and-forth that crowds the video; keep lines short and separate them with narration or action. While the narrator speaks, show the characters performing the action, with varied camera shots and reaction beats.
+- **Joke density:** about one laugh every 8–12 seconds. Every scene is setup, punchline, reaction.
+- **Rule of three:** two normal beats, then a twist on the third (missed the target, the fence, and somehow a cloud).
+- **Deadpan narrator vs panicking character:** the narrator stays calm and dry; the characters overreact. The contrast is the joke.
+- **Reactions and awkward pauses:** after a punchline, cut to a reaction (`[reaction]` + `snapZoomReaction`) or hold an awkward silence (`[awkward]`, crickets). Do not rush to the next line.
+- **Callbacks:** plant an object or phrase early (the goat, the lunch tray) and bring it back at the end. End on a callback punchline.
+- Keep it tasteful: no gore, no hateful jokes, no mocking real victims, no political framing. Keep history accurate even in jokes.
+- Lines should be short. Long speeches kill comic timing.
+
+### Voices
+The demo uses Piper placeholder voices, one per speaker (`voices.json`). Replace each file in `voice/lines/` (`NN_SPEAKER.wav`) with the same line recorded in Muse at default speed 1x, keeping the file name, then run `python tools/prepare_dialogue.py <project>` (without `--tts`) and `node tools/mix_audio.mjs <project>`. See `examples/comedy/commands.md`.
+
+### Captions exception
+The visual rules in section 4 say **no captions, subtitles or floating labels**. **Comedy mode is the exception:** speech bubbles, captions and freeze-frame caption cards are part of the comedy style and are allowed in comedy projects only. Narrator-led videos keep the no-captions rule. Channel branding is still not allowed.
+
+### Comedy checklist
+- [ ] Every punchline is followed by a reaction, an awkward pause or a sound gag.
+- [ ] The ending calls back to an earlier joke.
+- [ ] If bubbles are enabled, they are compact and readable, sit beside the speaker, stay inside the frame, and never cover a face or another bubble.
+- [ ] Heads stay inside the frame, also in snap zooms.
+- [ ] Only the speaking character's mouth moves.
+- [ ] Props that carry a joke (tray, goat, helmet) are clearly readable.
+- [ ] Shot timing uses `LS`, `LE` and `BT`.
+- [ ] Render without swiftshader, as for the other demos.
+
+
+## Upgrades 2–6 (Auto Planner, Era Libraries, Safe Clothing Shading, Auto QC, Music Library)
+
+### 2. Auto Shot List (`node kit.mjs plan <project>`)
+Generates a ready-to-render `src/10_film.js` (and starter `sound.json`) from `script.txt` (narrator-only or comedy dialogue) plus `voice/words.json`:
+```bash
+node kit.mjs plan my-video --era medieval
+```
+- Splits long sentences (>14 words) at clause boundaries so every shot runs ~2–5 s.
+- Selects era sets, costumes, props, expressions, and time-of-day by keyword.
+- Rotates camera presets via `createRhythm()` from `engine/web/camera_presets.js` (wide/medium/close, no consecutive repeats) and inserts a `globeZoomIn` + `MAP.map` intro when the script names a place.
+
+### 3. Era Set Library (`engine/web/era_worlds.js`)
+Four additional neutral, flat-2D eras are included alongside Egypt, Rome, and WW2:
+- `medieval` — 4 sets (`castleCourtyard`, `tavern`, `villageSquare`, `battlefieldCamp`), 4 costumes (`knight`, `peasant`, `lord`, `monk`), 4 props (`sword`, `shield`, `banner`, `woodenCart`).
+- `viking` — 3 sets (`fjordShore`, `longhouse`, `raidBeach`), 4 costumes (`raider`, `jarl`, `villager`, `skald`), 4 props (`longship`, `roundShield`, `beardedAxe`, `meadBarrel`).
+- `japan` — 4 sets (`castleGate`, `tatamiHall`, `bambooPath`, `villageBridge`), 4 costumes (`samurai`, `ronin`, `merchant`, `farmer`), 4 props (`katana`, `stoneLantern`, `toriiGate`, `teaTable`).
+- `wildwest` — 4 sets (`dustyMainStreet`, `saloonInterior`, `canyonTrail`, `railroadDepot`), 4 costumes (`cowboy`, `sheriff`, `outlaw`, `townsfolk`), 4 props (`hitchingPost`, `wagonWheel`, `wantedPoster`, `cactus`).
+
+Create a starter project for any era:
+```bash
+node kit.mjs new my-medieval --era medieval
+```
+
+### 4. Safe 2D Clothing Shading (`innerShade` in `engine/web/core.js`)
+Re-implemented `innerShade()` with 3 subtle translucent strokes clipped inside `pathFn()` using `source-over` (never even-odd fills or `destination-out`, no slow `shadowBlur`).
+- Disable in code: `SHADE.on = 0` or `setShade(0)` (or `window.NO_INNER_SHADE = true`).
+- Disable on CLI: `node kit.mjs render <project> --no-shade`.
+
+### 5. Auto QC (`node kit.mjs qc <project>`)
+Samples 3 frames per shot using engine telemetry (`window.__QC`) and canvas pixel stats, plus `ffprobe` / `ffmpeg volumedetect` on audio:
+```bash
+node kit.mjs qc my-video
+```
+Checks: heads cropped at top, characters cut at frame edges in close shots, speech bubbles overlapping faces/each other or off-screen, static shots (<5% camera motion, excluding animated globes), black/blank frames, audio/video duration mismatch, and audio clipping. Writes `out/qc_report.json`, `out/qc_report.txt`, and an annotated `out/qc_sheet.jpg`.
+
+### 6. Music Bed Library (`engine/tools/music_synth.mjs` + `mix_audio.mjs`)
+Seven royalty-free procedural stereo moods: `epic`, `tense`, `sad`, `comedic`, `mysterious`, `triumphant`, `ambient`.
+- Configure in `sound.json` with a single mood (`"music": "epic"`) or per-section cues (`"music": { "mood": "epic", "sections": [{ "t": 0, "mood": "epic" }, { "word": 24, "mood": "tense" }] }`).
+- Auto-ducks smoothly under the voice (`"duckDb": -9`, set `0` to disable).
+- **Drop in your own tracks:** put any WAV/MP3/OGG file inside your project (e.g. `music/my_track.mp3`) and set `"music": "music/my_track.mp3"` in `sound.json`; it loops cleanly with fades and still gets voice auto-ducking and `-14 LUFS` normalization.

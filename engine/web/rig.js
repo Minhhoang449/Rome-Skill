@@ -3,7 +3,7 @@
 // thick puffy sleeves that start INSIDE the shoulders, mitten hands with a thumb, sneakers with white soles.
 // Clothes are lit: soft dark edges fading inward, form light, warm rim light on the lit side, fabric grain, patterns.
 // Faces, brows and hair are the user's own drawn sprites (web/parts) — used exactly, only scaled / recoloured for side cast.
-import { g, TAU, clamp, lerp, smooth, easeIO, easeOut, ovs, hsh, shade, mixc, rgba, P, fill, rr, ell, poly, blob, line, curve, within, cshadow, glow, put, text, FONT, innerShade, rimLight, ink } from './core.js';
+import { g, TAU, clamp, lerp, smooth, easeIO, easeOut, ovs, hsh, shade, mixc, rgba, P, fill, rr, ell, poly, blob, line, curve, within, cshadow, glow, put, text, FONT, innerShade, rimLight, ink, toScreen, CAM, QC } from './core.js';
 
 export const SKIN = '#0b0a0d';
 export const LIGHT = { x: -1, warm: '#fff1d6' };
@@ -449,7 +449,20 @@ function shoe(sh, x, y, k, v, tilt, G, far) {
 /** place a character in the depth-sorted stage (z = feet y + zb).
  *  o.ghost 0..1 = translucent with a cyan edge glow (the reference's invisible look)
  *  o.vanish { kind: 'ghost'|'poof'|'sand'|'shrink'|'flicker'|'beam', t0, dur, rev } = character disappears (rev: appears) */
-export function actor(sp, x, y, o = {}) { put(y + (o.zb || 0), () => { g.translate(x, y); const s = o.s || 1; g.scale(s * (o.flip ? -1 : 1), s);
+export function actor(sp, x, y, o = {}) { put(y + (o.zb || 0), () => {
+  const s = o.s || 1;
+  if (typeof window !== 'undefined' && window.__QC_ON && (o.alpha == null || o.alpha > 0.2)) {
+    const Gq = geo(sp), Rq = Gq.R, jumpQ = o.jump || 0;
+    const headCy = y - jumpQ - (Gq.legL + Gq.torsoH + Rq * 0.95) * s;
+    const headTopY = headCy - Rq * 1.18 * s; // includes hair/hat crown
+    const headBotY = headCy + Rq * 1.02 * s;
+    const [hl, ht] = toScreen(x - Rq * 0.95 * s, headTopY);
+    const [hr, hb] = toScreen(x + Rq * 0.95 * s, headBotY);
+    const [bx0, by0] = toScreen(x - Rq * 1.15 * s, headTopY);
+    const [bx1, by1] = toScreen(x + Rq * 1.15 * s, y - jumpQ);
+    QC.actors.push({ name: sp.name || 'actor', isExtra: !!(sp.name && /^extra/i.test(sp.name)) || s < 0.72, x0: Math.min(bx0, bx1), y0: Math.min(by0, by1), x1: Math.max(bx0, bx1), y1: Math.max(by0, by1), headLeft: Math.min(hl, hr), headRight: Math.max(hl, hr), headTop: Math.min(ht, hb), headBot: Math.max(ht, hb), scale: s, camZ: CAM.z });
+  }
+  g.translate(x, y); g.scale(s * (o.flip ? -1 : 1), s);
   const V = o.vanish; let k = 0; if (V) { k = clamp((NOW - V.t0) / (V.dur || 0.6)); if (V.rev) k = 1 - k; }
   if (!V || k <= 0) { if (o.ghost) { g.save(); g.shadowColor = 'rgba(140,220,255,.9)'; g.shadowBlur = 24 * o.ghost; g.globalAlpha = 1 - 0.75 * o.ghost; chr(sp, o); g.restore(); } else chr(sp, o); return; }
   const G = geo(sp), Hh = G.legL + G.torsoH + G.R * 2.2, kind = V.kind || 'poof';

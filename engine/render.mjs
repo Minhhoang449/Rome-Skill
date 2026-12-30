@@ -24,6 +24,7 @@ if (!chrome) { console.error('Google Chrome not found. Install Chrome or set CHR
 const b = await chromium.launch({ executablePath: chrome, args: [] });
 try {
   const pg = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  if (process.env.NO_SHADE === '1') await pg.addInitScript(() => { window.NO_INNER_SHADE = true; });
   pg.on('console', m => { const t = m.text(); if (!t.includes('Failed to load resource')) console.log('PAGE', t); });
   pg.on('pageerror', e => { console.error('ERR', e.message); process.exitCode = 1; });
   await pg.goto('http://127.0.0.1:' + srv.address().port + '/index.html');

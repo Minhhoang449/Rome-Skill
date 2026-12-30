@@ -71,13 +71,13 @@ mus(0, 2); mus(T(10), 3); mus(T(27), 1); mus(T(32), 4);
 { const a = DUR + 3.2;
   shot(a, { x: -300, y: -300, z: 1.05, to: { x: -300, y: -330, z: 1.75 } }, () => {
     SET.rome({ tod: 'afternoon', doorX: 520, dof: 7 });
-    LINE.slice(0, 3).forEach((sp, i) => actor(sp, 120 + i * 170, 125, { view: -0.6, s: 0.94, expr: 'happy' }));
+    LINE.slice(0, 3).forEach((sp, i) => actor(sp, 30 + i * 135, 125, { view: -0.6, s: 0.94, expr: 'happy' }));
     actor(HERO, -300, 160, { view: 0.2, expr: ex([[0, 'wow'], [a + 1.6, 'grin']]), armR: [[a, 'point'], [a + 1.2, 'hip']] });
   }, { tr: 'cut' });
 }
 // 8 - rack focus: foreground plant sharp -> background crowd, focus pull
 { const a = DUR + 6.2;
-  shot(a, { x: 0, y: -360, z: 1.15 }, () => {
+  shot(a, { x: 0, y: -360, z: 1.15, to: { x: 40, y: -365, z: 1.24 } }, () => {
     SET.rome({ tod: 'afternoon', doorX: 520, dof: 3 + 6 * smooth(clamp((U - a) / 2.0)) });
     LINE.forEach((sp, i) => actor(sp, 420 - i * 170, 125, { view: -0.4, s: 0.94, expr: 'happy' }));
     actor(HERO, -420, 160, { view: 0.4, expr: 'happy' });

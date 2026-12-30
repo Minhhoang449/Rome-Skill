@@ -1,0 +1,30 @@
+{
+  "music": "comedic",
+  "sfx": [
+    {
+      "t": 9.146,
+      "name": "record_scratch",
+      "db": -9,
+      "comedy": true
+    },
+    {
+      "t": 34.273,
+      "name": "rimshot",
+      "db": -10,
+      "comedy": true
+    },
+    {
+      "t": 50.581,
+      "name": "crickets",
+      "db": -15,
+      "comedy": true,
+      "dur": 1.6
+    },
+    {
+      "t": 58.985,
+      "name": "rimshot",
+      "db": -10,
+      "comedy": true
+    }
+  ]
+}

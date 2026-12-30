@@ -1,0 +1,30 @@
+{
+  "music": {
+    "mood": "epic",
+    "sections": [
+      {
+        "t": 0.15,
+        "mood": "epic"
+      },
+      {
+        "t": 13.04,
+        "mood": "mysterious"
+      },
+      {
+        "t": 16.57,
+        "mood": "tense"
+      },
+      {
+        "t": 20.37,
+        "mood": "epic"
+      },
+      {
+        "t": 25.31,
+        "mood": "triumphant"
+      }
+    ]
+  },
+  "musicDb": -16,
+  "duckDb": -10,
+  "sfx": []
+}

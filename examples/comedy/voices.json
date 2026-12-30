@@ -1,0 +1,42 @@
+{
+  "style": "cloud",
+  "_comment": "Placeholder Piper voices per speaker. 'model' is searched in voice/models/, then $PIPER_VOICES, then the folders below. Replace the per-line WAVs with Muse voices; see commands.md.",
+  "piper": "",
+  "speakers": {
+    "NARRATOR": {
+      "model": "en_US-ryan-high",
+      "length_scale": 0.93,
+      "label": "NARRATOR",
+      "color": "#d9a84a"
+    },
+    "CENTURION": {
+      "model": "en_GB-alan-medium",
+      "length_scale": 0.93,
+      "label": "CENTURION",
+      "color": "#e0643c"
+    },
+    "RECRUIT": {
+      "model": "en_US-joe-medium",
+      "length_scale": 0.93,
+      "label": "RECRUIT",
+      "color": "#4f9ad9"
+    },
+    "COOK": {
+      "model": "en_US-amy-medium",
+      "length_scale": 0.93,
+      "label": "COOK",
+      "color": "#7cc36a"
+    }
+  },
+  "gaps": {
+    "lead": 0.15,
+    "line": 0.16,
+    "beat": 0.35,
+    "awkward": 1.3,
+    "reaction": 0.55,
+    "record-scratch": 0.35,
+    "rimshot": 0.9,
+    "freeze": 1.6,
+    "tail": 0.45
+  }
+}

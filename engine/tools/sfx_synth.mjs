@@ -4,6 +4,7 @@
 // so the dB values in tools/score/*.mjs stay right whichever source is used. Same name = same sound on every render.
 // Names: whoosh_in, whoosh_air, whoosh_air_short, rwhoosh0–6, rswish0–7, swish0–2, whip, thud, boom, impact_big, ding_land,
 //        pop0–2, crash (anything else becomes a short air whoosh).
+// Comedy (added 30 Dec 2026): record_scratch, crickets, boing, rimshot, sad_trombone.
 import * as A from './audio.mjs';
 
 // a noise whoosh: band-pass sweep that follows the loudness bump (it rises in pitch as it comes closer)
@@ -68,6 +69,37 @@ function make(name) {
       return [mix(0.3, [p], [burst(0.02, 30 + k, 'bp', 2500, 1.2, 0.004), 0.25]), -9.2];
     }
     case 'crash': return [mix(2.2, [burst(2.2, 16, 'hp', 3200, 0.7, 0.55)], [burst(2.2, 17, 'bp', 6500, 1.5, 0.35), 0.6]), -20.9];
+    case 'record_scratch': { // vinyl scratch: fast filtered noise sweeps with a falling tone, three jerks
+      const d = 0.62, n = A.sec(d), o = A.make(n), r = A.rng(77);
+      let nz = A.filt(A.decorrelatedNoise(n, r, 0.5), 'bp', t => 900 + 1600 * Math.abs(Math.sin(t * 38)), 1.4);
+      for (let i = 0; i < n; i++) { const t = i / A.SR, jerk = Math.pow(Math.abs(Math.sin(t * Math.PI * 4.6)), 0.6), fade = Math.min(1, t / 0.01) * Math.min(1, (d - t) / 0.08);
+        const tone = Math.sin(2 * Math.PI * (420 - 380 * t / d) * t) * 0.25; o.L[i] = (nz.L[i] * 0.9 + tone) * jerk * fade; o.R[i] = (nz.R[i] * 0.9 + tone) * jerk * fade; }
+      return [o, -12]; }
+    case 'crickets': { // three cricket chirps, each a short trill around 4.6 kHz
+      const d = 1.9, o = A.make(A.sec(d));
+      for (let c = 0; c < 3; c++) { const t0 = 0.08 + c * 0.6; for (let p = 0; p < 4; p++) { const st = t0 + p * 0.055, n = A.sec(0.032);
+        for (let i = 0; i < n; i++) { const t = i / A.SR, env = Math.sin(Math.PI * i / n), v = Math.sin(2 * Math.PI * 4650 * t) * env * 0.5 * (1 + 0.3 * Math.sin(2 * Math.PI * 38 * t));
+          const j = A.sec(st) + i; if (j < o.L.length) { o.L[j] += v * (c === 1 ? 0.8 : 1); o.R[j] += v * (c === 1 ? 1 : 0.8); } } } }
+      return [o, -12]; }
+    case 'boing': { // cartoon spring: falling pitch with vibrato
+      const d = 0.7, n = A.sec(d), o = A.make(n); let ph = 0;
+      for (let i = 0; i < n; i++) { const t = i / A.SR, f = 180 + 520 * Math.exp(-t / 0.16) + 40 * Math.sin(2 * Math.PI * 14 * t) * Math.exp(-t / 0.3);
+        ph += 2 * Math.PI * f / A.SR; const v = (Math.sin(ph) + 0.25 * Math.sin(2 * ph)) * Math.exp(-t / 0.28) * Math.min(1, t / 0.004); o.L[i] = v; o.R[i] = v; }
+      return [o, -13]; }
+    case 'rimshot': { // ba-dum tss: two tom hits then a snare + cymbal
+      const tom = (f) => body(0.22, f * 1.6, f, 0.03, 0.07);
+      const snare = mix(0.3, [burst(0.3, 51, 'bp', 1800, 0.6, 0.07)], [body(0.2, 240, 170, 0.02, 0.05), 0.5]);
+      const cym = burst(0.9, 52, 'hp', 6000, 0.6, 0.28);
+      return [mix(1.1, [tom(150), 0.9, 0], [tom(120), 0.9, 0.2], [snare, 0.9, 0.42], [cym, 0.7, 0.42]), -12]; }
+    case 'sad_trombone': { // wah wah wah waahh: four descending notes, last one slides down
+      const o = A.make(A.sec(2.3));
+      const notes = [[233.08, 0.0, 0.34, 0], [220.0, 0.38, 0.34, 0], [207.65, 0.76, 0.34, 0], [196.0, 1.14, 1.05, 1]];
+      for (const [f, t0, d, slide] of notes) { const n = A.sec(d); let ph = 0; const s = A.make(n);
+        for (let i = 0; i < n; i++) { const t = i / A.SR, ff = f * (slide ? 1 - 0.16 * Math.max(0, (t - 0.25) / (d - 0.25)) : 1) * (1 + 0.012 * Math.sin(2 * Math.PI * 5.5 * t));
+          ph += 2 * Math.PI * ff / A.SR; const saw = 2 * ((ph / (2 * Math.PI)) % 1) - 1; const env = Math.min(1, t / 0.03) * Math.min(1, (d - t) / 0.08);
+          s.L[i] = saw * env * 0.5; s.R[i] = saw * env * 0.5; }
+        A.place(o, A.filt(s, 'lp', 1400, 1.2), t0); }
+      return [o, -11]; }
     default: return [whoosh(0.48, { f0: 260, f1: 1500, peakAt: 0.42, seed: 99, q: 0.9 }), -21.5];
   }
 }

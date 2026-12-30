@@ -21,14 +21,14 @@ function camOf(s, u, p) {
 }
 const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; };
 const [A, ag] = mk(), [B, bg] = mk();
-function drawShot(i, u) { const s = SH[i], p = clamp((u - s.t0) / Math.max(0.01, endOf(i) - s.t0)); U = u; C.setNow(u); S.setU(u); UI.setUI(u); EXP.setEX(u); MAP.setMU(u); if (typeof WW2 !== 'undefined') WW2.setWW2U(u); begin(); if (PROD.grade) setGrade(s.grade || PROD.grade); UI.setPack(s.pack || PROD.pack);
+function drawShot(i, u) { const s = SH[i], p = clamp((u - s.t0) / Math.max(0.01, endOf(i) - s.t0)); U = u; C.setNow(u); S.setU(u); UI.setUI(u); EXP.setEX(u); MAP.setMU(u); if (typeof WW2 !== 'undefined') WW2.setWW2U(u); if (typeof ERA !== 'undefined') ERA.setEraU(u); begin(); if (PROD.grade) setGrade(s.grade || PROD.grade); UI.setPack(s.pack || PROD.pack);
   const c = camOf(s, u, p); setCam(c); let sx = 0, sy = 0; for (const [t, d, a] of s.shake || []) { const [x, y] = impact(t, d, a); sx += x; sy += y; } CAM.sx = sx; CAM.sy = sy;
   if (s.grade) setGrade(s.grade); g.save(); s.fn(u, p, u - s.t0); g.restore(); flush(); }
-window.renderFrame = (f) => { setFrame(f); const u = f / FPS; let i = SH.length - 1; while (i > 0 && SH[i].t0 > u + 1e-6) i--;
+window.renderFrame = (f) => { setFrame(f); const u = COMEDY.comedyTime(f / FPS); let i = SH.length - 1; while (i > 0 && SH[i].t0 > u + 1e-6) i--;
   const tr = SH[i].tr || 'cut', d = SH[i].trd ?? TR[tr] ?? 0, k = i > 0 && d > 0 ? clamp((u - SH[i].t0) / d) : 1;
-  if (k >= 1 || tr === 'cut') { drawShot(i, u); return true; }
-  if (tr === 'flash') { drawShot(i, u); g.fillStyle = `rgba(255,248,232,${0.92 * (1 - smooth(k))})`; g.fillRect(0, 0, W, H); return true; }
-  if (tr === 'fade') { drawShot(k < 0.5 ? i - 1 : i, u); g.fillStyle = `rgba(6,6,10,${k < 0.5 ? smooth(k * 2) : smooth(2 - k * 2)})`; g.fillRect(0, 0, W, H); return true; }
+  if (k >= 1 || tr === 'cut') { drawShot(i, u); COMEDY.comedyOverlay(); return true; }
+  if (tr === 'flash') { drawShot(i, u); g.fillStyle = `rgba(255,248,232,${0.92 * (1 - smooth(k))})`; g.fillRect(0, 0, W, H); COMEDY.comedyOverlay(); return true; }
+  if (tr === 'fade') { drawShot(k < 0.5 ? i - 1 : i, u); g.fillStyle = `rgba(6,6,10,${k < 0.5 ? smooth(k * 2) : smooth(2 - k * 2)})`; g.fillRect(0, 0, W, H); COMEDY.comedyOverlay(); return true; }
   drawShot(i - 1, u); ag.clearRect(0, 0, W, H); ag.drawImage(cv, 0, 0); drawShot(i, u); bg.clearRect(0, 0, W, H); bg.drawImage(cv, 0, 0);
   const dir = SH[i].dir || 1; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
   if (tr === 'whip' || tr === 'push') { const e = tr === 'whip' ? easeIO(k) : easeOut(k), bl = tr === 'whip' ? Math.sin(k * Math.PI) * 38 : 0; g.filter = bl > 1 ? `blur(${bl}px)` : 'none'; g.drawImage(A, -dir * W * e, 0); g.drawImage(B, dir * W * (1 - e), 0); g.filter = 'none'; }
@@ -40,6 +40,7 @@ window.renderFrame = (f) => { setFrame(f); const u = f / FPS; let i = SH.length 
   else if (tr === 'page') { g.drawImage(B, 0, 0); const e = easeIn(k), fx = W * (1 - e); g.save(); g.beginPath(); g.rect(0, 0, fx, H); g.clip(); g.drawImage(A, 0, 0); g.restore(); const sw = 120 * (1 - e) + 20, gr = g.createLinearGradient(fx - sw, 0, fx + sw * 0.6, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.6, 'rgba(0,0,0,.35)'); gr.addColorStop(0.62, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(fx - sw, 0, sw * 1.6, H); }
   else if (tr === 'object') { const e = easeIO(k), x = lerp(W * 1.3, -W * 0.5, e) * (dir > 0 ? 1 : -1) + (dir > 0 ? 0 : W); g.drawImage(e < 0.5 ? A : B, 0, 0); g.save(); g.filter = 'blur(26px)'; g.fillStyle = SH[i].occ || '#151218'; g.beginPath(); g.ellipse(x, H * 0.55, W * 0.32, H * 0.9, 0.06, 0, TAU); g.fill(); g.restore(); g.filter = 'none'; }
   else g.drawImage(B, 0, 0);
+  COMEDY.comedyOverlay();
   return true; };
 // sound dry pass (reg() inside shots) + the place each shot is set in (automatic ambience), then expose to the renderer
 const AMBK = { bedroom: 'room', kitchen: 'room', living: 'room', hallway: 'room', office: 'office', street: 'city', busstop: 'city', park: 'park', businside: 'bus', savanna: 'savanna', forest: 'forest', cave: 'cave', rome: 'town' };
