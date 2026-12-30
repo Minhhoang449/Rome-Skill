@@ -324,7 +324,8 @@ function drawCloudBubble(l, m, page, k) {
   while (size > 30 && Math.max(...lines.map((t) => tw(t, size, font))) > 480) size--;
   const textW = Math.max(...lines.map((t) => tw(t, size, font)));
   const lh = size * 1.08, textH = lines.length * lh;
-  const hw = Math.max(36, textW / 2 + 9), hh = textH / 2 + 2;
+  const PAD_X = 30, PAD_Y = 20; // breathing room between text and the cloud outline
+  const hw = Math.max(56, textW / 2 + PAD_X), hh = textH / 2 + PAD_Y;
 
   // A single closed outline made of soft outward scallops.
   const scallops = [];
