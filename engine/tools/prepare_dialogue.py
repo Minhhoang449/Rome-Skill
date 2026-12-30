@@ -19,6 +19,8 @@ Writes <project>/voice/lines/NN_SPEAKER.wav   one file per spoken line (the file
 """
 import argparse, json, os, re, shutil, subprocess, sys, wave
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from silence_tags import SILENCE_RE, parse_tag, finish_cues, write_silences
 
 ap = argparse.ArgumentParser()
 ap.add_argument("project")
@@ -30,7 +32,7 @@ a = ap.parse_args()
 P = os.path.abspath(a.project)
 FF = os.environ.get("FFMPEG") or "ffmpeg"
 SR = 24000
-TAG_RE = re.compile(r"\[(beat|record-scratch|reaction|awkward|rimshot|crickets|boing|trombone|freeze)(?::\s*([^\]]*))?\]", re.I)
+TAG_RE = re.compile(r"\[(beat|record-scratch|reaction|awkward|rimshot|crickets|boing|trombone|freeze|silence)(?::\s*([^\]]*))?\]", re.I)
 LINE_RE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_ ]{0,30}?)\s*:\s*(.*)$")
 
 def parse_script(path):
@@ -117,6 +119,7 @@ def main():
     cfg = json.load(open(cfg_path, encoding="utf-8-sig")) if os.path.exists(cfg_path) else {"speakers": {}}
     gaps = {"lead": 0.15, "line": 0.22, "beat": 0.45, "awkward": 1.5, "reaction": 0.55, "record-scratch": 0.35, "rimshot": 0.9, "freeze": 1.7, "crickets": 0.0, "boing": 0.0, "trombone": 0.0, "tail": 1.2}
     gaps.update(cfg.get("gaps") or {})
+    silences = []
     items = parse_script(os.path.join(P, "script.txt"))
     ldir = os.path.join(P, "voice", "lines"); os.makedirs(ldir, exist_ok=True)
     speakers = cfg.get("speakers") or {}
@@ -174,6 +177,20 @@ def main():
                 b["card"] = arg
             out_beats.append(b)
             extra = gaps.get(kind, 0.3)
+            if kind == "silence":
+                try:
+                    beat = finish_cues(parse_tag(arg))
+                except ValueError as e:
+                    sys.exit(str(e))
+                extra = beat["dur"]
+                start = prev_end + 0.05 if prev_end else t
+                # Account for any beat or silence tags already placed after the previous line.
+                if prev_end:
+                    start = max(start, t - gaps["line"] + 0.05)
+                b["t"] = round(start, 3)
+                b["dur"] = round(extra, 3)
+                silences.append({"t": round(start, 3), "dur": round(extra, 3), "end": round(start + extra, 3),
+                                 "sfx": beat["sfx"], "visual": beat["visual"]})
             if kind in ("beat", "awkward") and arg:
                 try:
                     extra = float(arg[:-1] if arg.lower().endswith("s") else arg)
@@ -182,6 +199,8 @@ def main():
                 if not (0 <= extra < float("inf")):
                     sys.exit(f"Invalid duration in [{kind}: {arg}]. Use a non-negative number of seconds.")
             t += extra
+            if kind == "silence":
+                t = max(t, start + extra)
             if kind in ("rimshot", "record-scratch"):
                 b["t"] = round(prev_end + 0.02, 3)
     total = t - gaps["line"] + gaps["tail"]
@@ -207,6 +226,9 @@ def main():
             t0 = b["t"] + 0.1
             freezes.append({"t0": round(t0, 3), "t1": round(t0 + gaps["freeze"] - 0.15, 3), "at": round(t0, 3), "card": b.get("card") or ""})
     dialogue = {"lines": out_lines, "beats": out_beats, "freezes": freezes, "duration": round(dur_total, 3)}
+    if silences or os.path.exists(os.path.join(P, "voice", "silences.json")):
+        dialogue["silences"] = silences
+        write_silences(P, silences, "prepare_dialogue")
     json.dump(dialogue, open(dj, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
     spk_meta = {k: {kk: vv for kk, vv in v.items() if kk in ("label", "color")} for k, v in speakers.items()}

@@ -1602,3 +1602,6 @@ for (const [lib, object, surface] of [
 }
 
 export { ww2, rome, egypt, medieval, viking, japan, wildwest };
+
+// Documentary silent-beat visuals (see silence.js).
+export { silenceBeat, bomberSilence, firefightSilence, stoneDragSilence, visualForSfx, silenceShakes, SILENCE_VISUALS } from './silence.js';

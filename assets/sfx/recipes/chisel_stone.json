@@ -1,0 +1,14 @@
+{
+  "description": "Chisel and mallet carving stone with falling chips",
+  "category": "ancient",
+  "duration": 2.5,
+  "seed": 71739,
+  "variation": 0.015,
+  "lufs": -21,
+  "layers": [
+    {"type": "group", "dur": 0.3, "layers": [{"type": "impulse", "dur": 0.22, "freqs": [320, 780, 1450], "ring": 0.035, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -2}, {"type": "noise", "color": "white", "dur": 0.1, "filter": [{"type": "bandpass", "freq": 3000, "q": 1}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.02}, "gain": 0}, {"type": "granular", "dur": 0.2, "density": 70, "range": [1000, 5000], "grain": 0.015, "gain": -10, "at": 0.02}], "gain": 0, "repeat": {"count": 7, "interval": 0.3, "jitter": 0.025, "pitch_var": 1.5, "accents": [1, 0.7, 0.85, 1, 0.7, 0.9, 0.65]}, "pan": 0.1},
+    {"type": "granular", "dur": 1.2, "density": [30, 5], "range": [700, 3500], "grain": 0.03, "gain": -13, "at": 1}
+  ],
+  "reverb": {"size": 0.8, "mix": 0.18, "damping": 4000},
+  "visual": "stone"
+}

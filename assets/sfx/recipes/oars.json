@@ -1,0 +1,14 @@
+{
+  "description": "Wooden oars dipping and pulling through water",
+  "category": "naval",
+  "duration": 3.5,
+  "seed": 74924,
+  "variation": 0.015,
+  "lufs": -23,
+  "layers": [
+    {"type": "group", "dur": 1, "layers": [{"type": "noise", "color": "pink", "dur": 0.65, "filter": [{"type": "bandpass", "freq": 500, "end": 1500, "q": 1}], "env": {"shape": "swell", "power": 1}, "gain": -2}, {"type": "granular", "dur": 0.6, "density": [50, 10], "range": [400, 2000], "grain": 0.035, "gain": -10, "tone": true, "at": 0.2}, {"type": "osc", "wave": "pulse", "dur": 0.25, "freq": [100, 130, 90], "env": {"shape": "swell", "power": 1}, "gain": -14, "filter": {"type": "bandpass", "freq": 700, "q": 3}}], "gain": 0, "repeat": {"count": 3, "interval": 1.1, "jitter": 0.03}, "pan": [-0.3, 0.3]},
+    {"type": "noise", "color": "brown", "dur": 3.5, "filter": [{"type": "lowpass", "freq": 500}], "env": {"shape": "swell", "power": 0.5}, "gain": -13}
+  ],
+  "reverb": {"size": 1, "mix": 0.15, "damping": 4000},
+  "visual": "sea"
+}

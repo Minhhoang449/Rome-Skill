@@ -1,0 +1,15 @@
+{
+  "description": "Night crickets chirping across the stereo field",
+  "category": "nature",
+  "duration": 3.5,
+  "seed": 21057,
+  "variation": 0.015,
+  "lufs": -26,
+  "layers": [
+    {"type": "group", "dur": 0.2, "layers": [{"type": "osc", "wave": "sine", "dur": 0.035, "freq": 4600, "env": {"shape": "swell", "power": 1}, "gain": 0, "at": 0.0}, {"type": "osc", "wave": "sine", "dur": 0.035, "freq": 4600, "env": {"shape": "swell", "power": 1}, "gain": 0, "at": 0.055}, {"type": "osc", "wave": "sine", "dur": 0.035, "freq": 4600, "env": {"shape": "swell", "power": 1}, "gain": 0, "at": 0.11}], "gain": -3, "repeat": {"count": 6, "interval": 0.56, "jitter": 0.03, "pitch_var": 0.3}, "pan": -0.45},
+    {"type": "group", "dur": 0.2, "layers": [{"type": "osc", "wave": "sine", "dur": 0.03, "freq": 5200, "env": {"shape": "swell", "power": 1}, "gain": 0, "at": 0.0}, {"type": "osc", "wave": "sine", "dur": 0.03, "freq": 5200, "env": {"shape": "swell", "power": 1}, "gain": 0, "at": 0.05}, {"type": "osc", "wave": "sine", "dur": 0.03, "freq": 5200, "env": {"shape": "swell", "power": 1}, "gain": 0, "at": 0.1}, {"type": "osc", "wave": "sine", "dur": 0.03, "freq": 5200, "env": {"shape": "swell", "power": 1}, "gain": 0, "at": 0.15000000000000002}], "gain": -8, "at": 0.25, "repeat": {"count": 4, "interval": 0.75, "jitter": 0.04}, "pan": 0.5},
+    {"type": "noise", "color": "pink", "dur": 3.5, "filter": [{"type": "lowpass", "freq": 500}], "env": {"shape": "swell", "power": 1}, "gain": -24}
+  ],
+  "reverb": {"size": 1, "mix": 0.15, "damping": 4000},
+  "visual": "wind"
+}

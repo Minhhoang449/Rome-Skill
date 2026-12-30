@@ -1,0 +1,17 @@
+{
+  "description": "Incoming artillery shell followed by an explosion",
+  "category": "ww2",
+  "duration": 3.8,
+  "seed": 50535,
+  "variation": 0.015,
+  "lufs": -16,
+  "layers": [
+    {"type": "osc", "wave": "sine", "dur": 1.5, "freq": [1900, 1500, 1050, 650], "env": {"shape": "flat", "attack": 0.9, "release": 0.005}, "gain": -8, "vibrato": {"rate": 13, "depth": 0.015}, "pan": [-0.6, 0]},
+    {"type": "noise", "color": "pink", "dur": 1.5, "filter": [{"type": "bandpass", "freq": 700, "end": 2400, "q": 2}], "env": {"shape": "flat", "attack": 1.4, "release": 0.005}, "gain": -5, "pan": [-0.6, 0]},
+    {"type": "noise", "color": "white", "dur": 0.16, "filter": [{"type": "bandpass", "freq": 2400, "q": 1}, {"type": "highpass", "freq": 400}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.035}, "gain": -2, "at": 1.5},
+    {"type": "osc", "wave": "sine", "dur": 1.7600000000000002, "freq": [110, 62, 36], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.48400000000000004}, "gain": 0, "at": 1.5},
+    {"type": "noise", "color": "brown", "dur": 2.2, "filter": [{"type": "lowpass", "freq": 2600, "end": 180}], "env": {"shape": "exp", "attack": 0.006, "hold": 0, "decay": 0.44000000000000006}, "gain": -1, "at": 1.5, "drive": 1.8},
+    {"type": "granular", "dur": 1.54, "density": [60, 8], "range": [500, 4500], "grain": 0.03, "gain": -11, "at": 1.62, "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.66}}
+  ],
+  "reverb": {"size": 1.8, "mix": 0.28, "damping": 4000}
+}

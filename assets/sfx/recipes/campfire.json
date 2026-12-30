@@ -1,0 +1,16 @@
+{
+  "description": "Campfire with low flames and random popping wood",
+  "category": "nature",
+  "duration": 4,
+  "seed": 44408,
+  "variation": 0.015,
+  "lufs": -25,
+  "layers": [
+    {"type": "noise", "color": "brown", "dur": 4, "filter": [{"type": "lowpass", "freq": 450}], "env": {"shape": "flat", "attack": 0.2, "release": 0.4}, "gain": -5, "am": {"rate": [2, 4, 3], "depth": 0.5}},
+    {"type": "granular", "dur": 3.9, "density": [15, 35, 20, 40], "range": [800, 6000], "grain": 0.018, "gain": 0, "pan": -0.2},
+    {"type": "granular", "dur": 3.9, "density": 8, "range": [300, 1200], "grain": 0.04, "gain": -5, "pan": 0.3},
+    {"type": "noise", "color": "pink", "dur": 4, "filter": [{"type": "bandpass", "freq": 1800, "q": 1}], "env": {"shape": "flat", "attack": 0.2, "release": 0.4}, "gain": -18}
+  ],
+  "reverb": {"size": 0.6, "mix": 0.1, "damping": 4000},
+  "visual": "fire"
+}

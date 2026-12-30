@@ -1,0 +1,14 @@
+{
+  "description": "Mechanical pendulum clock ticking",
+  "category": "industrial",
+  "duration": 3,
+  "seed": 2569,
+  "variation": 0.015,
+  "lufs": -23,
+  "layers": [
+    {"type": "impulse", "dur": 0.08, "freqs": [1800, 3200, 4900], "ring": 0.012, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": 0, "repeat": {"count": 3, "interval": 1}},
+    {"type": "impulse", "dur": 0.08, "freqs": [1350, 2450, 3900], "ring": 0.012, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -1, "at": 0.5, "repeat": {"count": 3, "interval": 1}},
+    {"type": "noise", "color": "white", "dur": 0.04, "filter": [{"type": "highpass", "freq": 2000}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.008}, "gain": -10, "repeat": {"count": 6, "interval": 0.5}}
+  ],
+  "reverb": {"size": 0.5, "mix": 0.1, "damping": 4000}
+}

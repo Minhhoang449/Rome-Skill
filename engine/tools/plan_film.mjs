@@ -2,6 +2,9 @@
 // Usage: node engine/tools/plan_film.mjs <projectDir> [--era medieval|viking|japan|wildwest|ww2|rome|egypt] [--out src/10_film.js]
 // Or via: node kit.mjs plan <projectDir> [--era <name>]
 import fs from 'fs';
+import { spawnSync as plannerSpawnSync } from 'child_process';
+function execFileSyncSafe(cmd, args) { const r = plannerSpawnSync(cmd, args, { maxBuffer: 1 << 28 }); return r.status === 0 ? r.stdout : null; }
+
 import path from 'path';
 import { ERA_CATALOG, PLACES } from './era_catalog.mjs';
 
@@ -25,6 +28,47 @@ const dlg = fs.existsSync(dlgPath)
   : null;
 
 const norm = (w) => String(w || '').toLowerCase().replace(/[^a-z0-9']/g, '');
+
+// Older projects (including the Rome starter) can carry a shorter, stale web/words.js.
+// Sync it to voice/words.json when the narration confirms the longer timeline.
+{
+  const webWords = path.join(P, 'web', 'words.js');
+  const narr = path.join(P, 'voice', 'narration.wav');
+  if (words.length && fs.existsSync(webWords) && fs.existsSync(narr)) {
+    const text = fs.readFileSync(webWords, 'utf8');
+    const m = text.match(/export\s+const\s+WT\s*=\s*(\[[\s\S]*?\])/);
+    let wt = null;
+    try { wt = m ? JSON.parse(m[1]) : null; } catch {}
+    if (Array.isArray(wt) && wt.length < words.length) {
+      const probe = execFileSyncSafe(process.env.FFMPEG || 'ffmpeg', ['-v', 'error', '-i', narr, '-ac', '1', '-ar', '6000', '-f', 'f32le', '-']);
+      if (probe) {
+        const count = Math.floor(probe.length / 4);
+        const duration = count / 6000;
+        if (duration + 0.05 >= words[words.length - 1].e) {
+          const backup = webWords + '.before-sync';
+          if (!fs.existsSync(backup)) fs.copyFileSync(webWords, backup);
+          fs.writeFileSync(webWords,
+            'export const WT=' + JSON.stringify(words.map(w => +Number(w.s).toFixed(3))) + ';\n' +
+            'export const WE=' + JSON.stringify(words.map(w => +Number(w.e).toFixed(3))) + ';\n' +
+            'export const DUR=' + (+duration.toFixed(3)) + ';\n');
+          const vals = [];
+          for (let i = 0; i < count; i += 100) {
+            let sum = 0; const end = Math.min(count, i + 100);
+            for (let j = i; j < end; j++) { const v = probe.readFloatLE(j * 4); sum += v * v; }
+            vals.push(Math.sqrt(sum / Math.max(1, end - i)));
+          }
+          const active = vals.filter(v => v > 0.005).sort((a, b) => a - b);
+          const scale = active.length ? active[Math.floor((active.length - 1) * 0.95)] : 1;
+          const env = vals.map(v => String(Math.round(Math.pow(Math.min(1, v / (scale || 1)), 0.7) * 9))).join('');
+          const envPath = path.join(P, 'web', 'env.js');
+          if (fs.existsSync(envPath) && !fs.existsSync(envPath + '.before-sync')) fs.copyFileSync(envPath, envPath + '.before-sync');
+          fs.writeFileSync(envPath, 'export const ENV="' + env + '",BRI="' + env + '",EHZ=60;\n');
+          console.log('Synced stale web/words.js to voice/words.json (' + words.length + ' words).');
+        }
+      }
+    }
+  }
+}
 
 // 1. Detect comedy dialogue vs narrator-only
 const isComedyScript = !!(dlg && dlg.enabled && Array.isArray(dlg.lines) && dlg.lines.length)
@@ -90,6 +134,7 @@ function buildBeats() {
   }
   // Strip stage markers like [beat] and speaker prefixes if any
   const cleaned = rawScript
+    .replace(/\[\s*silence\b[^\]]*\]/gi, ' ')
     .split(/\r?\n/)
     .map(l => l.trim())
     .filter(l => l && !/^\[.*\]$/.test(l))
@@ -426,6 +471,77 @@ for (let i = 0; i < beats.length; i++) {
     }
   }
 }
+
+// ---- Documentary silent beats -------------------------------------------------
+// Tagged beats come from voice/silences.json (written by prepare_voice.py / prepare_dialogue.py).
+// Each becomes its own shot that starts at the silence and shows the matching visual.
+const silPath = path.join(P, 'voice', 'silences.json');
+const taggedSilences = fs.existsSync(silPath)
+  ? (JSON.parse(fs.readFileSync(silPath, 'utf8').replace(/^\uFEFF/, '')).silences || [])
+  : [];
+const filmDuration = (() => {
+  try {
+    const m = fs.readFileSync(path.join(P, 'web', 'words.js'), 'utf8').match(/DUR\s*=\s*([\d.]+)/);
+    return m ? Number(m[1]) : (words.length ? words[words.length - 1].e + 1 : 0);
+  } catch { return 0; }
+})();
+
+function contextBefore(t) {
+  let best = beats[0] ? beats[0].text : '';
+  for (const b of beats) if (b.t0 <= t + 0.05) best = b.text;
+  return best || '';
+}
+
+for (const sb of taggedSilences) {
+  const cues = (sb.sfx || []).map(c => ({ name: c.name, t: +(sb.t + (c.offset || 0)).toFixed(3) }));
+  const visual = sb.visual || 'wind';
+  const shakes = cues.filter(c => /^(explosion|artillery)/.test(c.name)).map(c => '[' + c.t + ', 0.55, 16]');
+  lines.push('');
+  lines.push('// [SILENCE] ' + sb.t.toFixed(2) + '-' + sb.end.toFixed(2) + ' s: narrator pauses; SFX ' + ((sb.sfx || []).map(c => c.name).join(', ') || 'none') + '; visual ' + visual);
+  lines.push('{ const a = ' + sb.t.toFixed(3) + ';');
+  lines.push('  cshot(a, horizonHold(0, -40, { dx: 120 }), ({ u, dof }) => {');
+  lines.push("    BROLL.silenceBeat({ t0: a, dur: " + sb.dur.toFixed(3) + ", u, visual: '" + visual + "', cues: " + JSON.stringify(cues) + ", tod: '" + pickTod(contextBefore(sb.t)) + "', dof });");
+  lines.push("  }, { tr: 'cut'" + (shakes.length ? ', shake: [' + shakes.join(', ') + ']' : '') + ' });');
+  lines.push('}');
+}
+
+// Suggestions: dramatic moments without a tagged silence, about one per 60-90 s.
+const DRAMATIC = [
+  { re: /\b(bombers?|air raid|bombing|bombs? (fall|drop)|planes overhead)\b/i, tag: '[silence: 5 sfx=bomber_flyover,bomb_whistle,explosion_near]', visual: 'bomber' },
+  { re: /\b(gunfire|firefight|machine guns?|rifles?|volley|under fire|battle rages|exchange fire)\b/i, tag: '[silence: 4 sfx=firefight_ambience,rifle_volley,machine_gun_burst]', visual: 'firefight' },
+  { re: /\b(drag(ged|ging)?|haul(ed|ing)?|pull(ed|ing)? (the )?(ropes?|stones?|blocks?)|sledges?|limestone blocks?)\b/i, tag: '[silence: 5 sfx=stone_drag,rope_creak,crowd_heave,heavy_breathing]', visual: 'stone' },
+  { re: /\b(artillery|shelling|barrage|cannons?)\b/i, tag: '[silence: 4 sfx=artillery_distant,explosion_far]', visual: 'artillery' },
+  { re: /\b(march(ed|ing)?|columns? of soldiers|boots)\b/i, tag: '[silence: 4 sfx=footsteps_march,wind]', visual: 'march' },
+  { re: /\b(cavalry|gallop|horses charge)\b/i, tag: '[silence: 4 sfx=horse_gallop]', visual: 'gallop' },
+  { re: /\b(swords?|clash|battle cry|charge)\b/i, tag: '[silence: 4 sfx=crowd_battle_cry,sword_clash]', visual: 'battle' },
+  { re: /\b(storm|waves|open sea)\b/i, tag: '[silence: 4 sfx=sea_waves,wind]', visual: 'sea' },
+];
+const suggestions = [];
+{
+  const spacing = 75;
+  let lastT = -spacing;
+  const ordered = [...beats].sort((a, b) => a.t0 - b.t0);
+  for (let i = 0; i < ordered.length; i++) {
+    const b = ordered[i];
+    const rule = DRAMATIC.find(d => d.re.test(b.text));
+    if (!rule) continue;
+    const at = i + 1 < ordered.length ? ordered[i + 1].t0 : (filmDuration || b.t0 + 4);
+    if (taggedSilences.some(sb => Math.abs(sb.t - at) < 8)) continue;
+    if (at - lastT < 60) continue;
+    if (taggedSilences.length && taggedSilences.some(sb => Math.abs(sb.t - at) < spacing)) continue;
+    if (filmDuration && at > filmDuration - 3) continue;
+    suggestions.push({ after: b.text.slice(0, 90), t: +at.toFixed(2), tag: rule.tag, visual: rule.visual });
+    lastT = at;
+  }
+}
+if (suggestions.length) {
+  lines.push('');
+  lines.push('// Suggested silent beats (not inserted automatically). Add the tag to script.txt after the sentence,');
+  lines.push('// then rerun prepare_voice.py (or prepare_dialogue.py) and plan:');
+  for (const sg of suggestions) lines.push('//   ~' + sg.t.toFixed(2) + ' s after "' + sg.after.replace(/\s+/g, ' ') + '": ' + sg.tag);
+}
+fs.mkdirSync(path.join(P, 'out'), { recursive: true });
+fs.writeFileSync(path.join(P, 'out', 'silence_suggestions.json'), JSON.stringify({ tagged: taggedSilences, suggestions }, null, 2) + '\n');
 
 fs.writeFileSync(outPath, lines.join('\n') + '\n');
 

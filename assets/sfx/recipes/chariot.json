@@ -1,0 +1,17 @@
+{
+  "description": "Wooden chariot wheels and galloping horses passing by",
+  "category": "ancient",
+  "duration": 3.5,
+  "seed": 70201,
+  "variation": 0.015,
+  "lufs": -20,
+  "layers": [
+    {"type": "group", "dur": 0.3, "layers": [{"type": "impulse", "dur": 0.15, "freqs": [150, 310, 620], "ring": 0.035, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": 0}, {"type": "noise", "color": "pink", "dur": 0.1, "filter": [{"type": "bandpass", "freq": 900, "q": 1}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.025}, "gain": -3}], "gain": -3, "repeat": {"count": 14, "interval": 0.22, "jitter": 0.01, "accents": [1, 0.65, 0.85]}, "pan": [-0.7, 0.7]},
+    {"type": "noise", "color": "brown", "dur": 3.5, "filter": [{"type": "lowpass", "freq": 700}], "env": {"shape": "swell", "power": 1}, "gain": -6, "pan": [-0.8, 0.8], "am": {"rate": 6, "depth": 0.4}, "doppler": {"amount": 0.06}},
+    {"type": "osc", "wave": "pulse", "dur": 3.5, "freq": [100, 140, 115, 155, 105], "env": {"shape": "swell", "power": 1}, "gain": -12, "filter": {"type": "bandpass", "freq": 650, "q": 3}, "pan": [-0.8, 0.8]},
+    {"type": "impulse", "dur": 0.2, "freqs": [1200, 1900, 2700], "ring": 0.05, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -14, "repeat": {"count": 8, "interval": 0.4, "jitter": 0.025, "pan_spread": 0.5}},
+    {"type": "granular", "dur": 3.5, "density": 35, "range": [300, 2200], "grain": 0.025, "gain": -12}
+  ],
+  "reverb": {"size": 1, "mix": 0.15, "damping": 4000},
+  "visual": "gallop"
+}

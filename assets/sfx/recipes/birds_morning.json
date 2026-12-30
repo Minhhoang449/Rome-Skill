@@ -1,0 +1,17 @@
+{
+  "description": "Morning birdsong with short melodic chirps",
+  "category": "nature",
+  "duration": 3.5,
+  "seed": 97188,
+  "variation": 0.015,
+  "lufs": -25,
+  "layers": [
+    {"type": "osc", "wave": "sine", "dur": 0.13, "freq": [2200, 3400, 2800], "env": {"shape": "swell", "power": 1}, "gain": -4, "repeat": {"count": 4, "interval": 0.17, "pitch_var": 2}, "at": 0.1, "pan": -0.4},
+    {"type": "osc", "wave": "sine", "dur": 0.18, "freq": [3100, 2500, 3600, 2700], "env": {"shape": "swell", "power": 1}, "gain": -6, "repeat": {"count": 3, "interval": 0.22, "pitch_var": 1}, "at": 1.2, "pan": 0.45},
+    {"type": "fm", "dur": 0.6, "freq": 2600, "ratio": 0.08, "index": 3, "env": {"shape": "swell", "power": 1}, "gain": -9, "at": 2.3, "pan": 0.1, "am": {"rate": 12, "depth": 0.7}},
+    {"type": "osc", "wave": "sine", "dur": 0.12, "freq": [1800, 2900], "env": {"shape": "swell", "power": 1}, "gain": -6, "repeat": {"count": 3, "interval": 0.16}, "at": 2.95, "pan": -0.3},
+    {"type": "noise", "color": "pink", "dur": 3.5, "filter": [{"type": "lowpass", "freq": 700}], "env": {"shape": "swell", "power": 1}, "gain": -24}
+  ],
+  "reverb": {"size": 1, "mix": 0.2, "damping": 4000},
+  "visual": "wind"
+}

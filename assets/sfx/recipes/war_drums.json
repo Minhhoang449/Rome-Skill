@@ -1,0 +1,14 @@
+{
+  "description": "Rhythmic deep war drums",
+  "category": "ancient",
+  "duration": 3.5,
+  "seed": 55898,
+  "variation": 0.015,
+  "lufs": -18,
+  "layers": [
+    {"type": "group", "dur": 0.8, "layers": [{"type": "osc", "wave": "sine", "dur": 0.7, "freq": [105, 65, 48], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.22}, "gain": 0}, {"type": "noise", "color": "brown", "dur": 0.45, "filter": [{"type": "lowpass", "freq": 900}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.1}, "gain": -3}, {"type": "impulse", "dur": 0.3, "freqs": [160, 240], "ring": 0.07, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -10}], "gain": 0, "repeat": {"count": 10, "interval": 0.28, "accents": [1, 0.01, 0.65, 0.9, 0.01, 1, 0.01, 0.75, 0.85, 1], "pan_spread": 0.2}},
+    {"type": "osc", "wave": "triangle", "dur": 0.5, "freq": [210, 150, 130], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.12}, "gain": -9, "repeat": {"count": 4, "interval": 0.84, "accents": [1, 0.8]}, "at": 0.28}
+  ],
+  "reverb": {"size": 1.8, "mix": 0.3, "damping": 4000},
+  "visual": "battle"
+}

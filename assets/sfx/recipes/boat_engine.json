@@ -1,0 +1,8 @@
+{
+  "description": "Original library sound: boat engine",
+  "category": "general",
+  "duration": 5.0,
+  "lufs": -21.0,
+  "legacy": "boat_engine",
+  "visual": "sea"
+}

@@ -1,0 +1,19 @@
+{
+  "description": "Mortar launch thump followed by a distant impact",
+  "category": "ww2",
+  "duration": 3.5,
+  "seed": 41846,
+  "variation": 0.015,
+  "lufs": -18,
+  "layers": [
+    {"type": "osc", "wave": "sine", "dur": 0.35, "freq": [180, 80, 50], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.08}, "gain": -2},
+    {"type": "noise", "color": "pink", "dur": 0.25, "filter": [{"type": "bandpass", "freq": 650, "end": 250, "q": 1}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.06}, "gain": -3},
+    {"type": "impulse", "dur": 0.3, "freqs": [310, 620, 940], "ring": 0.07, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -12},
+    {"type": "osc", "wave": "sine", "dur": 1.2, "freq": [1200, 900, 600], "env": {"shape": "flat", "attack": 1, "release": 0.01}, "gain": -12, "at": 0.65},
+    {"type": "noise", "color": "white", "dur": 0.16, "filter": [{"type": "bandpass", "freq": 2400, "q": 1}, {"type": "highpass", "freq": 400}, {"type": "lowpass", "freq": 1800}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.035}, "gain": -4, "at": 1.8},
+    {"type": "osc", "wave": "sine", "dur": 1.2800000000000002, "freq": [93.5, 52.699999999999996, 30.599999999999998], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.35200000000000004}, "gain": -2, "at": 1.8, "filter": [{"type": "lowpass", "freq": 1800}]},
+    {"type": "noise", "color": "brown", "dur": 1.6, "filter": [{"type": "lowpass", "freq": 2600, "end": 180}, {"type": "lowpass", "freq": 1800}], "env": {"shape": "exp", "attack": 0.006, "hold": 0, "decay": 0.32000000000000006}, "gain": -3, "at": 1.8, "drive": 1.8},
+    {"type": "granular", "dur": 1.1199999999999999, "density": [60, 8], "range": [500, 4500], "grain": 0.03, "gain": -13, "at": 1.92, "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.48}, "filter": [{"type": "lowpass", "freq": 1800}]}
+  ],
+  "reverb": {"size": 1.8, "mix": 0.3, "damping": 4000}
+}

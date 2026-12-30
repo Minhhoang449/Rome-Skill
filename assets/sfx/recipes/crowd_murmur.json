@@ -1,0 +1,19 @@
+{
+  "description": "Indistinct murmuring crowd in the background",
+  "category": "general",
+  "duration": 4,
+  "seed": 21479,
+  "variation": 0.015,
+  "lufs": -25,
+  "layers": [
+    {"type": "osc", "wave": "saw", "dur": 4, "freq": [110, 129.79999999999998, 101.2, 123.20000000000002, 105.6], "env": {"shape": "swell", "power": 0.5}, "gain": -6, "filter": [{"type": "bandpass", "freq": 500, "q": 1.5}, {"type": "lowpass", "freq": 3000}], "am": {"rate": [3.1, 4.7, 2.8], "depth": 0.85}, "pan": -0.7},
+    {"type": "osc", "wave": "saw", "dur": 4, "freq": [145, 171.1, 133.4, 162.4, 139.2], "env": {"shape": "swell", "power": 0.5}, "gain": -6, "filter": [{"type": "bandpass", "freq": 750, "q": 1.5}, {"type": "lowpass", "freq": 3000}], "am": {"rate": [3.5700000000000003, 4.91, 3.15], "depth": 0.85}, "pan": -0.4666666666666667},
+    {"type": "osc", "wave": "saw", "dur": 4, "freq": [190, 224.2, 174.8, 212.8, 182.4], "env": {"shape": "swell", "power": 0.5}, "gain": -6, "filter": [{"type": "bandpass", "freq": 1100, "q": 1.5}, {"type": "lowpass", "freq": 3000}], "am": {"rate": [4.04, 5.12, 3.5], "depth": 0.85}, "pan": -0.23333333333333334},
+    {"type": "osc", "wave": "saw", "dur": 4, "freq": [225, 265.5, 207.0, 252.00000000000003, 216.0], "env": {"shape": "swell", "power": 0.5}, "gain": -6, "filter": [{"type": "bandpass", "freq": 1400, "q": 1.5}, {"type": "lowpass", "freq": 3000}], "am": {"rate": [4.51, 5.33, 3.8499999999999996], "depth": 0.85}, "pan": 0.0},
+    {"type": "osc", "wave": "saw", "dur": 4, "freq": [125, 147.5, 115.0, 140.0, 120.0], "env": {"shape": "swell", "power": 0.5}, "gain": -6, "filter": [{"type": "bandpass", "freq": 500, "q": 1.5}, {"type": "lowpass", "freq": 3000}], "am": {"rate": [4.98, 5.54, 4.199999999999999], "depth": 0.85}, "pan": 0.23333333333333328},
+    {"type": "osc", "wave": "saw", "dur": 4, "freq": [170, 200.6, 156.4, 190.4, 163.2], "env": {"shape": "swell", "power": 0.5}, "gain": -6, "filter": [{"type": "bandpass", "freq": 750, "q": 1.5}, {"type": "lowpass", "freq": 3000}], "am": {"rate": [5.449999999999999, 5.75, 4.55], "depth": 0.85}, "pan": 0.4666666666666668},
+    {"type": "osc", "wave": "saw", "dur": 4, "freq": [260, 306.8, 239.20000000000002, 291.20000000000005, 249.6], "env": {"shape": "swell", "power": 0.5}, "gain": -6, "filter": [{"type": "bandpass", "freq": 1100, "q": 1.5}, {"type": "lowpass", "freq": 3000}], "am": {"rate": [5.92, 5.96, 4.8999999999999995], "depth": 0.85}, "pan": 0.7},
+    {"type": "noise", "color": "pink", "dur": 4, "filter": [{"type": "bandpass", "freq": 800, "q": 1}], "env": {"shape": "swell", "power": 0.4}, "gain": -6}
+  ],
+  "reverb": {"size": 1.2, "mix": 0.25, "damping": 4000}
+}

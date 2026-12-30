@@ -1,0 +1,12 @@
+{
+  "description": "Short cartoon pop",
+  "category": "comedy",
+  "duration": 0.5,
+  "seed": 8758,
+  "variation": 0.015,
+  "lufs": -21,
+  "layers": [
+    {"type": "osc", "wave": "sine", "dur": 0.18, "freq": [300, 950, 500], "env": {"shape": "exp", "attack": 0.002, "hold": 0, "decay": 0.035}, "gain": 0},
+    {"type": "noise", "color": "white", "dur": 0.05, "filter": [{"type": "bandpass", "freq": 2200, "q": 1}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.01}, "gain": -9}
+  ]
+}

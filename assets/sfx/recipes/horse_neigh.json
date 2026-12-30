@@ -1,0 +1,15 @@
+{
+  "description": "Stylized horse neigh with a falling vibrato whinny",
+  "category": "ancient",
+  "duration": 2,
+  "seed": 36468,
+  "variation": 0.015,
+  "lufs": -20,
+  "layers": [
+    {"type": "osc", "wave": "saw", "dur": 1.6, "freq": [480, 850, 1100, 980, 760, 820, 560, 390], "env": {"shape": "flat", "attack": 0.08, "release": 0.4}, "gain": -3, "filter": {"type": "bandpass", "freq": [1000, 1500, 1200, 800], "q": 0.8}, "vibrato": {"rate": 11, "depth": 0.09}, "am": {"rate": 12, "depth": 0.35}},
+    {"type": "osc", "wave": "triangle", "dur": 1.6, "freq": [480, 850, 1100, 980, 760, 820, 560, 390], "env": {"shape": "flat", "attack": 0.08, "release": 0.4}, "gain": -8, "filter": {"type": "bandpass", "freq": 2400, "q": 1}, "vibrato": {"rate": 11, "depth": 0.09}},
+    {"type": "noise", "color": "pink", "dur": 0.45, "filter": [{"type": "lowpass", "freq": 1000}], "env": {"shape": "exp", "attack": 0.03, "hold": 0, "decay": 0.12}, "gain": -7, "at": 1.45, "am": {"rate": 28, "depth": 0.7}}
+  ],
+  "reverb": {"size": 1, "mix": 0.15, "damping": 4000},
+  "visual": "gallop"
+}

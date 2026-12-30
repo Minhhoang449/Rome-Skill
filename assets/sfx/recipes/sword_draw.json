@@ -1,0 +1,15 @@
+{
+  "description": "Metal sword sliding out of its scabbard",
+  "category": "medieval",
+  "duration": 1.5,
+  "seed": 69953,
+  "variation": 0.015,
+  "lufs": -21,
+  "layers": [
+    {"type": "noise", "color": "white", "dur": 0.65, "filter": [{"type": "bandpass", "freq": [1800, 3000, 4500, 6000], "q": 3}], "env": {"shape": "swell", "power": 0.7}, "gain": -2, "pan": [-0.2, 0.2]},
+    {"type": "fm", "dur": 1.1, "freq": 1450, "ratio": 1.47, "index": [3, 0.1], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.3}, "gain": -6, "at": 0.4},
+    {"type": "impulse", "dur": 0.12, "freqs": [700, 1600], "ring": 0.025, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -5}
+  ],
+  "reverb": {"size": 0.8, "mix": 0.15, "damping": 4000},
+  "visual": "battle"
+}

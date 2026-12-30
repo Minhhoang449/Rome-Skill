@@ -1,0 +1,18 @@
+{
+  "description": "Wooden catapult creak, release whoosh and heavy impact",
+  "category": "medieval",
+  "duration": 3,
+  "seed": 7203,
+  "variation": 0.015,
+  "lufs": -18,
+  "layers": [
+    {"type": "osc", "wave": "pulse", "dur": 0.85, "freq": [65, 85, 72, 110], "env": {"shape": "flat", "attack": 0.08, "release": 0.05}, "gain": -10, "filter": [{"type": "bandpass", "freq": 700, "q": 3}], "am": {"rate": 17, "depth": 0.5}},
+    {"type": "impulse", "dur": 0.4, "freqs": [110, 240, 470], "ring": 0.08, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -2, "at": 0.8},
+    {"type": "noise", "color": "pink", "dur": 0.75, "filter": [{"type": "bandpass", "freq": 300, "end": 1100, "q": 1}], "env": {"shape": "swell", "power": 1}, "gain": -3, "at": 0.85, "pan": [-0.5, 0.4]},
+    {"type": "osc", "wave": "sine", "dur": 1, "freq": [95, 65, 40], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.2}, "gain": 0, "at": 1.65},
+    {"type": "noise", "color": "brown", "dur": 1, "filter": [{"type": "lowpass", "freq": 1800, "end": 200}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.2}, "gain": -2, "at": 1.65},
+    {"type": "granular", "dur": 1, "density": [60, 5], "range": [400, 3500], "grain": 0.04, "gain": -9, "at": 1.7}
+  ],
+  "reverb": {"size": 1.5, "mix": 0.25, "damping": 4000},
+  "visual": "battle"
+}

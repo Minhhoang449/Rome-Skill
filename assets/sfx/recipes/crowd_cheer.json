@@ -1,0 +1,20 @@
+{
+  "description": "Cheering crowd with applause",
+  "category": "general",
+  "duration": 3.5,
+  "seed": 28176,
+  "variation": 0.015,
+  "lufs": -20,
+  "layers": [
+    {"type": "osc", "wave": "saw", "dur": 3.2, "freq": [112.0, 161.0, 189.0, 154.0, 119.0], "env": {"shape": "swell", "power": 0.6}, "gain": -9, "at": 0.0, "filter": {"type": "bandpass", "freq": 800, "q": 0.9}, "vibrato": {"rate": 5.0, "depth": 0.025}, "pan": -0.8},
+    {"type": "osc", "wave": "saw", "dur": 3.2, "freq": [152.0, 218.49999999999997, 256.5, 209.00000000000003, 161.5], "env": {"shape": "swell", "power": 0.6}, "gain": -9, "at": 0.08, "filter": {"type": "bandpass", "freq": 1100, "q": 0.9}, "vibrato": {"rate": 5.4, "depth": 0.025}, "pan": -0.48000000000000004},
+    {"type": "osc", "wave": "saw", "dur": 3.2, "freq": [208.0, 299.0, 351.0, 286.0, 221.0], "env": {"shape": "swell", "power": 0.6}, "gain": -9, "at": 0.16, "filter": {"type": "bandpass", "freq": 1400, "q": 0.9}, "vibrato": {"rate": 5.8, "depth": 0.025}, "pan": -0.16000000000000003},
+    {"type": "osc", "wave": "saw", "dur": 3.2, "freq": [256.0, 368.0, 432.0, 352.0, 272.0], "env": {"shape": "swell", "power": 0.6}, "gain": -9, "at": 0.0, "filter": {"type": "bandpass", "freq": 1700, "q": 0.9}, "vibrato": {"rate": 6.2, "depth": 0.025}, "pan": 0.15999999999999992},
+    {"type": "osc", "wave": "saw", "dur": 3.2, "freq": [176.0, 252.99999999999997, 297.0, 242.00000000000003, 187.0], "env": {"shape": "swell", "power": 0.6}, "gain": -9, "at": 0.08, "filter": {"type": "bandpass", "freq": 950, "q": 0.9}, "vibrato": {"rate": 6.6, "depth": 0.025}, "pan": 0.48},
+    {"type": "osc", "wave": "saw", "dur": 3.2, "freq": [136.0, 195.49999999999997, 229.50000000000003, 187.00000000000003, 144.5], "env": {"shape": "swell", "power": 0.6}, "gain": -9, "at": 0.16, "filter": {"type": "bandpass", "freq": 1250, "q": 0.9}, "vibrato": {"rate": 7.0, "depth": 0.025}, "pan": 0.8},
+    {"type": "noise", "color": "pink", "dur": 3.3, "filter": [{"type": "highpass", "freq": 400}, {"type": "lowpass", "freq": 3500}], "env": {"shape": "swell", "power": 0.7}, "gain": -4},
+    {"type": "granular", "dur": 3.3, "density": [30, 130, 100, 35], "range": [900, 3500], "grain": 0.025, "gain": -3, "pan": -0.3},
+    {"type": "granular", "dur": 3.3, "density": [30, 100, 80, 30], "range": [900, 3500], "grain": 0.025, "gain": -5, "pan": 0.5}
+  ],
+  "reverb": {"size": 1.6, "mix": 0.3, "damping": 4000}
+}

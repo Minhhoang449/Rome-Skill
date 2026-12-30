@@ -1,0 +1,8 @@
+{
+  "description": "Original library sound: bomb whistle",
+  "category": "ww2",
+  "duration": 2.4,
+  "lufs": -19.0,
+  "legacy": "bomb_whistle",
+  "visual": "bomber"
+}

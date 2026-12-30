@@ -1,0 +1,13 @@
+{
+  "description": "Cartoon slide whistle rising and falling",
+  "category": "comedy",
+  "duration": 1.6,
+  "seed": 80411,
+  "variation": 0.015,
+  "lufs": -21,
+  "layers": [
+    {"type": "osc", "wave": "sine", "dur": 1.4, "freq": [450, 1300, 1500, 1300, 380], "env": {"shape": "flat", "attack": 0.06, "release": 0.15}, "gain": 0, "vibrato": {"rate": 7, "depth": 0.012}},
+    {"type": "noise", "color": "white", "dur": 1.4, "filter": [{"type": "bandpass", "freq": [450, 1300, 1500, 1300, 380], "q": 4}], "env": {"shape": "flat", "attack": 0.06, "release": 0.15}, "gain": -16}
+  ],
+  "reverb": {"size": 0.6, "mix": 0.1, "damping": 4000}
+}

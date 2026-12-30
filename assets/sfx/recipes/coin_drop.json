@@ -1,0 +1,18 @@
+{
+  "description": "Coins dropping and bouncing with metallic rings",
+  "category": "general",
+  "duration": 1.8,
+  "seed": 8448,
+  "variation": 0.015,
+  "lufs": -22,
+  "layers": [
+    {"type": "fm", "dur": 0.7, "freq": 2350, "ratio": 1.47, "index": [2, 0], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.16}, "gain": -3, "at": 0.01},
+    {"type": "fm", "dur": 0.5, "freq": 2870, "ratio": 1.51, "index": [1.5, 0], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.13}, "gain": -5, "at": 0.24},
+    {"type": "impulse", "dur": 0.35, "freqs": [3200, 4650, 6100], "ring": 0.09, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -6, "at": 0.41},
+    {"type": "impulse", "dur": 0.25, "freqs": [3350, 4800, 6250], "ring": 0.07, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -9, "at": 0.53},
+    {"type": "impulse", "dur": 0.18, "freqs": [3200, 4650, 6100], "ring": 0.05, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -13, "at": 0.61},
+    {"type": "impulse", "dur": 0.12, "freqs": [3200, 4650, 6100], "ring": 0.04, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -17, "at": 0.67},
+    {"type": "fm", "dur": 0.7, "freq": 2100, "ratio": 1.43, "index": [2, 0], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.18}, "gain": -7, "at": 0.75, "pan": 0.4}
+  ],
+  "reverb": {"size": 0.7, "mix": 0.15, "damping": 4000}
+}

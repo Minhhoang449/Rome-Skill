@@ -1,0 +1,14 @@
+{
+  "description": "Deep resonant gong strike",
+  "category": "medieval",
+  "duration": 4,
+  "seed": 65257,
+  "variation": 0.015,
+  "lufs": -19,
+  "layers": [
+    {"type": "fm", "dur": 4, "freq": 95, "ratio": 1.414, "index": [5, 2, 0.3], "env": {"shape": "exp", "attack": 0.008, "hold": 0, "decay": 1.3}, "gain": -2},
+    {"type": "impulse", "dur": 4, "freqs": [82, 123, 167, 231, 319, 447, 610], "ring": 1.4, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": 0},
+    {"type": "noise", "color": "brown", "dur": 0.2, "filter": [{"type": "lowpass", "freq": 1000}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.04}, "gain": -4}
+  ],
+  "reverb": {"size": 2.5, "mix": 0.35, "damping": 4000}
+}

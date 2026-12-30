@@ -1,0 +1,8 @@
+{
+  "description": "Original library sound: horse gallop",
+  "category": "general",
+  "duration": 4.5,
+  "lufs": -20.0,
+  "legacy": "horse_gallop",
+  "visual": "gallop"
+}

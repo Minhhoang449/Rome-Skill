@@ -5,6 +5,7 @@
 // node kit.mjs link <project>               point an existing project at this kit after moving it
 // node kit.mjs build <project>
 // node kit.mjs preview <project>            one still near the middle of every shot + contact sheet
+// node kit.mjs sfx list | new <name> --from <similar> | build [name ...] | preview <name> [--play]
 // node kit.mjs render <project> [--start 0] [--end 89] [--workers 4] [--resume]
 import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
 import { spawn, spawnSync } from 'child_process';
@@ -16,6 +17,23 @@ const FF = process.env.FFMPEG || 'ffmpeg';
 const opt = (k, d) => { const i = rest.indexOf('--' + k); return i < 0 ? d : rest[i + 1]; };
 const has = k => rest.includes('--' + k);
 function die(m) { console.error(m); process.exit(1); }
+if (cmd === 'sfx') {
+  const candidates = [];
+  if (process.env.PYTHON) candidates.push([process.env.PYTHON, []]);
+  if (process.platform === 'win32') candidates.push(['py', ['-3']], ['python', []], ['python3', []]);
+  else candidates.push(['python3', []], ['python', []]);
+  let chosen = null;
+  for (const [exe, pre] of candidates) {
+    const r = spawnSync(exe, [...pre, '-c', 'import numpy, scipy'], { stdio: 'ignore', windowsHide: true });
+    if (!r.error && r.status === 0) { chosen = [exe, pre]; break; }
+  }
+  if (!chosen) die('Python with numpy and scipy is required. Install: py -3 -m pip install numpy scipy (Linux/macOS: python3 -m pip install numpy scipy).');
+  const args = process.argv.slice(3);
+  const r = spawnSync(chosen[0], [...chosen[1], '-B', path.join(KIT, 'assets', 'sfx', 'make_sfx.py'), ...args], { stdio: 'inherit', windowsHide: true });
+  if (r.error) die('Could not run SFX engine: ' + r.error.message);
+  process.exit(r.status ?? 1);
+}
+
 if (!cmd || !target) die('usage: node kit.mjs new|link|build|preview|render|plan|qc <project> [options]');
 const P = path.resolve(target);
 const frameFile = (dir, f) => path.join(dir, 'f' + String(f).padStart(4, '0') + '.jpg');

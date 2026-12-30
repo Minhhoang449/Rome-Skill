@@ -13,7 +13,7 @@ See **The three demos** at the end of section 1 for all three examples.
 
 ## 0. Install once
 
-Requirements: **Node.js 20 or newer**, **Google Chrome**, **FFmpeg** (ffmpeg and ffprobe on PATH), and **Python 3.9+** with faster-whisper and numpy.
+Requirements: **Node.js 20 or newer**, **Google Chrome**, **FFmpeg** (ffmpeg and ffprobe on PATH), and **Python 3.9+** with faster-whisper, numpy and scipy.
 
 Windows PowerShell:
 ```powershell
@@ -26,14 +26,14 @@ Close and reopen PowerShell after installing so PATH updates. Then:
 ```powershell
 Set-Location "D:\Video\Alix2D-WhatIf-Kit"
 npm install --prefix .\engine
-py -3 -m pip install faster-whisper numpy
+py -3 -m pip install faster-whisper numpy scipy
 ```
 The kit uses `playwright-core`, which drives the installed Chrome. You do not need to download a separate Playwright browser. Chrome is found automatically in its usual Windows locations. If it is installed elsewhere:
 ```powershell
 $env:CHROME = "C:\Program Files\Google\Chrome\Application\chrome.exe"
 ```
 
-Linux/macOS: install the same tools, run `npm install --prefix engine`, and use `python3 -m pip install faster-whisper numpy`.
+Linux/macOS: install the same tools, run `npm install --prefix engine`, and use `python3 -m pip install faster-whisper numpy scipy`.
 
 If pip or PowerShell blocks something, do not change system security settings; run `npm.cmd` instead of `npm` if PowerShell refuses the npm script, or use a Python virtual environment.
 
@@ -585,3 +585,172 @@ BROLL.ww2.shipsAtSea({ location: 'ENGLISH CHANNEL', sub: 'JUNE 6, 1944' }); // s
 ```
 
 The optional manual helpers `BROLL.sceneSign`, `BROLL.sceneCrate` and `BROLL.drawPlaque` remain in the engine for exceptional cases only. They are off unless called explicitly and are not used in the demos or by the planner.
+
+## 12. Documentary silent beats
+
+A silent beat pauses the narration and lets sound effects and a matching visual carry the moment. Use about one per 60–90 seconds, usually 3–6 seconds long. Approved examples: `examples/silence/demo_ww2_silence.mp4` and `examples/silence/demo_egypt_silence.mp4`.
+
+Put the tag in `script.txt` between sentences:
+```text
+[silence: 5 sfx=name@offset:gain, name@offset:gain]
+```
+- Duration and offsets are in seconds. Offsets are relative to the start of the silent beat; gain is in dB.
+- If offsets are omitted, a single effect starts at 0 and several effects are spread across the beat.
+- Give explicit offsets when the timing matters. Use default gains unless the mix needs adjustment.
+
+```text
+Bombers:
+[silence: 5 sfx=bomber_flyover@0, bomb_whistle@2.0, explosion_near@3.4]
+
+Firefight:
+[silence: 4 sfx=firefight_ambience@0, rifle_volley@0.8, machine_gun_burst@2.0]
+
+Stone drag:
+[silence: 5 sfx=stone_drag@0, rope_creak@0.2, crowd_heave@0.3, heavy_breathing@1.2]
+```
+Write only the tag lines in the script, not the labels above.
+
+The narrator must read the text without the tags. Prepare the voice as usual with `prepare_voice.py`, which inserts the pauses into the narration and writes `voice/silences.json` and `web/silences.js`. For comedy dialogue, put the silence tag on its own row and run `prepare_dialogue.py`. Then build the shots with `plan`, mix with the generic `tools/mix_audio.mjs` (the dedicated example mixers are not the generic silent-beat mixer), and run `qc`.
+```powershell
+py -3 "$P\tools\prepare_voice.py" "$P" --reuse
+node "$KIT\kit.mjs" plan "$P" --era ww2
+```
+Use the project's own era option when planning, or omit the option. This example uses `--reuse` for narration that has already been prepared; for a new recording, omit `--reuse`. Planning rewrites `src/10_film.js`, so preserve any manual edits first.
+
+**Visuals.** The planner creates a separate shot for each silent beat. The first sound with an assigned visual chooses it. Available visuals: `bomber`, `artillery` (bomber scene), `firefight`, `battle` (firefight scene), `stone`, `march`, `gallop` (march scene), `sea`, `wind` (generic scene), `fire`. Override with, for example, `[silence: 4 sfx=thunder@0 visual=wind]`.
+
+**Planner suggestions.** `node "$KIT\kit.mjs" plan "$P"` detects dramatic narration and writes suggestions to `out/silence_suggestions.json` and as comments in the planned film. Suggestions are not inserted automatically. Add a suitable tag to `script.txt`, rerun voice preparation, and plan again.
+
+**Sound library (72 recipes).** Run `node "$KIT\kit.mjs" sfx list` for descriptions and loudness targets.
+- **WW2:** `artillery_distant`, `artillery_incoming`, `bomb_whistle`, `bomber_flyover`, `explosion_far`, `explosion_near`, `firefight_ambience`, `grenade`, `machine_gun_burst`, `morse`, `mortar`, `plane_pass`, `radio_static`, `rifle_volley`, `siren_air_raid`, `tank_tracks`
+- **Naval:** `cannon_ship`, `oars`, `ship_horn`
+- **Early modern:** `musket_volley`
+- **Medieval:** `catapult`, `chains`, `gong`, `hammer_anvil`, `sword_draw`
+- **Ancient:** `arrows_volley`, `chariot`, `chisel_stone`, `horse_neigh`, `marching_legion`, `market_bustle`, `quill_scratch`, `shield_wall_clash`, `temple_bell`, `torch_ignite`, `war_drums`, `war_horn`
+- **Industrial:** `clock_tick`, `typewriter`
+- **Nature:** `birds_morning`, `campfire`, `crickets`, `owl_night`, `rain`, `river`, `sand_wind`, `thunder`
+- **General:** `boat_engine`, `coin_drop`, `crowd_battle_cry`, `crowd_cheer`, `crowd_heave`, `crowd_murmur`, `door_creak`, `fire_crackle`, `footsteps_march`, `grunts`, `gulp`, `heartbeat`, `heavy_breathing`, `horse_gallop`, `paper_rustle`, `rope_creak`, `sea_waves`, `shovel_dig`, `splash`, `stone_drag`, `sword_clash`, `wind`
+- **Comedy:** `boing`, `pop`, `slide_whistle`
+
+All of these sounds are synthesized in-house; see `assets/sfx/LICENSES.md`.
+
+**Music ducking.** During a silent beat, music drops by 14 dB, starting 0.35 seconds before the beat, and swells back over 0.9 seconds afterwards. Override per project in `sound.json`:
+```json
+{ "silence": { "musicDropDb": -14, "fadeIn": 0.35, "swellBack": 0.9, "sfxDb": 0 } }
+```
+`sfxDb` changes the level of all silent-beat effects. Set `"sfx": false` inside `silence` to disable them.
+
+**QC.** `node "$KIT\kit.mjs" qc "$P"` writes the results to `out/qc_report.txt`.
+- `SILENCE_SFX_MISSING` is an error: create or build the missing sound, or choose the closest recipe named in the message.
+- Warnings: `SILENCE_TOO_LONG` (over 6 seconds), `SILENCE_TOO_SHORT` (under 1.5 seconds), `SILENCE_NO_SFX`, `SILENCE_SFX_OUTSIDE` (an effect starts after the beat ends), and `SILENCE_TOO_FREQUENT`.
+- Review warnings and adjust the script if needed. Rerun voice preparation and planning after changing tags.
+
+### How to make a new SFX
+
+When a `[silence: ... sfx=X]` tag names a missing sound, QC reports `SILENCE_SFX_MISSING` and names the closest existing recipe. Muse should then create that sound itself:
+
+1. From the kit folder, copy the closest recipe under the exact missing name:
+```powershell
+cd "$KIT"
+node kit.mjs sfx list
+node kit.mjs sfx new wagon_wheels --from chariot
+```
+2. Edit `assets/sfx/recipes/wagon_wheels.json` in UTF-8 JSON. Change the description, duration, layers, pitch, timing or seed. Keep the sound synthesized; do not download recordings.
+3. Build and check it:
+```powershell
+node kit.mjs sfx build wagon_wheels
+node kit.mjs sfx preview wagon_wheels
+node kit.mjs sfx preview wagon_wheels --play
+```
+Building writes `assets/sfx/<name>.wav`, normalizes loudness, and registers the sound in `assets/sfx/index.json` and `assets/sfx/LICENSES.md`. The tag can then use the new name unchanged.
+4. Remix the project with `node "$P\tools\mix_audio.mjs" "$P"` and rerun QC.
+
+Other commands:
+- `node kit.mjs sfx build` builds only missing WAV files.
+- `node kit.mjs sfx build wagon_wheels --seed 123` makes a variation. Save that `seed` in the recipe to reproduce it later; the command-line override does not rewrite the recipe.
+- `node kit.mjs sfx build --all` rebuilds every sound, including the original approved ones. Normally rebuild only the sound you edited.
+- The same commands work as `py -3 "$KIT\assets\sfx\make_sfx.py" list` (Windows) or `python3 assets/sfx/make_sfx.py list`.
+- Generating sounds requires numpy and scipy: `py -3 -m pip install numpy scipy`. The prebuilt WAV files are included in the kit.
+
+**Loudness targets**
+| Type | Individual WAV |
+| --- | --- |
+| Explosions and heavy impacts | −16 to −18 LUFS |
+| Actions, weapons, footsteps, comedy | −18 to −22 LUFS (default −20) |
+| Ambience and quiet details | −23 to −26 LUFS |
+
+Keep each WAV at or below −2 dBTP with no clipped samples. These are source levels; the silent beat adds its cue gain (usually −3 to −9 dB). The finished mix should be **−14 to −16 LUFS integrated**, true peak **−1 dBTP or lower**. Check the final encoded video too, because encoding can raise peaks:
+```powershell
+ffmpeg -hide_banner -nostats -i "$P\out\mix.wav" -af loudnorm=I=-15:TP=-1.5:LRA=11:print_format=json -f null -
+```
+If a very sparse sound is distorted by limiting, lower its recipe `lufs` by 2–3 LU and rebuild.
+
+**Recipe reference.** Times are seconds, frequencies are Hz. A number is constant; an array such as `[900, 300, 120]` changes gradually across the layer.
+- Recipe: `description`, `category`, `duration`, `seed`, `variation` (random pitch change in octaves, e.g. 0.02), `lufs`, optional `visual`, `layers`, optional `reverb` (`size` in seconds, `mix` from 0 to 1, `damping` Hz).
+- Common layer fields: `type`, `at` (start offset), `dur`, `gain` (dB, 0 or negative), `pitch` (multiplier), `pan` (−1 left to 1 right, or a moving array).
+- `noise`: `color` = `white`, `pink`, `brown`, `blue`, `violet`.
+- `osc`: `wave` = `sine`, `triangle`, `saw`, `square`, `pulse`; `freq` can fall to make a pitch drop. Optional `vibrato`: `{"rate": 5, "depth": 0.02}`.
+- `fm`: `freq`, `ratio`, `index`; metallic bells, coins and ringing impacts.
+- `impulse`: `freqs` and `ring` (decay time); one hit on wood, stone or metal.
+- `granular` (or `debris`): `density` grains per second, `range` [low, high] Hz, `grain` length, optional `tone: true`.
+- `group`: nested `layers`, useful for repeating a combination. `morse`: `text`, `freq`, `unit`. `legacy`: reuses one of the original sounds by `sound` name.
+- `env`: `shape` = `exp`, `linear`, `flat`, `swell`; `attack`, `hold`, `decay`, `release`.
+- `filter`: one object or an array with `type` = `lowpass`, `highpass`, `bandpass`, `peak`; `freq`, optional `end` frequency for a sweep, and `q` for bandpass/peak. Alternatively `freq` can be an array.
+- `am`: volume modulation with `rate`, `depth` (0–1), optional `wave`. `drive` adds distortion.
+- `doppler`: `{"center": 0.5, "amount": 0.08, "width": 0.2, "far": 0.45}`. Combine with a changing `pan` for a pass-by.
+- `repeat`: `count`, `interval`, optional `jitter` (seconds), `pitch_var` and `transpose` (semitones), `decay_db` (per repetition), `accents` (array of volume multipliers), `pan_spread`.
+
+**Example 1: passing carriage on a dirt road**
+```json
+{
+  "description": "Wooden carriage passing on a dirt road",
+  "category": "ancient",
+  "duration": 3,
+  "seed": 12,
+  "variation": 0.02,
+  "lufs": -21,
+  "visual": "gallop",
+  "layers": [
+    {"type": "noise", "color": "brown", "dur": 3, "filter": [{"type": "lowpass", "freq": [300, 900, 300]}], "env": {"shape": "swell"}, "doppler": {"amount": 0.06}, "pan": [-0.8, 0.8]},
+    {"type": "impulse", "dur": 0.15, "freqs": [150, 320, 650], "ring": 0.04, "gain": -5, "pan": [-0.8, 0.8], "repeat": {"count": 12, "interval": 0.23, "jitter": 0.015, "pitch_var": 1}}
+  ],
+  "reverb": {"size": 0.8, "mix": 0.15}
+}
+```
+
+**Example 2: wooden gate slam**
+```json
+{
+  "description": "Heavy wooden gate slam",
+  "category": "medieval",
+  "duration": 1.8,
+  "seed": 21,
+  "lufs": -18,
+  "layers": [
+    {"type": "osc", "wave": "sine", "freq": [130, 65, 40], "dur": 0.6, "env": {"shape": "exp", "attack": 0.002, "decay": 0.15}},
+    {"type": "noise", "color": "pink", "dur": 0.4, "filter": [{"type": "bandpass", "freq": 700, "q": 1}], "env": {"shape": "exp", "decay": 0.07}, "gain": -3},
+    {"type": "fm", "at": 0.06, "dur": 0.8, "freq": 520, "ratio": 1.41, "index": [2, 0], "env": {"shape": "exp", "decay": 0.2}, "gain": -12},
+    {"type": "granular", "at": 0.15, "dur": 0.9, "density": [30, 3], "range": [400, 2500], "grain": 0.025, "gain": -16}
+  ],
+  "reverb": {"size": 1.2, "mix": 0.25}
+}
+```
+
+**Example 3: desert insects**
+```json
+{
+  "description": "Quiet insects in the desert at night",
+  "category": "nature",
+  "duration": 3,
+  "seed": 35,
+  "variation": 0.02,
+  "lufs": -26,
+  "visual": "wind",
+  "layers": [
+    {"type": "noise", "color": "pink", "dur": 3, "filter": [{"type": "lowpass", "freq": 600}], "env": {"shape": "swell"}, "gain": -12},
+    {"type": "osc", "wave": "sine", "freq": 3800, "dur": 0.25, "env": {"shape": "swell"}, "am": {"rate": 35, "depth": 0.9}, "repeat": {"count": 5, "interval": 0.55, "jitter": 0.04, "pan_spread": 0.6}}
+  ]
+}
+```
+
+**Updating an existing project.** Projects contain copies of the engine. After installing this update into the kit, copy the changed files from the kit's `engine/tools` into the project's `tools`, and copy `engine/web/silence.js`, `engine/web/broll.js` and `engine/web/sets.js` into the project's `web` folder, preserving any project-specific edits. Then run `node "$KIT\kit.mjs" link "$P"`. New sounds built in the kit are found through that link.

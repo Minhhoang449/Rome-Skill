@@ -1,0 +1,16 @@
+{
+  "description": "Drinking swallow with a low throaty gulp",
+  "category": "general",
+  "duration": 1.2,
+  "seed": 43722,
+  "variation": 0.015,
+  "lufs": -22,
+  "layers": [
+    {"type": "noise", "color": "pink", "dur": 0.15, "filter": [{"type": "bandpass", "freq": 1200, "q": 1}], "env": {"shape": "swell", "power": 1}, "gain": -15},
+    {"type": "osc", "wave": "sine", "dur": 0.2, "freq": [300, 520, 180], "env": {"shape": "swell", "power": 1}, "gain": 0, "at": 0.1},
+    {"type": "osc", "wave": "sine", "dur": 0.28, "freq": [220, 380, 130], "env": {"shape": "swell", "power": 1}, "gain": -2, "at": 0.43},
+    {"type": "noise", "color": "pink", "dur": 0.3, "filter": [{"type": "bandpass", "freq": 450, "end": 800, "q": 3}], "env": {"shape": "swell", "power": 1}, "gain": -8, "at": 0.4},
+    {"type": "osc", "wave": "sine", "dur": 0.1, "freq": [650, 900], "env": {"shape": "swell", "power": 1}, "gain": -14, "at": 0.72}
+  ],
+  "reverb": {"size": 0.3, "mix": 0.05, "damping": 4000}
+}

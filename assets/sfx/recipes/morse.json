@@ -1,0 +1,14 @@
+{
+  "description": "Telegraph Morse code sending SOS",
+  "category": "ww2",
+  "duration": 2.8,
+  "seed": 63176,
+  "variation": 0.015,
+  "lufs": -22,
+  "layers": [
+    {"type": "morse", "dur": 2.6, "text": "SOS", "freq": 720, "unit": 0.065},
+    {"type": "noise", "color": "pink", "dur": 2.6, "filter": [{"type": "bandpass", "freq": 1800, "q": 1}], "env": {"shape": "flat", "attack": 0.02, "release": 0.1}, "gain": -25},
+    {"type": "granular", "dur": 2.6, "density": 12, "range": [1000, 3500], "grain": 0.008, "gain": -25}
+  ],
+  "reverb": {"size": 0.3, "mix": 0.06, "damping": 4000}
+}

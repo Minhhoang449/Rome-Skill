@@ -1,0 +1,13 @@
+{
+  "description": "Hammer striking a ringing iron anvil",
+  "category": "medieval",
+  "duration": 2.5,
+  "seed": 34303,
+  "variation": 0.015,
+  "lufs": -19,
+  "layers": [
+    {"type": "group", "dur": 0.9, "layers": [{"type": "fm", "dur": 0.9, "freq": 870, "ratio": 1.414, "index": [3, 0.3], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.2}, "gain": -3}, {"type": "impulse", "dur": 0.9, "freqs": [1240, 1980, 2870, 4130], "ring": 0.25, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -4}, {"type": "noise", "color": "white", "dur": 0.05, "filter": [{"type": "highpass", "freq": 1800}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.01}, "gain": -2}], "gain": 0, "repeat": {"count": 4, "interval": 0.48, "jitter": 0.008, "accents": [1, 0.65, 1, 0.65], "pitch_var": 0.3}}
+  ],
+  "reverb": {"size": 1, "mix": 0.2, "damping": 4000},
+  "visual": "stone"
+}

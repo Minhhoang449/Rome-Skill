@@ -1,0 +1,16 @@
+{
+  "description": "Long deep war horn with a rising call",
+  "category": "ancient",
+  "duration": 3.5,
+  "seed": 25403,
+  "variation": 0.015,
+  "lufs": -19,
+  "layers": [
+    {"type": "osc", "wave": "saw", "dur": 1.2, "freq": [105, 130, 131], "env": {"shape": "flat", "attack": 0.15, "release": 0.2}, "gain": -2, "filter": {"type": "lowpass", "freq": 500, "end": 1000}, "drive": 1.4},
+    {"type": "osc", "wave": "saw", "dur": 2.1, "freq": [128, 165, 165, 163, 155], "env": {"shape": "flat", "attack": 0.12, "release": 0.6}, "gain": 0, "at": 1.15, "filter": {"type": "lowpass", "freq": 700, "end": 1400}, "vibrato": {"rate": 4.8, "depth": 0.006}, "drive": 1.4},
+    {"type": "osc", "wave": "triangle", "dur": 2.1, "freq": [64, 82.5, 82.5, 81.5, 77.5], "env": {"shape": "flat", "attack": 0.12, "release": 0.6}, "gain": -7, "at": 1.15},
+    {"type": "noise", "color": "pink", "dur": 3.3, "filter": [{"type": "bandpass", "freq": 900, "q": 1}], "env": {"shape": "swell", "power": 1}, "gain": -22}
+  ],
+  "reverb": {"size": 2, "mix": 0.35, "damping": 4000},
+  "visual": "battle"
+}

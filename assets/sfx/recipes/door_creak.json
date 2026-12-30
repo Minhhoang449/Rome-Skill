@@ -1,0 +1,14 @@
+{
+  "description": "Slow creaking wooden door ending with a latch",
+  "category": "general",
+  "duration": 2.3,
+  "seed": 57801,
+  "variation": 0.015,
+  "lufs": -22,
+  "layers": [
+    {"type": "osc", "wave": "pulse", "dur": 1.65, "freq": [75, 90, 130, 105, 160, 120, 145, 95], "env": {"shape": "flat", "attack": 0.12, "release": 0.2}, "gain": -2, "filter": [{"type": "bandpass", "freq": 850, "end": 1300, "q": 3}], "am": {"rate": [13, 22, 9, 18], "depth": 0.65}},
+    {"type": "osc", "wave": "saw", "dur": 1.65, "freq": [150, 180, 260, 210, 320, 240, 290, 190], "env": {"shape": "swell", "power": 1}, "gain": -10, "filter": {"type": "bandpass", "freq": 1800, "q": 4}},
+    {"type": "impulse", "dur": 0.25, "freqs": [260, 590, 1320], "ring": 0.04, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -3, "at": 1.85}
+  ],
+  "reverb": {"size": 0.9, "mix": 0.2, "damping": 4000}
+}

@@ -1,0 +1,19 @@
+{
+  "description": "Deep two-tone ship horn over water",
+  "category": "naval",
+  "duration": 3.5,
+  "seed": 7239,
+  "variation": 0.015,
+  "lufs": -19,
+  "layers": [
+    {"type": "osc", "wave": "saw", "dur": 1.4, "freq": [103.39999999999999, 110, 110, 106.7], "env": {"shape": "flat", "attack": 0.15, "release": 0.35}, "gain": 0, "at": 0, "filter": {"type": "lowpass", "freq": 1100}, "drive": 1.5},
+    {"type": "osc", "wave": "saw", "dur": 1.4, "freq": [130.284, 138.6, 138.6, 134.44199999999998], "env": {"shape": "flat", "attack": 0.15, "release": 0.35}, "gain": -4, "at": 0, "filter": {"type": "lowpass", "freq": 1100}, "drive": 1.5},
+    {"type": "osc", "wave": "saw", "dur": 1.4, "freq": [154.912, 164.8, 164.8, 159.856], "env": {"shape": "flat", "attack": 0.15, "release": 0.35}, "gain": -4, "at": 0, "filter": {"type": "lowpass", "freq": 1100}, "drive": 1.5},
+    {"type": "osc", "wave": "saw", "dur": 1.7, "freq": [103.39999999999999, 110, 110, 106.7], "env": {"shape": "flat", "attack": 0.15, "release": 0.35}, "gain": 0, "at": 1.65, "filter": {"type": "lowpass", "freq": 1100}, "drive": 1.5},
+    {"type": "osc", "wave": "saw", "dur": 1.7, "freq": [130.284, 138.6, 138.6, 134.44199999999998], "env": {"shape": "flat", "attack": 0.15, "release": 0.35}, "gain": -4, "at": 1.65, "filter": {"type": "lowpass", "freq": 1100}, "drive": 1.5},
+    {"type": "osc", "wave": "saw", "dur": 1.7, "freq": [154.912, 164.8, 164.8, 159.856], "env": {"shape": "flat", "attack": 0.15, "release": 0.35}, "gain": -4, "at": 1.65, "filter": {"type": "lowpass", "freq": 1100}, "drive": 1.5},
+    {"type": "noise", "color": "pink", "dur": 3.5, "filter": [{"type": "lowpass", "freq": 900}], "env": {"shape": "swell", "power": 1}, "gain": -24}
+  ],
+  "reverb": {"size": 2, "mix": 0.35, "damping": 4000},
+  "visual": "sea"
+}

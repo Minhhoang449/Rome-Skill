@@ -1,0 +1,628 @@
+{
+  "sounds": {
+    "arrows_volley": {
+      "file": "arrows_volley.wav",
+      "recipe": "recipes/arrows_volley.json",
+      "description": "Multiple arrows whistling through the air and striking wood",
+      "category": "ancient",
+      "target_lufs": -19,
+      "built": true,
+      "visual": "battle"
+    },
+    "artillery_distant": {
+      "file": "artillery_distant.wav",
+      "recipe": "recipes/artillery_distant.json",
+      "description": "Original library sound: artillery distant",
+      "category": "ww2",
+      "target_lufs": -20.0,
+      "built": true,
+      "visual": "artillery"
+    },
+    "artillery_incoming": {
+      "file": "artillery_incoming.wav",
+      "recipe": "recipes/artillery_incoming.json",
+      "description": "Incoming artillery shell followed by an explosion",
+      "category": "ww2",
+      "target_lufs": -16,
+      "built": true
+    },
+    "birds_morning": {
+      "file": "birds_morning.wav",
+      "recipe": "recipes/birds_morning.json",
+      "description": "Morning birdsong with short melodic chirps",
+      "category": "nature",
+      "target_lufs": -25,
+      "built": true,
+      "visual": "wind"
+    },
+    "boat_engine": {
+      "file": "boat_engine.wav",
+      "recipe": "recipes/boat_engine.json",
+      "description": "Original library sound: boat engine",
+      "category": "general",
+      "target_lufs": -21.0,
+      "built": true,
+      "visual": "sea"
+    },
+    "boing": {
+      "file": "boing.wav",
+      "recipe": "recipes/boing.json",
+      "description": "Cartoon spring bounce",
+      "category": "comedy",
+      "target_lufs": -20,
+      "built": true
+    },
+    "bomb_whistle": {
+      "file": "bomb_whistle.wav",
+      "recipe": "recipes/bomb_whistle.json",
+      "description": "Original library sound: bomb whistle",
+      "category": "ww2",
+      "target_lufs": -19.0,
+      "built": true,
+      "visual": "bomber"
+    },
+    "bomber_flyover": {
+      "file": "bomber_flyover.wav",
+      "recipe": "recipes/bomber_flyover.json",
+      "description": "Original library sound: bomber flyover",
+      "category": "ww2",
+      "target_lufs": -20.0,
+      "built": true,
+      "visual": "bomber"
+    },
+    "campfire": {
+      "file": "campfire.wav",
+      "recipe": "recipes/campfire.json",
+      "description": "Campfire with low flames and random popping wood",
+      "category": "nature",
+      "target_lufs": -25,
+      "built": true,
+      "visual": "fire"
+    },
+    "cannon_ship": {
+      "file": "cannon_ship.wav",
+      "recipe": "recipes/cannon_ship.json",
+      "description": "Naval cannon blast with wooden deck recoil",
+      "category": "naval",
+      "target_lufs": -16,
+      "built": true,
+      "visual": "sea"
+    },
+    "catapult": {
+      "file": "catapult.wav",
+      "recipe": "recipes/catapult.json",
+      "description": "Wooden catapult creak, release whoosh and heavy impact",
+      "category": "medieval",
+      "target_lufs": -18,
+      "built": true,
+      "visual": "battle"
+    },
+    "chains": {
+      "file": "chains.wav",
+      "recipe": "recipes/chains.json",
+      "description": "Iron chain links rattling and dragging",
+      "category": "medieval",
+      "target_lufs": -21,
+      "built": true
+    },
+    "chariot": {
+      "file": "chariot.wav",
+      "recipe": "recipes/chariot.json",
+      "description": "Wooden chariot wheels and galloping horses passing by",
+      "category": "ancient",
+      "target_lufs": -20,
+      "built": true,
+      "visual": "gallop"
+    },
+    "chisel_stone": {
+      "file": "chisel_stone.wav",
+      "recipe": "recipes/chisel_stone.json",
+      "description": "Chisel and mallet carving stone with falling chips",
+      "category": "ancient",
+      "target_lufs": -21,
+      "built": true,
+      "visual": "stone"
+    },
+    "clock_tick": {
+      "file": "clock_tick.wav",
+      "recipe": "recipes/clock_tick.json",
+      "description": "Mechanical pendulum clock ticking",
+      "category": "industrial",
+      "target_lufs": -23,
+      "built": true
+    },
+    "coin_drop": {
+      "file": "coin_drop.wav",
+      "recipe": "recipes/coin_drop.json",
+      "description": "Coins dropping and bouncing with metallic rings",
+      "category": "general",
+      "target_lufs": -22,
+      "built": true
+    },
+    "crickets": {
+      "file": "crickets.wav",
+      "recipe": "recipes/crickets.json",
+      "description": "Night crickets chirping across the stereo field",
+      "category": "nature",
+      "target_lufs": -26,
+      "built": true,
+      "visual": "wind"
+    },
+    "crowd_battle_cry": {
+      "file": "crowd_battle_cry.wav",
+      "recipe": "recipes/crowd_battle_cry.json",
+      "description": "Original library sound: crowd battle cry",
+      "category": "general",
+      "target_lufs": -18.0,
+      "built": true,
+      "visual": "battle"
+    },
+    "crowd_cheer": {
+      "file": "crowd_cheer.wav",
+      "recipe": "recipes/crowd_cheer.json",
+      "description": "Cheering crowd with applause",
+      "category": "general",
+      "target_lufs": -20,
+      "built": true
+    },
+    "crowd_heave": {
+      "file": "crowd_heave.wav",
+      "recipe": "recipes/crowd_heave.json",
+      "description": "Original library sound: crowd heave",
+      "category": "general",
+      "target_lufs": -19.0,
+      "built": true,
+      "visual": "stone"
+    },
+    "crowd_murmur": {
+      "file": "crowd_murmur.wav",
+      "recipe": "recipes/crowd_murmur.json",
+      "description": "Indistinct murmuring crowd in the background",
+      "category": "general",
+      "target_lufs": -25,
+      "built": true
+    },
+    "door_creak": {
+      "file": "door_creak.wav",
+      "recipe": "recipes/door_creak.json",
+      "description": "Slow creaking wooden door ending with a latch",
+      "category": "general",
+      "target_lufs": -22,
+      "built": true
+    },
+    "explosion_far": {
+      "file": "explosion_far.wav",
+      "recipe": "recipes/explosion_far.json",
+      "description": "Original library sound: explosion far",
+      "category": "ww2",
+      "target_lufs": -19.0,
+      "built": true,
+      "visual": "bomber"
+    },
+    "explosion_near": {
+      "file": "explosion_near.wav",
+      "recipe": "recipes/explosion_near.json",
+      "description": "Original library sound: explosion near",
+      "category": "ww2",
+      "target_lufs": -15.0,
+      "built": true,
+      "visual": "bomber"
+    },
+    "fire_crackle": {
+      "file": "fire_crackle.wav",
+      "recipe": "recipes/fire_crackle.json",
+      "description": "Original library sound: fire crackle",
+      "category": "general",
+      "target_lufs": -23.0,
+      "built": true,
+      "visual": "fire"
+    },
+    "firefight_ambience": {
+      "file": "firefight_ambience.wav",
+      "recipe": "recipes/firefight_ambience.json",
+      "description": "Original library sound: firefight ambience",
+      "category": "ww2",
+      "target_lufs": -19.0,
+      "built": true,
+      "visual": "firefight"
+    },
+    "footsteps_march": {
+      "file": "footsteps_march.wav",
+      "recipe": "recipes/footsteps_march.json",
+      "description": "Original library sound: footsteps march",
+      "category": "general",
+      "target_lufs": -21.0,
+      "built": true,
+      "visual": "march"
+    },
+    "gong": {
+      "file": "gong.wav",
+      "recipe": "recipes/gong.json",
+      "description": "Deep resonant gong strike",
+      "category": "medieval",
+      "target_lufs": -19,
+      "built": true
+    },
+    "grenade": {
+      "file": "grenade.wav",
+      "recipe": "recipes/grenade.json",
+      "description": "Grenade pin clink, short hiss and sharp explosion",
+      "category": "ww2",
+      "target_lufs": -16,
+      "built": true
+    },
+    "grunts": {
+      "file": "grunts.wav",
+      "recipe": "recipes/grunts.json",
+      "description": "Original library sound: grunts",
+      "category": "general",
+      "target_lufs": -19.0,
+      "built": true,
+      "visual": "stone"
+    },
+    "gulp": {
+      "file": "gulp.wav",
+      "recipe": "recipes/gulp.json",
+      "description": "Drinking swallow with a low throaty gulp",
+      "category": "general",
+      "target_lufs": -22,
+      "built": true
+    },
+    "hammer_anvil": {
+      "file": "hammer_anvil.wav",
+      "recipe": "recipes/hammer_anvil.json",
+      "description": "Hammer striking a ringing iron anvil",
+      "category": "medieval",
+      "target_lufs": -19,
+      "built": true,
+      "visual": "stone"
+    },
+    "heartbeat": {
+      "file": "heartbeat.wav",
+      "recipe": "recipes/heartbeat.json",
+      "description": "Four slow double heartbeats",
+      "category": "general",
+      "target_lufs": -21,
+      "built": true
+    },
+    "heavy_breathing": {
+      "file": "heavy_breathing.wav",
+      "recipe": "recipes/heavy_breathing.json",
+      "description": "Original library sound: heavy breathing",
+      "category": "general",
+      "target_lufs": -22.0,
+      "built": true,
+      "visual": "stone"
+    },
+    "horse_gallop": {
+      "file": "horse_gallop.wav",
+      "recipe": "recipes/horse_gallop.json",
+      "description": "Original library sound: horse gallop",
+      "category": "general",
+      "target_lufs": -20.0,
+      "built": true,
+      "visual": "gallop"
+    },
+    "horse_neigh": {
+      "file": "horse_neigh.wav",
+      "recipe": "recipes/horse_neigh.json",
+      "description": "Stylized horse neigh with a falling vibrato whinny",
+      "category": "ancient",
+      "target_lufs": -20,
+      "built": true,
+      "visual": "gallop"
+    },
+    "machine_gun_burst": {
+      "file": "machine_gun_burst.wav",
+      "recipe": "recipes/machine_gun_burst.json",
+      "description": "Original library sound: machine gun burst",
+      "category": "ww2",
+      "target_lufs": -17.0,
+      "built": true,
+      "visual": "firefight"
+    },
+    "marching_legion": {
+      "file": "marching_legion.wav",
+      "recipe": "recipes/marching_legion.json",
+      "description": "Synchronized legion footsteps with rattling armor",
+      "category": "ancient",
+      "target_lufs": -20,
+      "built": true,
+      "visual": "march"
+    },
+    "market_bustle": {
+      "file": "market_bustle.wav",
+      "recipe": "recipes/market_bustle.json",
+      "description": "Busy open-air market with chatter, steps and clinking wares",
+      "category": "ancient",
+      "target_lufs": -24,
+      "built": true
+    },
+    "morse": {
+      "file": "morse.wav",
+      "recipe": "recipes/morse.json",
+      "description": "Telegraph Morse code sending SOS",
+      "category": "ww2",
+      "target_lufs": -22,
+      "built": true
+    },
+    "mortar": {
+      "file": "mortar.wav",
+      "recipe": "recipes/mortar.json",
+      "description": "Mortar launch thump followed by a distant impact",
+      "category": "ww2",
+      "target_lufs": -18,
+      "built": true
+    },
+    "musket_volley": {
+      "file": "musket_volley.wav",
+      "recipe": "recipes/musket_volley.json",
+      "description": "Flintlock volley followed by rolling battlefield echoes",
+      "category": "early-modern",
+      "target_lufs": -17,
+      "built": true,
+      "visual": "firefight"
+    },
+    "oars": {
+      "file": "oars.wav",
+      "recipe": "recipes/oars.json",
+      "description": "Wooden oars dipping and pulling through water",
+      "category": "naval",
+      "target_lufs": -23,
+      "built": true,
+      "visual": "sea"
+    },
+    "owl_night": {
+      "file": "owl_night.wav",
+      "recipe": "recipes/owl_night.json",
+      "description": "Owl hooting in a quiet night forest",
+      "category": "nature",
+      "target_lufs": -25,
+      "built": true,
+      "visual": "wind"
+    },
+    "paper_rustle": {
+      "file": "paper_rustle.wav",
+      "recipe": "recipes/paper_rustle.json",
+      "description": "Crumpling and turning sheets of paper",
+      "category": "general",
+      "target_lufs": -23,
+      "built": true
+    },
+    "plane_pass": {
+      "file": "plane_pass.wav",
+      "recipe": "recipes/plane_pass.json",
+      "description": "Original library sound: plane pass",
+      "category": "ww2",
+      "target_lufs": -20.0,
+      "built": true,
+      "visual": "bomber"
+    },
+    "pop": {
+      "file": "pop.wav",
+      "recipe": "recipes/pop.json",
+      "description": "Short cartoon pop",
+      "category": "comedy",
+      "target_lufs": -21,
+      "built": true
+    },
+    "quill_scratch": {
+      "file": "quill_scratch.wav",
+      "recipe": "recipes/quill_scratch.json",
+      "description": "Quill scratching short strokes across parchment",
+      "category": "ancient",
+      "target_lufs": -25,
+      "built": true
+    },
+    "radio_static": {
+      "file": "radio_static.wav",
+      "recipe": "recipes/radio_static.json",
+      "description": "Vintage field radio static with tuning and squelch",
+      "category": "ww2",
+      "target_lufs": -24,
+      "built": true
+    },
+    "rain": {
+      "file": "rain.wav",
+      "recipe": "recipes/rain.json",
+      "description": "Steady rain with individual raindrops",
+      "category": "nature",
+      "target_lufs": -25,
+      "built": true,
+      "visual": "wind"
+    },
+    "rifle_volley": {
+      "file": "rifle_volley.wav",
+      "recipe": "recipes/rifle_volley.json",
+      "description": "Original library sound: rifle volley",
+      "category": "ww2",
+      "target_lufs": -17.0,
+      "built": true,
+      "visual": "firefight"
+    },
+    "river": {
+      "file": "river.wav",
+      "recipe": "recipes/river.json",
+      "description": "Flowing river with bubbling water",
+      "category": "nature",
+      "target_lufs": -25,
+      "built": true,
+      "visual": "sea"
+    },
+    "rope_creak": {
+      "file": "rope_creak.wav",
+      "recipe": "recipes/rope_creak.json",
+      "description": "Original library sound: rope creak",
+      "category": "general",
+      "target_lufs": -21.0,
+      "built": true,
+      "visual": "stone"
+    },
+    "sand_wind": {
+      "file": "sand_wind.wav",
+      "recipe": "recipes/sand_wind.json",
+      "description": "Dry desert wind carrying hissing sand",
+      "category": "nature",
+      "target_lufs": -25,
+      "built": true,
+      "visual": "wind"
+    },
+    "sea_waves": {
+      "file": "sea_waves.wav",
+      "recipe": "recipes/sea_waves.json",
+      "description": "Original library sound: sea waves",
+      "category": "general",
+      "target_lufs": -23.0,
+      "built": true,
+      "visual": "sea"
+    },
+    "shield_wall_clash": {
+      "file": "shield_wall_clash.wav",
+      "recipe": "recipes/shield_wall_clash.json",
+      "description": "Wooden shields and bronze bosses colliding",
+      "category": "ancient",
+      "target_lufs": -18,
+      "built": true,
+      "visual": "battle"
+    },
+    "ship_horn": {
+      "file": "ship_horn.wav",
+      "recipe": "recipes/ship_horn.json",
+      "description": "Deep two-tone ship horn over water",
+      "category": "naval",
+      "target_lufs": -19,
+      "built": true,
+      "visual": "sea"
+    },
+    "shovel_dig": {
+      "file": "shovel_dig.wav",
+      "recipe": "recipes/shovel_dig.json",
+      "description": "Shovel digging into earth and throwing soil",
+      "category": "general",
+      "target_lufs": -22,
+      "built": true,
+      "visual": "stone"
+    },
+    "siren_air_raid": {
+      "file": "siren_air_raid.wav",
+      "recipe": "recipes/siren_air_raid.json",
+      "description": "Wailing air raid siren rising and falling",
+      "category": "ww2",
+      "target_lufs": -21,
+      "built": true
+    },
+    "slide_whistle": {
+      "file": "slide_whistle.wav",
+      "recipe": "recipes/slide_whistle.json",
+      "description": "Cartoon slide whistle rising and falling",
+      "category": "comedy",
+      "target_lufs": -21,
+      "built": true
+    },
+    "splash": {
+      "file": "splash.wav",
+      "recipe": "recipes/splash.json",
+      "description": "Object splashing into water with falling droplets",
+      "category": "general",
+      "target_lufs": -19,
+      "built": true,
+      "visual": "sea"
+    },
+    "stone_drag": {
+      "file": "stone_drag.wav",
+      "recipe": "recipes/stone_drag.json",
+      "description": "Original library sound: stone drag",
+      "category": "general",
+      "target_lufs": -20.0,
+      "built": true,
+      "visual": "stone"
+    },
+    "sword_clash": {
+      "file": "sword_clash.wav",
+      "recipe": "recipes/sword_clash.json",
+      "description": "Original library sound: sword clash",
+      "category": "general",
+      "target_lufs": -18.0,
+      "built": true,
+      "visual": "battle"
+    },
+    "sword_draw": {
+      "file": "sword_draw.wav",
+      "recipe": "recipes/sword_draw.json",
+      "description": "Metal sword sliding out of its scabbard",
+      "category": "medieval",
+      "target_lufs": -21,
+      "built": true,
+      "visual": "battle"
+    },
+    "tank_tracks": {
+      "file": "tank_tracks.wav",
+      "recipe": "recipes/tank_tracks.json",
+      "description": "Heavy tank engine with clanking metal tracks",
+      "category": "ww2",
+      "target_lufs": -19,
+      "built": true
+    },
+    "temple_bell": {
+      "file": "temple_bell.wav",
+      "recipe": "recipes/temple_bell.json",
+      "description": "Large bronze temple bell with long resonance",
+      "category": "ancient",
+      "target_lufs": -20,
+      "built": true
+    },
+    "thunder": {
+      "file": "thunder.wav",
+      "recipe": "recipes/thunder.json",
+      "description": "Thunder crack followed by long rolling rumble",
+      "category": "nature",
+      "target_lufs": -17,
+      "built": true,
+      "visual": "wind"
+    },
+    "torch_ignite": {
+      "file": "torch_ignite.wav",
+      "recipe": "recipes/torch_ignite.json",
+      "description": "Torch catching fire with a soft whoosh and crackles",
+      "category": "ancient",
+      "target_lufs": -21,
+      "built": true,
+      "visual": "fire"
+    },
+    "typewriter": {
+      "file": "typewriter.wav",
+      "recipe": "recipes/typewriter.json",
+      "description": "Mechanical typewriter keys, carriage bell and return",
+      "category": "industrial",
+      "target_lufs": -21,
+      "built": true
+    },
+    "war_drums": {
+      "file": "war_drums.wav",
+      "recipe": "recipes/war_drums.json",
+      "description": "Rhythmic deep war drums",
+      "category": "ancient",
+      "target_lufs": -18,
+      "built": true,
+      "visual": "battle"
+    },
+    "war_horn": {
+      "file": "war_horn.wav",
+      "recipe": "recipes/war_horn.json",
+      "description": "Long deep war horn with a rising call",
+      "category": "ancient",
+      "target_lufs": -19,
+      "built": true,
+      "visual": "battle"
+    },
+    "wind": {
+      "file": "wind.wav",
+      "recipe": "recipes/wind.json",
+      "description": "Original library sound: wind",
+      "category": "general",
+      "target_lufs": -24.0,
+      "built": true,
+      "visual": "wind"
+    }
+  }
+}

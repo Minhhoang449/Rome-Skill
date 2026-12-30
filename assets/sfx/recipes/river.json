@@ -1,0 +1,16 @@
+{
+  "description": "Flowing river with bubbling water",
+  "category": "nature",
+  "duration": 4,
+  "seed": 21003,
+  "variation": 0.015,
+  "lufs": -25,
+  "layers": [
+    {"type": "noise", "color": "pink", "dur": 4, "filter": [{"type": "bandpass", "freq": 900, "end": 1300, "q": 0.4}], "env": {"shape": "flat", "attack": 0.2, "release": 0.4}, "gain": -3, "pan": -0.45, "am": {"rate": [3, 5, 2.5], "depth": 0.35}},
+    {"type": "noise", "color": "brown", "dur": 4, "filter": [{"type": "lowpass", "freq": 1800}], "env": {"shape": "flat", "attack": 0.2, "release": 0.4}, "gain": -3, "pan": 0.45},
+    {"type": "granular", "dur": 3.9, "density": 65, "range": [300, 1800], "grain": 0.045, "gain": -7, "tone": true, "pan": -0.2},
+    {"type": "granular", "dur": 3.9, "density": 45, "range": [500, 2500], "grain": 0.035, "gain": -9, "tone": true, "pan": 0.5}
+  ],
+  "reverb": {"size": 0.8, "mix": 0.1, "damping": 4000},
+  "visual": "sea"
+}

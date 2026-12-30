@@ -1,0 +1,16 @@
+{
+  "description": "Heavy tank engine with clanking metal tracks",
+  "category": "ww2",
+  "duration": 3.5,
+  "seed": 14491,
+  "variation": 0.015,
+  "lufs": -19,
+  "layers": [
+    {"type": "osc", "wave": "saw", "dur": 3.5, "freq": [42, 48, 44, 39], "env": {"shape": "flat", "attack": 0.2, "release": 0.35}, "gain": -3, "filter": {"type": "lowpass", "freq": 380}, "drive": 2, "am": {"rate": [9, 11, 9], "depth": 0.45}, "pan": [-0.25, 0.25]},
+    {"type": "noise", "color": "brown", "dur": 3.5, "filter": [{"type": "lowpass", "freq": 300}], "env": {"shape": "flat", "attack": 0.2, "release": 0.35}, "gain": -6},
+    {"type": "impulse", "dur": 0.15, "freqs": [730, 1180, 1870, 2640], "ring": 0.035, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -8, "repeat": {"count": 22, "interval": 0.15, "jitter": 0.015, "pitch_var": 1.2, "accents": [1, 0.55, 0.8, 0.6]}, "pan": [-0.4, 0.4]},
+    {"type": "granular", "dur": 3.5, "density": 35, "range": [150, 1200], "grain": 0.05, "gain": -10},
+    {"type": "osc", "wave": "triangle", "dur": 3.5, "freq": [210, 250, 230], "env": {"shape": "flat", "attack": 0.2, "release": 0.3}, "gain": -18, "vibrato": {"rate": 7, "depth": 0.04}}
+  ],
+  "reverb": {"size": 1, "mix": 0.15, "damping": 4000}
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Wailing air raid siren rising and falling",
+  "category": "ww2",
+  "duration": 4.5,
+  "seed": 91766,
+  "variation": 0.015,
+  "lufs": -21,
+  "layers": [
+    {"type": "osc", "wave": "saw", "dur": 4.5, "freq": [280, 650, 880, 850, 420, 300], "env": {"shape": "flat", "attack": 0.35, "release": 0.5}, "gain": -3, "filter": [{"type": "lowpass", "freq": 2200}, {"type": "bandpass", "freq": 900, "q": 0.5}], "vibrato": {"rate": 5, "depth": 0.008}},
+    {"type": "osc", "wave": "triangle", "dur": 4.5, "freq": [283, 655, 887, 855, 423, 302], "env": {"shape": "flat", "attack": 0.35, "release": 0.5}, "gain": -6},
+    {"type": "osc", "wave": "sine", "dur": 4.5, "freq": [420, 975, 1320, 1275, 630, 450], "env": {"shape": "flat", "attack": 0.35, "release": 0.5}, "gain": -13}
+  ],
+  "reverb": {"size": 2, "mix": 0.3, "damping": 4000}
+}

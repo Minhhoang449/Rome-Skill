@@ -262,6 +262,24 @@ SET.rome = (o = {}) => { const t = o.tod === 'dawn' ? 'dawn' : o.tod || 'afterno
   if (o.fg !== false) fgPlant(-1, 250, 1.5, '#4a6a3a');
   if (t !== 'dawn') rays(-1200, -1600, 0.5, 5, 2300, '#fff1c4', o.rays ?? 0.16, U); };
 
+// Ancient Egypt: desert plateau with the Giza pyramids. Used by the planner for --egypt projects.
+SET.egypt = (o = {}) => {
+  const t = o.tod || 'day';
+  tint(t === 'dawn' || t === 'dusk' || t === 'sunset' ? t : 'day');
+  dof(o.dof || 0);
+  const sky = t === 'dawn' || t === 'dusk' || t === 'sunset' ? ['#f0b27a', '#f8e2b4'] : ['#6fb4e6', '#f6e6c0'];
+  back(() => { P.rr(-4000, -2600, 8000, 2720, 0); vgrad(-2600, 120, sky[0], sky[1]); ell(-820, -1500, 120, 120, '#fff4cc'); glow(-820, -1500, 720, '#fff0c0', 0.45); }, { par: 0.15 });
+  const pyr = (cx, base, w, h, L, R) => { poly([[cx - w / 2, base], [cx, base - h], [cx + w * 0.06, base]], L); poly([[cx, base - h], [cx + w / 2, base], [cx + w * 0.06, base]], R); };
+  back(() => {
+    pyr(-980, 110, 980, 560, '#d9ad70', '#a97b49');
+    pyr(260, 120, 1280, 740, '#e0b578', '#ad7f4c');
+    pyr(1280, 120, 560, 320, '#c99c63', '#966c3f');
+  }, { par: 0.4 });
+  back(() => { P.rr(-4000, 110, 8000, 1500, 0); vgrad(110, 900, '#e3c48e', '#c29a60');
+    for (let i = 0; i < 30; i++) ell(-2800 + hsh(i * 3.7) * 5600, 160 + hsh(i * 1.9) * 500, 40 + hsh(i) * 80, 6, rgba('#b98d55', 0.25));
+  }, { par: 1 });
+};
+
 /** which set the current shot uses (read by the sound pass for automatic place ambience) */
 export const SETINFO = { name: null, tod: 'day' };
 for (const k of Object.keys(SET)) { const f = SET[k]; SET[k] = (o = {}) => { SETINFO.name = k; SETINFO.tod = o.tod || 'day'; return f(o); }; }

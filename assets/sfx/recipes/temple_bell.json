@@ -1,0 +1,13 @@
+{
+  "description": "Large bronze temple bell with long resonance",
+  "category": "ancient",
+  "duration": 4,
+  "seed": 68595,
+  "variation": 0.015,
+  "lufs": -20,
+  "layers": [
+    {"type": "fm", "dur": 4, "freq": 180, "ratio": 1.4, "index": [2.5, 0], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 1.2}, "gain": -3},
+    {"type": "impulse", "dur": 4, "freqs": [110, 220, 294, 440, 587, 880], "ring": 1.3, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": 0}
+  ],
+  "reverb": {"size": 2.5, "mix": 0.35, "damping": 4000}
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Quill scratching short strokes across parchment",
+  "category": "ancient",
+  "duration": 2.5,
+  "seed": 89303,
+  "variation": 0.015,
+  "lufs": -25,
+  "layers": [
+    {"type": "noise", "color": "white", "dur": 0.22, "filter": [{"type": "bandpass", "freq": 3200, "end": 4200, "q": 1.2}, {"type": "highpass", "freq": 1200}], "env": {"shape": "swell", "power": 1}, "gain": -3, "repeat": {"count": 12, "interval": 0.18, "jitter": 0.04, "accents": [1, 0.7, 0.9, 0.8, 0, 0.85]}, "am": {"rate": 55, "depth": 0.6}},
+    {"type": "granular", "dur": 2.2, "density": 45, "range": [2500, 7000], "grain": 0.008, "gain": -10},
+    {"type": "impulse", "dur": 0.06, "freqs": [500, 1100], "ring": 0.01, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -18, "at": 1.4}
+  ],
+  "reverb": {"size": 0.4, "mix": 0.05, "damping": 4000}
+}

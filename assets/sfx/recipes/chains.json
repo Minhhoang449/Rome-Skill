@@ -1,0 +1,14 @@
+{
+  "description": "Iron chain links rattling and dragging",
+  "category": "medieval",
+  "duration": 2.5,
+  "seed": 89309,
+  "variation": 0.015,
+  "lufs": -21,
+  "layers": [
+    {"type": "granular", "dur": 2.3, "density": [25, 65, 40, 15], "range": [900, 4200], "grain": 0.07, "gain": 0, "tone": true, "pan": [-0.3, 0.3]},
+    {"type": "impulse", "dur": 0.25, "freqs": [820, 1370, 2150, 3260], "ring": 0.07, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -4, "repeat": {"count": 10, "interval": 0.2, "jitter": 0.06, "pitch_var": 4, "pan_spread": 0.5}},
+    {"type": "noise", "color": "pink", "dur": 2.2, "filter": [{"type": "bandpass", "freq": 1800, "q": 1}], "env": {"shape": "swell", "power": 1}, "gain": -15}
+  ],
+  "reverb": {"size": 1.2, "mix": 0.25, "damping": 4000}
+}

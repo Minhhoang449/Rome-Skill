@@ -13,6 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import http from 'http';
 import { pathToFileURL } from 'url';
+import { sfxDirs, missingSfxMessage, scriptSfx } from './sfx_lookup.mjs';
 import { spawnSync } from 'child_process';
 
 const P = path.resolve(process.argv[2] || '.');
@@ -428,6 +429,49 @@ async function runQC() {
     fs.mkdirSync(path.join(P, 'out'), { recursive: true });
     const sheetPath = path.join(P, 'out', 'qc_sheet.jpg');
     fs.writeFileSync(sheetPath, Buffer.from(sheetB64, 'base64'));
+
+    // Silent beats: too long, too frequent, or missing SFX files
+    {
+      const sp = path.join(P, 'voice', 'silences.json');
+      if (fs.existsSync(sp)) {
+        const sil = JSON.parse(fs.readFileSync(sp, 'utf8').replace(/^\uFEFF/, '')).silences || [];
+        const dirs = sfxDirs(P);
+
+        const exists = (name) => dirs.some(d => ['.wav', '.ogg', '.mp3', '.flac'].some(e => fs.existsSync(path.join(d, name + e))));
+        for (const sb of sil) {
+          if (sb.dur > 6.05) issues.push({ severity: 'WARN', code: 'SILENCE_TOO_LONG', shot: null, frame: Math.round(sb.t * 30), detail: 'silent beat at ' + sb.t.toFixed(2) + 's lasts ' + sb.dur.toFixed(2) + 's (recommended 3-6 s)' });
+          if (sb.dur < 1.5) issues.push({ severity: 'WARN', code: 'SILENCE_TOO_SHORT', shot: null, frame: Math.round(sb.t * 30), detail: 'silent beat at ' + sb.t.toFixed(2) + 's lasts only ' + sb.dur.toFixed(2) + 's' });
+          if (!(sb.sfx || []).length) issues.push({ severity: 'WARN', code: 'SILENCE_NO_SFX', shot: null, frame: Math.round(sb.t * 30), detail: 'silent beat at ' + sb.t.toFixed(2) + 's has no SFX cues' });
+          for (const c of sb.sfx || []) {
+            if (c.file ? !fs.existsSync(path.resolve(P, c.file)) : !exists(c.name)) issues.push({ severity: 'ERROR', code: 'SILENCE_SFX_MISSING', shot: null, frame: Math.round(sb.t * 30), detail: 'Silent beat at ' + sb.t.toFixed(2) + 's: ' + missingSfxMessage(P, c) });
+            if ((c.offset || 0) > sb.dur + 0.01) issues.push({ severity: 'WARN', code: 'SILENCE_SFX_OUTSIDE', shot: null, frame: Math.round(sb.t * 30), detail: 'SFX ' + c.name + ' starts ' + c.offset + 's into a ' + sb.dur + 's silence' });
+          }
+        }
+        const sorted = [...sil].sort((a, b) => a.t - b.t);
+        for (let i = 1; i < sorted.length; i++) {
+          const gap = sorted[i].t - sorted[i - 1].t;
+          if (gap < 45) issues.push({ severity: 'WARN', code: 'SILENCE_TOO_FREQUENT', shot: null, frame: Math.round(sorted[i].t * 30), detail: 'silent beats at ' + sorted[i - 1].t.toFixed(2) + 's and ' + sorted[i].t.toFixed(2) + 's are only ' + gap.toFixed(1) + 's apart (aim for one per 60-90 s)' });
+        }
+        if (dur > 0 && sil.length > Math.max(1, Math.ceil(dur / 60) + 1)) issues.push({ severity: 'WARN', code: 'SILENCE_TOO_FREQUENT', shot: null, frame: null, detail: sil.length + ' silent beats in ' + dur.toFixed(1) + 's (aim for about one per 60-90 s)' });
+      }
+    }
+
+    // Current script tags: catch missing sounds even if the voice has not been prepared again.
+    {
+      const dirs = sfxDirs(P);
+      const seen = new Set();
+      const sp = path.join(P, 'voice', 'silences.json');
+      if (fs.existsSync(sp)) {
+        for (const sb of JSON.parse(fs.readFileSync(sp, 'utf8').replace(/^\uFEFF/, '')).silences || [])
+          for (const c of sb.sfx || []) if (!c.file) seen.add(c.name);
+      }
+      for (const c of scriptSfx(P)) {
+        if (seen.has(c.name)) continue;
+        seen.add(c.name);
+        if (!dirs.some(d => ['.wav', '.ogg', '.mp3', '.flac'].some(e => fs.existsSync(path.join(d, c.name + e)))))
+          issues.push({ severity: 'ERROR', code: 'SILENCE_SFX_MISSING', shot: null, frame: null, detail: 'script.txt: ' + missingSfxMessage(P, c) });
+      }
+    }
 
     const errors = issues.filter(i => i.severity === 'ERROR');
     const warns = issues.filter(i => i.severity === 'WARN');

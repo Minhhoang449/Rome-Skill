@@ -1,0 +1,16 @@
+{
+  "description": "Thunder crack followed by long rolling rumble",
+  "category": "nature",
+  "duration": 4.5,
+  "seed": 73968,
+  "variation": 0.015,
+  "lufs": -17,
+  "layers": [
+    {"type": "noise", "color": "white", "dur": 0.5, "filter": [{"type": "bandpass", "freq": 1800, "q": 1}, {"type": "highpass", "freq": 200}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.12}, "gain": -4},
+    {"type": "noise", "color": "brown", "dur": 4.2, "filter": [{"type": "lowpass", "freq": 1400, "end": 120}], "env": {"shape": "exp", "attack": 0.04, "hold": 0, "decay": 1.2}, "gain": 0, "at": 0.08, "drive": 2},
+    {"type": "noise", "color": "brown", "dur": 3, "filter": [{"type": "lowpass", "freq": 350}], "env": {"shape": "swell", "power": 1}, "gain": -3, "at": 1.1, "pan": 0.3, "am": {"rate": [1.5, 3, 1], "depth": 0.5}},
+    {"type": "osc", "wave": "sine", "dur": 3, "freq": [65, 45, 32], "env": {"shape": "exp", "attack": 0.1, "hold": 0, "decay": 1}, "gain": -5, "at": 0.2}
+  ],
+  "reverb": {"size": 2.5, "mix": 0.4, "damping": 4000},
+  "visual": "wind"
+}

@@ -1,0 +1,20 @@
+{
+  "description": "Busy open-air market with chatter, steps and clinking wares",
+  "category": "ancient",
+  "duration": 4,
+  "seed": 46243,
+  "variation": 0.015,
+  "lufs": -24,
+  "layers": [
+    {"type": "osc", "wave": "saw", "dur": 4, "freq": [120, 141.6, 110.4, 134.4, 115.19999999999999], "env": {"shape": "swell", "power": 0.5}, "gain": -5, "filter": [{"type": "bandpass", "freq": 600, "q": 1.5}, {"type": "lowpass", "freq": 3000}], "am": {"rate": [3.1, 4.7, 2.8], "depth": 0.85}, "pan": -0.7},
+    {"type": "osc", "wave": "saw", "dur": 4, "freq": [200, 236.0, 184.0, 224.00000000000003, 192.0], "env": {"shape": "swell", "power": 0.5}, "gain": -5, "filter": [{"type": "bandpass", "freq": 900, "q": 1.5}, {"type": "lowpass", "freq": 3000}], "am": {"rate": [3.5700000000000003, 4.91, 3.15], "depth": 0.85}, "pan": -0.35},
+    {"type": "osc", "wave": "saw", "dur": 4, "freq": [160, 188.79999999999998, 147.20000000000002, 179.20000000000002, 153.6], "env": {"shape": "swell", "power": 0.5}, "gain": -5, "filter": [{"type": "bandpass", "freq": 1300, "q": 1.5}, {"type": "lowpass", "freq": 3000}], "am": {"rate": [4.04, 5.12, 3.5], "depth": 0.85}, "pan": 0.0},
+    {"type": "osc", "wave": "saw", "dur": 4, "freq": [240, 283.2, 220.8, 268.8, 230.39999999999998], "env": {"shape": "swell", "power": 0.5}, "gain": -5, "filter": [{"type": "bandpass", "freq": 1700, "q": 1.5}, {"type": "lowpass", "freq": 3000}], "am": {"rate": [4.51, 5.33, 3.8499999999999996], "depth": 0.85}, "pan": 0.34999999999999987},
+    {"type": "osc", "wave": "saw", "dur": 4, "freq": [135, 159.29999999999998, 124.2, 151.20000000000002, 129.6], "env": {"shape": "swell", "power": 0.5}, "gain": -5, "filter": [{"type": "bandpass", "freq": 600, "q": 1.5}, {"type": "lowpass", "freq": 3000}], "am": {"rate": [4.98, 5.54, 4.199999999999999], "depth": 0.85}, "pan": 0.7},
+    {"type": "noise", "color": "pink", "dur": 4, "filter": [{"type": "bandpass", "freq": 1000, "q": 1}], "env": {"shape": "swell", "power": 0.4}, "gain": -9},
+    {"type": "granular", "dur": 4, "density": 18, "range": [1800, 5000], "grain": 0.09, "gain": -10, "tone": true, "pan": 0.4},
+    {"type": "impulse", "dur": 0.15, "freqs": [130, 260, 480], "ring": 0.035, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -10, "repeat": {"count": 8, "interval": 0.46, "jitter": 0.06, "pan_spread": 0.7}},
+    {"type": "impulse", "dur": 0.2, "freqs": [400, 850, 1500], "ring": 0.04, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -11, "repeat": {"count": 3, "interval": 1.1, "jitter": 0.1}, "at": 0.5, "pan": -0.4}
+  ],
+  "reverb": {"size": 1, "mix": 0.2, "damping": 4000}
+}

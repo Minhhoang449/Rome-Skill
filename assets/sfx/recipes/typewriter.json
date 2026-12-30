@@ -1,0 +1,15 @@
+{
+  "description": "Mechanical typewriter keys, carriage bell and return",
+  "category": "industrial",
+  "duration": 3,
+  "seed": 12489,
+  "variation": 0.015,
+  "lufs": -21,
+  "layers": [
+    {"type": "group", "dur": 0.12, "layers": [{"type": "impulse", "dur": 0.1, "freqs": [380, 1150, 2300, 3400], "ring": 0.018, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": 0}, {"type": "noise", "color": "white", "dur": 0.06, "filter": [{"type": "highpass", "freq": 1500}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.012}, "gain": -2}], "gain": 0, "repeat": {"count": 14, "interval": 0.135, "jitter": 0.035, "pitch_var": 2, "pan_spread": 0.3}},
+    {"type": "fm", "dur": 0.8, "freq": 2093, "ratio": 2.76, "index": [1.5, 0], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.25}, "gain": -9, "at": 2},
+    {"type": "noise", "color": "pink", "dur": 0.45, "filter": [{"type": "bandpass", "freq": 700, "end": 1800, "q": 1}], "env": {"shape": "swell", "power": 1}, "gain": -10, "at": 2.15},
+    {"type": "impulse", "dur": 0.25, "freqs": [160, 430, 900], "ring": 0.05, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -3, "at": 2.6}
+  ],
+  "reverb": {"size": 0.5, "mix": 0.1, "damping": 4000}
+}

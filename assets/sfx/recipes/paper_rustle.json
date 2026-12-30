@@ -1,0 +1,13 @@
+{
+  "description": "Crumpling and turning sheets of paper",
+  "category": "general",
+  "duration": 1.5,
+  "seed": 22580,
+  "variation": 0.015,
+  "lufs": -23,
+  "layers": [
+    {"type": "granular", "dur": 1.4, "density": [30, 150, 70, 130, 15], "range": [1200, 7500], "grain": 0.025, "gain": 0, "pan": [-0.2, 0.2]},
+    {"type": "noise", "color": "pink", "dur": 1.4, "filter": [{"type": "highpass", "freq": 900}, {"type": "lowpass", "freq": 6500}], "env": {"shape": "swell", "power": 1}, "gain": -10, "am": {"rate": [7, 13, 5, 11], "depth": 0.8}}
+  ],
+  "reverb": {"size": 0.4, "mix": 0.08, "damping": 4000}
+}

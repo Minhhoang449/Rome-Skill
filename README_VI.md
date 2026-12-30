@@ -117,3 +117,157 @@ BROLL.ww2.shipsAtSea({ location: 'ENGLISH CHANNEL', sub: 'JUNE 6, 1944' }); // t
 ```
 
 Các hàm thủ công `BROLL.sceneSign`, `BROLL.sceneCrate` và `BROLL.drawPlaque` vẫn còn trong engine cho trường hợp ngoại lệ. Chúng chỉ xuất hiện khi được gọi trực tiếp và không được dùng trong video mẫu hay bộ lập kế hoạch tự động.
+
+## Khoảng lặng trong phim tài liệu
+
+Khoảng lặng giúp tạm dừng lời dẫn để khán giả tập trung vào âm thanh và hình ảnh. Nên dùng khoảng 3–6 giây, mỗi 60–90 giây một lần. Video mẫu: `examples/silence/demo_ww2_silence.mp4` và `examples/silence/demo_egypt_silence.mp4`.
+
+Đặt thẻ vào `script.txt` giữa các câu. Cú pháp: `[silence: 5 sfx=name@offset:gain, name@offset:gain]`. Thời lượng và thời điểm bắt đầu (`offset`) tính bằng giây kể từ đầu khoảng lặng; `gain` là độ lớn tính bằng dB. Nếu bỏ thời điểm, một hiệu ứng sẽ bắt đầu ngay, còn nhiều hiệu ứng sẽ được chia đều trong khoảng lặng.
+
+Máy bay ném bom:
+```text
+[silence: 5 sfx=bomber_flyover@0, bomb_whistle@2.0, explosion_near@3.4]
+```
+Giao tranh:
+```text
+[silence: 4 sfx=firefight_ambience@0, rifle_volley@0.8, machine_gun_burst@2.0]
+```
+Kéo đá:
+```text
+[silence: 5 sfx=stone_drag@0, rope_creak@0.2, crowd_heave@0.3, heavy_breathing@1.2]
+```
+
+Tạo giọng đọc Muse ở tốc độ mặc định 1x, không đọc các thẻ. Chạy `prepare_voice.py` để chèn khoảng lặng vào giọng đọc; chế độ hài dùng `prepare_dialogue.py` và đặt thẻ trên một dòng riêng. Sau đó chạy `node kit.mjs plan <project> --era ww2` (thay thời kỳ phù hợp), trộn âm thanh bằng bộ trộn chung `node <project>/tools/mix_audio.mjs <project>` rồi chạy `node kit.mjs qc <project>`.
+
+**Hình ảnh.** Bộ lập kế hoạch tạo một cảnh riêng cho mỗi khoảng lặng dựa trên hiệu ứng đầu tiên có hình ảnh tương ứng. Có thể chỉ định hình ảnh bằng `visual=`, ví dụ `[silence: 4 sfx=thunder@0 visual=wind]`. Giá trị: `bomber`, `artillery`, `firefight`, `battle`, `stone`, `march`, `gallop`, `sea`, `wind`, `fire`.
+
+**Đề xuất của bộ lập kế hoạch.** Lệnh `plan` nhận ra những đoạn kịch tính và ghi đề xuất vào `out/silence_suggestions.json`, đồng thời ghi chú trong file cảnh. Đề xuất không tự động được thêm. Hãy chọn thẻ phù hợp, thêm vào `script.txt`, rồi chuẩn bị lại giọng đọc và chạy `plan`.
+
+**Thư viện âm thanh (72 công thức).** Chạy `node kit.mjs sfx list` để xem danh sách mới nhất.
+- **Thế chiến 2:** `artillery_distant`, `artillery_incoming`, `bomb_whistle`, `bomber_flyover`, `explosion_far`, `explosion_near`, `firefight_ambience`, `grenade`, `machine_gun_burst`, `morse`, `mortar`, `plane_pass`, `radio_static`, `rifle_volley`, `siren_air_raid`, `tank_tracks`
+- **Tàu thuyền:** `cannon_ship`, `oars`, `ship_horn`
+- **Thời kỳ súng hỏa mai:** `musket_volley`
+- **Trung cổ:** `catapult`, `chains`, `gong`, `hammer_anvil`, `sword_draw`
+- **Cổ đại:** `arrows_volley`, `chariot`, `chisel_stone`, `horse_neigh`, `marching_legion`, `market_bustle`, `quill_scratch`, `shield_wall_clash`, `temple_bell`, `torch_ignite`, `war_drums`, `war_horn`
+- **Thời kỳ công nghiệp:** `clock_tick`, `typewriter`
+- **Thiên nhiên:** `birds_morning`, `campfire`, `crickets`, `owl_night`, `rain`, `river`, `sand_wind`, `thunder`
+- **Chung:** `boat_engine`, `coin_drop`, `crowd_battle_cry`, `crowd_cheer`, `crowd_heave`, `crowd_murmur`, `door_creak`, `fire_crackle`, `footsteps_march`, `grunts`, `gulp`, `heartbeat`, `heavy_breathing`, `horse_gallop`, `paper_rustle`, `rope_creak`, `sea_waves`, `shovel_dig`, `splash`, `stone_drag`, `sword_clash`, `wind`
+- **Hài:** `boing`, `pop`, `slide_whistle`
+
+Tất cả âm thanh đều được tổng hợp nội bộ; xem `assets/sfx/LICENSES.md`.
+
+**Giảm nhạc nền.** Nhạc bắt đầu giảm từ 0,35 giây trước khoảng lặng, giảm 14 dB trong khoảng lặng và trở lại trong 0,9 giây sau đó. Có thể sửa trong `sound.json`:
+```json
+{ "silence": { "musicDropDb": -14, "fadeIn": 0.35, "swellBack": 0.9, "sfxDb": 0 } }
+```
+`sfxDb` điều chỉnh chung âm lượng hiệu ứng của các khoảng lặng. Đặt `"sfx": false` bên trong `silence` để tắt các hiệu ứng này.
+
+**Kiểm tra QC.** Kết quả nằm trong `out/qc_report.txt`.
+- `SILENCE_SFX_MISSING`: lỗi thiếu âm thanh; thông báo cho biết công thức gần nhất để sao chép.
+- Cảnh báo: `SILENCE_TOO_LONG` (dài hơn 6 giây), `SILENCE_TOO_SHORT` (ngắn hơn 1,5 giây), `SILENCE_NO_SFX` (không có hiệu ứng), `SILENCE_SFX_OUTSIDE` (hiệu ứng bắt đầu sau khi khoảng lặng kết thúc), `SILENCE_TOO_FREQUENT` (các khoảng lặng quá dày).
+
+### How to make a new SFX (Cách tạo hiệu ứng âm thanh mới)
+
+Khi `[silence: ... sfx=X]` dùng một âm thanh chưa có, QC sẽ báo `SILENCE_SFX_MISSING` và nêu công thức gần nhất. Muse tự tạo âm thanh mới theo các bước sau, chạy lệnh tại thư mục gốc của bộ công cụ:
+
+1. Sao chép công thức gần nhất và đặt đúng tên còn thiếu:
+```powershell
+node kit.mjs sfx list
+node kit.mjs sfx new wagon_wheels --from chariot
+```
+2. Mở `assets/sfx/recipes/wagon_wheels.json`, sửa mô tả, thời lượng, các lớp âm thanh, cao độ, thời điểm hoặc `seed`. Lưu dưới dạng JSON UTF-8. Chỉ dùng âm thanh tổng hợp nội bộ, không tải bản ghi âm bên ngoài.
+3. Tạo file và kiểm tra âm lượng:
+```powershell
+node kit.mjs sfx build wagon_wheels
+node kit.mjs sfx preview wagon_wheels
+node kit.mjs sfx preview wagon_wheels --play
+```
+Lệnh build ghi file `assets/sfx/<name>.wav`, tự chuẩn hóa âm lượng và đăng ký vào `assets/sfx/index.json` cùng `assets/sfx/LICENSES.md`. Sau đó trộn lại âm thanh và chạy `qc`.
+
+- `node kit.mjs sfx build`: chỉ tạo các file WAV còn thiếu.
+- `node kit.mjs sfx build wagon_wheels --seed 123`: tạo biến thể. Lưu `seed` vào công thức nếu muốn tạo lại đúng biến thể đó.
+- `node kit.mjs sfx build --all`: tạo lại toàn bộ, kể cả âm thanh gốc đã duyệt. Bình thường chỉ nên tạo lại âm thanh vừa sửa.
+- Có thể dùng trực tiếp `py -3 assets/sfx/make_sfx.py list` trên Windows hoặc `python3 assets/sfx/make_sfx.py list` trên Linux/macOS.
+- Cần numpy và scipy: `py -3 -m pip install numpy scipy`.
+
+**Mức âm lượng mục tiêu**
+| Loại âm thanh | File WAV riêng |
+| --- | --- |
+| Vụ nổ và va chạm mạnh | −16 đến −18 LUFS |
+| Hành động, vũ khí, bước chân, âm thanh hài | −18 đến −22 LUFS (mặc định −20) |
+| Âm thanh nền và chi tiết nhỏ | −23 đến −26 LUFS |
+
+Mỗi file WAV phải có true peak không quá −2 dBTP và không bị vỡ tiếng. Khi đưa vào khoảng lặng, công cụ còn áp dụng mức gain của từng hiệu ứng (thường từ −3 đến −9 dB). Bản trộn cuối cần đạt **−14 đến −16 LUFS**, true peak **không quá −1 dBTP**. Kiểm tra cả video đã xuất vì mã hóa có thể làm tăng đỉnh âm thanh:
+```powershell
+ffmpeg -hide_banner -nostats -i "<project>\out\mix.wav" -af loudnorm=I=-15:TP=-1.5:LRA=11:print_format=json -f null -
+```
+Nếu âm thanh thưa, nhiều tiếng ngắn bị méo khi chuẩn hóa, giảm `lufs` trong công thức xuống 2–3 LU rồi tạo lại.
+
+**Cấu trúc công thức.** Thời gian tính bằng giây, tần số bằng Hz. Một mảng như `[900, 300, 120]` thay đổi dần trong suốt lớp âm thanh.
+- Thông tin chung: `description`, `category`, `duration`, `seed`, `variation` (độ lệch cao độ ngẫu nhiên theo quãng tám, ví dụ 0.02), `lufs`, `visual` (tùy chọn), `layers`, `reverb` gồm `size`, `mix`, `damping`.
+- Mỗi lớp có `type`, `at` (thời điểm bắt đầu), `dur`, `gain` (dB), `pitch` (hệ số cao độ), `pan` (−1 trái, 1 phải).
+- `noise`: `color` là `white`, `pink`, `brown`, `blue`, `violet`.
+- `osc`: `wave` là `sine`, `triangle`, `saw`, `square`, `pulse`; cho `freq` giảm dần để tạo tiếng hạ cao độ. Có thể thêm `vibrato` gồm `rate`, `depth`.
+- `fm`: `freq`, `ratio`, `index`, phù hợp với chuông và kim loại. `impulse`: `freqs`, `ring`, tạo một cú gõ.
+- `granular` / `debris`: `density`, `range`, `grain`, `tone`, tạo tiếng mảnh vụn, mưa hoặc lách tách.
+- `group`: gom các lớp con để lặp lại cùng nhau. `morse`: `text`, `freq`, `unit`. `legacy`: dùng lại âm thanh gốc qua `sound`.
+- `env`: `shape` là `exp`, `linear`, `flat`, `swell`; thêm `attack`, `hold`, `decay`, `release`.
+- `filter`: `type` là `lowpass`, `highpass`, `bandpass`, `peak`; `freq`, `end` (tần số cuối để quét lọc), `q`.
+- `am` điều biến âm lượng bằng `rate`, `depth` và `wave`; `drive` làm âm thanh gắt hơn.
+- `doppler`: `center`, `amount`, `width`, `far`. Kết hợp với `pan` thay đổi để tạo cảm giác vật thể đi ngang qua.
+- `repeat`: `count`, `interval`, `jitter`, `pitch_var`, `transpose`, `decay_db`, `accents`, `pan_spread`.
+
+**Ví dụ 1: xe ngựa đi qua đường đất**
+```json
+{
+  "description": "Wooden carriage passing on a dirt road",
+  "category": "ancient",
+  "duration": 3,
+  "seed": 12,
+  "variation": 0.02,
+  "lufs": -21,
+  "visual": "gallop",
+  "layers": [
+    {"type": "noise", "color": "brown", "dur": 3, "filter": [{"type": "lowpass", "freq": [300, 900, 300]}], "env": {"shape": "swell"}, "doppler": {"amount": 0.06}, "pan": [-0.8, 0.8]},
+    {"type": "impulse", "dur": 0.15, "freqs": [150, 320, 650], "ring": 0.04, "gain": -5, "pan": [-0.8, 0.8], "repeat": {"count": 12, "interval": 0.23, "jitter": 0.015, "pitch_var": 1}}
+  ],
+  "reverb": {"size": 0.8, "mix": 0.15}
+}
+```
+
+**Ví dụ 2: cổng gỗ đóng sầm**
+```json
+{
+  "description": "Heavy wooden gate slam",
+  "category": "medieval",
+  "duration": 1.8,
+  "seed": 21,
+  "lufs": -18,
+  "layers": [
+    {"type": "osc", "wave": "sine", "freq": [130, 65, 40], "dur": 0.6, "env": {"shape": "exp", "attack": 0.002, "decay": 0.15}},
+    {"type": "noise", "color": "pink", "dur": 0.4, "filter": [{"type": "bandpass", "freq": 700, "q": 1}], "env": {"shape": "exp", "decay": 0.07}, "gain": -3},
+    {"type": "fm", "at": 0.06, "dur": 0.8, "freq": 520, "ratio": 1.41, "index": [2, 0], "env": {"shape": "exp", "decay": 0.2}, "gain": -12},
+    {"type": "granular", "at": 0.15, "dur": 0.9, "density": [30, 3], "range": [400, 2500], "grain": 0.025, "gain": -16}
+  ],
+  "reverb": {"size": 1.2, "mix": 0.25}
+}
+```
+
+**Ví dụ 3: tiếng côn trùng trên sa mạc**
+```json
+{
+  "description": "Quiet insects in the desert at night",
+  "category": "nature",
+  "duration": 3,
+  "seed": 35,
+  "variation": 0.02,
+  "lufs": -26,
+  "visual": "wind",
+  "layers": [
+    {"type": "noise", "color": "pink", "dur": 3, "filter": [{"type": "lowpass", "freq": 600}], "env": {"shape": "swell"}, "gain": -12},
+    {"type": "osc", "wave": "sine", "freq": 3800, "dur": 0.25, "env": {"shape": "swell"}, "am": {"rate": 35, "depth": 0.9}, "repeat": {"count": 5, "interval": 0.55, "jitter": 0.04, "pan_spread": 0.6}}
+  ]
+}
+```
+
+**Cập nhật dự án đã có.** Dự án chứa bản sao của engine. Sau khi cập nhật bộ công cụ, hãy sao chép các file đã thay đổi trong `engine/tools` vào `tools` của dự án, và sao chép `engine/web/silence.js`, `engine/web/broll.js`, `engine/web/sets.js` vào `web` của dự án, giữ lại những chỉnh sửa riêng nếu có. Cuối cùng chạy `node <kit>/kit.mjs link <project>`.

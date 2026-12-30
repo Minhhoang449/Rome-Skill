@@ -1,0 +1,15 @@
+{
+  "description": "Synchronized legion footsteps with rattling armor",
+  "category": "ancient",
+  "duration": 3.5,
+  "seed": 94547,
+  "variation": 0.015,
+  "lufs": -20,
+  "layers": [
+    {"type": "group", "dur": 0.3, "layers": [{"type": "osc", "wave": "sine", "dur": 0.2, "freq": [120, 65], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.045}, "gain": -2}, {"type": "noise", "color": "brown", "dur": 0.2, "filter": [{"type": "lowpass", "freq": 1200}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.04}, "gain": 0}, {"type": "granular", "dur": 0.22, "density": 100, "range": [1500, 5000], "grain": 0.025, "gain": -10, "tone": true, "at": 0.03}], "gain": 0, "repeat": {"count": 6, "interval": 0.55, "jitter": 0.012}},
+    {"type": "granular", "dur": 3.3, "density": 70, "range": [200, 1800], "grain": 0.025, "gain": -12, "at": 0.03},
+    {"type": "impulse", "dur": 0.2, "freqs": [155, 340, 680], "ring": 0.04, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -14, "repeat": {"count": 5, "interval": 0.55, "jitter": 0.03}, "at": 0.08, "pan": 0.5}
+  ],
+  "reverb": {"size": 1.2, "mix": 0.2, "damping": 4000},
+  "visual": "march"
+}

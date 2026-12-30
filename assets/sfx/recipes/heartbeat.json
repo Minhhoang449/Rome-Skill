@@ -1,0 +1,11 @@
+{
+  "description": "Four slow double heartbeats",
+  "category": "general",
+  "duration": 3,
+  "seed": 25049,
+  "variation": 0.015,
+  "lufs": -21,
+  "layers": [
+    {"type": "group", "dur": 0.55, "layers": [{"type": "osc", "wave": "sine", "dur": 0.22, "freq": [75, 48], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.055}, "gain": 0}, {"type": "noise", "color": "brown", "dur": 0.15, "filter": [{"type": "lowpass", "freq": 180}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.035}, "gain": -8}, {"type": "osc", "wave": "sine", "dur": 0.22, "freq": [68, 43], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.05}, "gain": -3, "at": 0.23}], "gain": 0, "repeat": {"count": 4, "interval": 0.72}}
+  ]
+}

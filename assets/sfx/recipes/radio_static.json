@@ -1,0 +1,16 @@
+{
+  "description": "Vintage field radio static with tuning and squelch",
+  "category": "ww2",
+  "duration": 3,
+  "seed": 62982,
+  "variation": 0.015,
+  "lufs": -24,
+  "layers": [
+    {"type": "noise", "color": "white", "dur": 3, "filter": [{"type": "highpass", "freq": 450}, {"type": "lowpass", "freq": 4200}], "env": {"shape": "flat", "attack": 0.03, "release": 0.1}, "gain": -5, "am": {"rate": [2, 5, 3, 7], "depth": 0.55}},
+    {"type": "granular", "dur": 3, "density": 70, "range": [800, 5000], "grain": 0.012, "gain": -5},
+    {"type": "osc", "wave": "sine", "dur": 0.65, "freq": [1300, 700, 950], "env": {"shape": "swell", "power": 1}, "gain": -12, "at": 0.3},
+    {"type": "fm", "dur": 1.1, "freq": [170, 190, 160, 185], "ratio": 1.5, "index": 1.2, "env": {"shape": "swell", "power": 1}, "gain": -14, "at": 1.2, "filter": {"type": "bandpass", "freq": 1100, "q": 0.7}, "am": {"rate": 4.5, "depth": 0.9}},
+    {"type": "noise", "color": "white", "dur": 0.15, "filter": [{"type": "highpass", "freq": 1200}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.04}, "gain": -1, "at": 2.7}
+  ],
+  "reverb": {"size": 0.3, "mix": 0.05, "damping": 4000}
+}

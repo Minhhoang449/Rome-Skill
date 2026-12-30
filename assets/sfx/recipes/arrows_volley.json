@@ -1,0 +1,13 @@
+{
+  "description": "Multiple arrows whistling through the air and striking wood",
+  "category": "ancient",
+  "duration": 2.5,
+  "seed": 70985,
+  "variation": 0.015,
+  "lufs": -19,
+  "layers": [
+    {"type": "group", "dur": 1.25, "layers": [{"type": "osc", "wave": "triangle", "dur": 0.25, "freq": [180, 130], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.06}, "gain": -10}, {"type": "noise", "color": "pink", "dur": 0.65, "filter": [{"type": "bandpass", "freq": 600, "end": 2200, "q": 2}], "env": {"shape": "swell", "power": 0.8}, "gain": -3, "at": 0.03, "pan": 0}, {"type": "osc", "wave": "sine", "dur": 0.5, "freq": [1500, 1000], "env": {"shape": "swell", "power": 1}, "gain": -18, "at": 0.1}, {"type": "impulse", "dur": 0.25, "freqs": [190, 410, 780], "ring": 0.045, "env": {"shape": "flat", "attack": 0.001, "release": 0.03}, "gain": -2, "at": 0.65}, {"type": "noise", "color": "white", "dur": 0.08, "filter": [{"type": "bandpass", "freq": 1800, "q": 1}], "env": {"shape": "exp", "attack": 0.003, "hold": 0, "decay": 0.018}, "gain": -5, "at": 0.65}], "gain": 0, "repeat": {"count": 8, "interval": 0.11, "jitter": 0.05, "pitch_var": 2, "pan_spread": 0.75}}
+  ],
+  "reverb": {"size": 1, "mix": 0.15, "damping": 4000},
+  "visual": "battle"
+}

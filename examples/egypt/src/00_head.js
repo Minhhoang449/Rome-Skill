@@ -10,9 +10,10 @@ import * as EXP from './explain.js';
 import { EX, pickExplainer } from './explain.js';
 import * as MAP from './maps.js';
 import { WT, WE, DUR } from './words.js';
+import * as BROLL from './broll.js';
 import { ENV, BRI, EHZ } from './env.js';
 import * as CP from './camera_presets.js';
-import { globeZoomIn, whipArrive, dollyPushBlurCrowd, parallaxTrack, rackFocus, punchInCloseup, handheldDrift, establishingCrane, reactionPunch, createRhythm, bindPresetShot } from './camera_presets.js';
+import { globeZoomIn, whipArrive, dollyPushBlurCrowd, parallaxTrack, rackFocus, punchInCloseup, handheldDrift, establishingCrane, reactionPunch, slowLateralTrack, skyTilt, insertPush, horizonHold, flyover, createRhythm, bindPresetShot } from './camera_presets.js';
 import * as WW2 from './ww2_world.js';
 await loadFonts(); await C.loadParts(); await MAP.loadMap();
 // ---- production identity: ONE seed per video picks the hero's outfit, the colour grade, the text pack and the transition mix ----

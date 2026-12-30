@@ -1,0 +1,18 @@
+{
+  "description": "Owl hooting in a quiet night forest",
+  "category": "nature",
+  "duration": 3.5,
+  "seed": 23275,
+  "variation": 0.015,
+  "lufs": -25,
+  "layers": [
+    {"type": "osc", "wave": "sine", "dur": 0.35, "freq": [390, 420, 370], "env": {"shape": "swell", "power": 1}, "gain": -2, "at": 0.15, "pan": -0.3},
+    {"type": "osc", "wave": "sine", "dur": 0.25, "freq": [400, 430, 390], "env": {"shape": "swell", "power": 1}, "gain": -4, "at": 0.8, "pan": -0.3},
+    {"type": "osc", "wave": "sine", "dur": 0.85, "freq": [440, 450, 400, 360], "env": {"shape": "swell", "power": 1}, "gain": 0, "at": 1.2, "pan": -0.3, "vibrato": {"rate": 5, "depth": 0.008}},
+    {"type": "osc", "wave": "sine", "dur": 0.8, "freq": [880, 900, 800, 720], "env": {"shape": "swell", "power": 1}, "gain": -18, "at": 1.2, "pan": -0.3},
+    {"type": "noise", "color": "pink", "dur": 3.5, "filter": [{"type": "lowpass", "freq": 600}], "env": {"shape": "swell", "power": 1}, "gain": -22},
+    {"type": "osc", "wave": "sine", "dur": 0.5, "freq": [480, 510, 450], "env": {"shape": "swell", "power": 1}, "gain": -12, "at": 2.55, "pan": 0.5}
+  ],
+  "reverb": {"size": 1.8, "mix": 0.35, "damping": 4000},
+  "visual": "wind"
+}
