@@ -86,18 +86,20 @@ Với video lịch sử dài 15–30 phút, nếu cảnh nào cũng quay nhân v
 - **5 kiểu camera dành riêng cho B-roll:** `slowLateralTrack`, `skyTilt`, `insertPush`, `horizonHold`, `flyover` — đều có chuyển động camera thật (>12%) nên không bị QC báo cảnh tĩnh.
 - **Tự động trong `plan` và `qc`:** `node kit.mjs plan <thư mục>` tự xen kẽ cảnh nhân vật với B-roll theo từ khóa kịch bản; `node kit.mjs qc <thư mục>` tự cảnh báo nếu tỷ lệ B-roll quá thấp (`LOW_BROLL_RATIO`) hoặc có quá 3 cảnh nhân vật nối tiếp nhau (`CONSECUTIVE_CHAR_SHOTS`).
 
+### Chữ trong video: giấy tờ, bối cảnh và thẻ địa danh
+**Quy tắc:** chỉ dùng chữ thật, đọc được trên **cảnh cận giấy tờ nổi bật**, như thư, cuộn giấy, bưu thiếp và ghi chú đánh máy. Nội dung phải khớp lời thoại và đúng thời kỳ; không dùng dòng xám hay thanh ngang để giả làm chữ viết.
+- **Không dùng biển hiệu có chữ:** không thêm biển hiệu, biển cửa hàng, bảng chữ, nhãn trên thùng hàng hoặc biển chỉ đường vào bối cảnh và B-roll vì làm khung hình bị rối. Mặc định bối cảnh và B-roll không có chữ trên biển hiệu; bộ lập kế hoạch tự động cũng không thêm biển hiệu.
+- **Thẻ địa danh:** giữ `BROLL.locationCard(place, date)` ở kích thước **nhỏ tại góc dưới bên trái**, là vị trí mặc định. Các cảnh B-roll dùng `location` và `sub` để hiện cùng thẻ này. Cảnh bản đồ giữ kiểu tiêu đề bản đồ thông thường.
 
-### Chữ thật trên thư, cuộn giấy và giấy tờ
-**Quy tắc:** mọi cảnh cận đồ vật và mọi bề mặt có chữ trong cảnh phải ghi **chữ thật, đọc được**, đúng nội dung kịch bản và thời kỳ. Không dùng các dòng xám, thanh ngang hay nét nguệch ngoạc để giả làm chữ viết.
-
+#### Chữ trên giấy tờ
 `BROLL.objectInsert` và hàm `insert` của từng thời kỳ (`BROLL.ww2.insert`, `BROLL.rome.insert`, `BROLL.egypt.insert`, `BROLL.medieval.insert`, `BROLL.viking.insert`, `BROLL.japan.insert`, `BROLL.wildwest.insert`) đều nhận tùy chọn `text`.
 
 - Loại giấy tờ: `letter`, `postcard`, `scroll`, `papyrus`, `note`, `typed`, `telegram`, `parchment`.
-- `text` (hoặc `label`) nhận một chuỗi, một mảng các dòng, hoặc đối tượng `{ date, title, salutation, body, closing, signature }` (ngày, tiêu đề, lời chào, nội dung, lời kết, chữ ký).
-- Thư viết tay dùng font **Caveat** đậm; ghi chú đánh máy và điện tín (`typed: true`, `object: 'typed'` hoặc `'telegram'`) dùng **Special Elite**. Có thể đổi `font`, màu mực `ink`, góc nghiêng `angle` và cỡ chữ `fontSize`.
-- Chữ tự xuống dòng và nghiêng theo tờ giấy. Nên viết khoảng 4–6 dòng ngắn để đọc rõ trên điện thoại ở 720p.
-- Thêm `writeOn: true` để hiện chữ từng dòng theo thời gian của cảnh; tùy chỉnh bằng `writeOn: { delay: 0.1, duration: 1.5 }` (tính bằng giây từ đầu cảnh).
-- Nếu không truyền chữ, tờ giấy để trống và có cảnh báo trong console.
+- `text` nhận một chuỗi, một mảng các dòng hoặc `{ date, title, salutation, body, closing, signature }`.
+- Thư viết tay dùng font **Caveat** đậm. Dùng `typed: true` hoặc `object: 'typed'` / `'telegram'` để dùng font **Special Elite**. Có thể chỉnh thêm `font`, `ink`, `angle`, `fontSize`.
+- Chữ tự xuống dòng. Nên viết khoảng 4–6 dòng ngắn để đọc rõ trên điện thoại ở 720p.
+- `writeOn: true` hiện chữ từng dòng theo thời gian của cảnh; `writeOn: { delay, duration }` chỉnh thời gian bằng giây. Nếu không bật, toàn bộ giấy tờ hiện ngay.
+- Lệnh lập kế hoạch tự đưa một đoạn lời thoại vào giấy tờ. Hãy duyệt và viết lại thành văn bản đúng thời kỳ trước khi render.
 
 ```js
 BROLL.ww2.insert({
@@ -111,44 +113,7 @@ BROLL.ww2.insert({
   writeOn: { delay: 0, duration: 0.85 },
 });
 
-BROLL.ww2.insert({ object: 'typed', text: { title: 'ORDERS', body: 'Report to the supply depot at dawn.' } });
+BROLL.ww2.shipsAtSea({ location: 'ENGLISH CHANNEL', sub: 'JUNE 6, 1944' }); // thẻ nhỏ ở góc dưới bên trái
 ```
 
-Các đồ vật khác như đài radio sẽ hiện `text` hoặc `label` trên một thẻ ở phía trên. `object: 'crate'` và `object: 'sign'` ghi chữ trực tiếp lên thùng gỗ hoặc biển hiệu.
-
-Lệnh `node kit.mjs plan` tự đưa một đoạn lời thoại vào giấy tờ được tạo tự động. Hãy duyệt lại và viết thành văn bản đúng thời kỳ trước khi render.
-
-### Biển hiệu, cửa hàng, bảng và thùng hàng trong cảnh
-Các cảnh B-roll trên đất liền và bối cảnh nhân vật của mọi thời kỳ đều có sẵn biển hiệu hoặc nhãn ngắn bằng chữ thật. Đổi nội dung bằng `text`, `label` hoặc `sign`.
-
-```js
-WW2.armyCamp({ text: 'MESS HALL', crate: 'RATIONS' });
-WW2.beachLanding({ text: 'DANGER MINES' });
-BROLL.ww2.trenchTrack({ label: 'SUPPLY DEPOT', crate: { x: 650, y: 250, text: 'BLANKETS' } });
-BROLL.ww2.ruinedStreet({ shopSigns: ['CAFÉ', 'BOULANGERIE', 'ÉPICERIE', 'PHARMACIE'] });
-BROLL.rome.romanRoad({ sign: { text: 'VIA APPIA', x: 200, y: 230, height: 230 } });
-```
-
-- `sign: false` ẩn biển chính; `signs: false` ẩn toàn bộ biển và thùng được thêm vào cảnh; `crate: false` ẩn thùng hàng.
-- Đổi biển cửa hàng bằng `shopSigns`, quầy chợ Trung Cổ bằng `stallSigns`, lều quân đội bằng `tentSigns`. `SET.rome` nhận thêm `shopSign` và `roadSign`.
-- Tự đặt biển hoặc thùng: `BROLL.sceneSign(x, y, 'TEXT', { style, w, h, height })` (tọa độ `x, y` là chân cột), `BROLL.sceneCrate(x, y, 'TEXT')`, hoặc `BROLL.drawPlaque(x, y, 'TEXT', { style })` bên trong `back()` / `put()`. Kiểu biển: `wood`, `stone`, `metal`, `danger`, `paper`, `dark`.
-- Các hàm này cũng có trong `sets.js` và `ww2_world.js`; thư viện bối cảnh từng thời kỳ có `signboard`, `crate` và `plaque`.
-- Đạo vật hiện đại nhận chữ tùy chỉnh: `S.sign`, `S.poster(x, y, w, h, color, kind, { text: 'READ BOOKS' })`, `S.boxes(x, y, 2, { text: 'FILES' })`, `S.building(..., { shop: 'BAKERY' })`. Đồ vật WW2: `WW2.rationTin`, `WW2.letter`.
-- Dùng từ ngắn, đúng thời kỳ và trung lập; không dùng phù hiệu quốc gia hay biểu tượng thù địch. Xem ảnh preview để chắc chắn biển không bị nhân vật che hoặc bị camera cắt mất.
-
-Ở cảnh phố đổ nát hoặc chợ Trung Cổ có thẻ `location`, biển đứng mặc định sẽ được bỏ đi để không đè lên thẻ; biển cửa hàng và quầy chợ vẫn giữ nguyên.
-
-### Thẻ địa danh và tiêu đề bản đồ kiểu hoạt hình
-`BROLL.locationCard(place, date, options)` vẽ một nhãn giấy màu ấm, cỡ lớn, viền đậm hơi lượn như nét vẽ tay, chữ **Caveat** đậm và dòng ngày nhỏ hơn ở dưới. Nhãn trượt vào và nảy nhẹ, luôn nằm trong vùng an toàn.
-
-```js
-BROLL.locationCard('English Channel', 'June 6, 1944');
-BROLL.ww2.shipsAtSea({ tod: 'dawn', location: 'English Channel', sub: '05:30 — June 6, 1944' });
-BROLL.locationCard('Thebes', '1250 BC', { pos: 'tl', style: 'wood' });
-BROLL.mapInsert({ style: 'war', from: 'London', to: 'Normandy', title: 'Operation Overlord', sub: 'June 6, 1944' });
-```
-
-- Tùy chọn: `pos` (`bl` mặc định ở góc dưới trái, `tl`, `tr`, `top`, `center`), `style` (`paper` mặc định hoặc `wood`), `size`, `animate: false`, `t0`.
-- Tiêu đề `title` và dòng phụ `sub` của `BROLL.mapInsert` dùng cùng kiểu nhãn; chỉnh bằng `titlePos`, `titleSize`, `titleStyle`.
-- Mũi tên bản đồ chạy gần suốt cảnh. Nên để cảnh bản đồ dài khoảng 2,5–3 giây trở lên. Có thể chỉnh `arrowDur`, `arrowEnd`, `arrowW` và cỡ chữ từng thành phố, ví dụ `cities: [{ at: 'London', name: 'LONDON', size: 58, dx: 26, dy: -8 }]`.
-
+Các hàm thủ công `BROLL.sceneSign`, `BROLL.sceneCrate` và `BROLL.drawPlaque` vẫn còn trong engine cho trường hợp ngoại lệ. Chúng chỉ xuất hiện khi được gọi trực tiếp và không được dùng trong video mẫu hay bộ lập kế hoạch tự động.

@@ -6,7 +6,7 @@ mus(0, 3); mus(T(12), 2); mus(T(27), 2); mus(T(50), 3); mus(T(69), 2); mus(T(113
 // 1 [B-ROLL] — LANDING CRAFT AT SEA (0:00): "Grip the cold steel rail as the boat pitches through dark surf."
 { const a = 0;
   cshot(a, horizonHold(0, -30, { z0: 0.96, z1: 1.14, dx: 150, shakeAt: 0.25, shakeDur: 0.45, shakeAmt: 7 }), ({ dof }) => {
-    BROLL.ww2.shipsAtSea({ tod: 'dawn', weather: 'fog', landingCraft: true, dof, location: 'English Channel', sub: '05:30 — June 6, 1944' });
+    BROLL.ww2.shipsAtSea({ tod: 'dawn', weather: 'fog', landingCraft: true, dof, location: 'ENGLISH CHANNEL', sub: '05:30 HOURS — JUNE 6, 1944' });
   });
 }
 
@@ -18,10 +18,9 @@ mus(0, 3); mus(T(12), 2); mus(T(27), 2); mus(T(50), 3); mus(T(69), 2); mus(T(113
       cam: [[a, { at: [-20, 38], zoom: 0.98 }], [T(21), { at: [-0.8, 49.35], zoom: 2.25, dur: T(22) - a }]],
       cities: [{ at: 'Paris', cap: 1, t0: T(21) }],
       highlight: [{ c: 'France', t0: T(21), col: '#ffd23f', label: false }],
-      
+      title: { text: 'NORMANDY', sub: 'JUNE 6, 1944', t0: T(21) },
       traffic: { ships: 5, planes: 0, cars: 0, people: 0 }
     });
-    if (U >= T(21)) BROLL.locationCard('Normandy', 'June 6, 1944', { pos: 'top', t0: T(21) });
     reg('sparkle2', T(21) + 0.05, 0.35);
   });
 }
@@ -29,8 +28,8 @@ mus(0, 3); mus(T(12), 2); mus(T(27), 2); mus(T(50), 3); mus(T(69), 2); mus(T(113
 // 3 [CHAR] — CAMP ESTABLISH (0:08.5): "Hours ago, you were shivering inside a canvas camp tent in southern England,"
 { const a = T(27);
   cshot(a, establishingCrane(-120, 170, { z0: 0.84, z1: 1.04, dx: 110, dof: 1.5, tr: 'fade' }), ({ dof }) => {
-    WW2.armyCamp({ tod: 'dawn', dof, crate: { x: 150, y: 260, s: .9, text: 'SUPPLIES' } });
-    WW2.jeep(610, 155, 0.92, -1);
+    WW2.armyCamp({ tod: 'dawn', dof });
+    WW2.jeep(520, 155, 0.92, -1);
     SQUAD.slice(0, 3).forEach((sp, i) => actor(sp, -540 + i * 210, 145 + (i % 2) * 18, { view: 0.4, expr: 'tired', armL: 'cross', armR: 'cross' }));
     actor(HERO, -80, 175, { view: 0.25, expr: 'worried', armL: 'cross', armR: 'cross' });
   });
@@ -62,21 +61,15 @@ mus(0, 3); mus(T(12), 2); mus(T(27), 2); mus(T(50), 3); mus(T(69), 2); mus(T(113
   });
 }
 
-// 6 [B-ROLL] — OPERATIONS MAP INSERT WITH ARROWS (0:17.1): "leaned over a quiet map room, pinning the Normandy coast"
-{ const a = T(54);
+// 6 [B-ROLL] — OPERATIONS MAP INSERT WITH ARROWS (0:18.7): "pinning the Normandy coast"
+{ const a = T(59);
   cshot(a, globeZoomIn({ tr: 'cut' }), () => {
     BROLL.mapInsert({
-      t0: a, dur: T(64) - a,
+      t0: a, dur: Math.max(1.5, T(64) - a),
       style: 'war', from: 'London', to: 'Normandy',
-      camStart: { at: [-0.65, 51.05], zoom: 25 }, camEnd: { at: [-0.65, 50.98], zoom: 28, dur: T(64) - a },
-      arrows: [['London', 'Normandy'], [[-1.65, 51.05], [-1.85, 49.65]], [[0.85, 50.95], [0.15, 49.40]]],
-      arrowW: 25,
-      cities: [
-        { at: 'London', name: 'LONDON', t0: a, size: 58, dx: 26, dy: -8 },
-        { at: 'Normandy', name: 'NORMANDY', cap: 1, t0: a + .3, size: 58, dx: -80, dy: 55 },
-      ],
-      traffic: { ships: 0, planes: 0, cars: 0, people: 0 },
-      title: 'Operation Overlord', sub: 'Normandy Coast — June 6, 1944',
+      camStart: { at: [-0.9, 50.5], zoom: 6.2 }, camEnd: { at: [-0.85, 49.5], zoom: 8.6, dur: 1.5 },
+      arrows: [['London', 'Normandy'], [[-1.08, 50.8], 'Normandy'], [[-2.4, 50.6], [-1.3, 49.4]]],
+      title: 'OPERATION OVERLORD', sub: 'NORMANDY COAST',
     });
   });
 }
@@ -99,7 +92,7 @@ mus(0, 3); mus(T(12), 2); mus(T(27), 2); mus(T(50), 3); mus(T(69), 2); mus(T(113
 // 9 [B-ROLL] — TRENCH & BEACH OBSTACLES TRACK (0:23.6): "is lined with steel traps, barbed wire,"
 { const a = T(75);
   cshot(a, slowLateralTrack(-420, 420, -20, { z0: 1.04, z1: 1.12, dof: 1.4 }), ({ dof }) => {
-    BROLL.ww2.trenchTrack({ tod: 'dawn', weather: 'smoke', beachTraps: true, text: 'DANGER MINES', sign: { style: 'danger' }, crate: 'SUPPLIES', dof });
+    BROLL.ww2.trenchTrack({ tod: 'dawn', weather: 'smoke', beachTraps: true, dof });
   });
 }
 
@@ -192,14 +185,14 @@ mus(0, 3); mus(T(12), 2); mus(T(27), 2); mus(T(50), 3); mus(T(69), 2); mus(T(113
 // 20 [B-ROLL] — RUINED VILLAGE STREET TRACK (0:45.7): "while supply jeeps roll through a shattered Norman village street."
 { const a = T(145);
   cshot(a, slowLateralTrack(-440, 440, -10, { z0: 1.02, z1: 1.10, tr: 'cut' }), ({ dof }) => {
-    BROLL.ww2.ruinedStreet({ tod: 'overcast', weather: 'smoke', jeep: true, dof, location: 'Inland Normandy', sub: 'June 6, 1944', sign: false, shopSigns: ['CAFÉ', 'BOULANGERIE', 'CAFÉ DU CENTRE', 'RUE DU MARCHÉ', 'PHARMACIE', 'HÔTEL', 'LIBRAIRIE'], crate: 'SUPPLIES' });
+    BROLL.ww2.ruinedStreet({ tod: 'overcast', weather: 'smoke', jeep: true, dof, location: 'NORMANDY INLAND' });
   });
 }
 
 // 21 [CHAR] — FIELD NURSES STEADY WOUNDED (0:48.8): "Field nurses steady the wounded,"
 { const a = T(155);
   cshot(a, dollyPushBlurCrowd(40, 175, { z0: 1.24, z1: 1.7, dof0: 3.0, dof1: 8.0 }), ({ dof }) => {
-    WW2.armyCamp({ tod: 'day', dof, text: 'FIRST AID', tentSigns: { '-1': 'SUPPLY DEPOT', '1': 'WARD' }, crate: { x: 480, y: 100, text: 'BANDAGES' } });
+    WW2.armyCamp({ tod: 'day', dof });
     WW2.sandbags(-360, 175, 2, 3, 0.9);
     actor(NURSE1, -40, 175, { view: 0.5, expr: 'happy', armR: 'show' });
     actor(SQUAD[1], 160, 175, { view: -0.5, expr: 'tired', armL: 'relax' });
@@ -209,7 +202,7 @@ mus(0, 3); mus(T(12), 2); mus(T(27), 2); mus(T(50), 3); mus(T(69), 2); mus(T(113
 // 22 [B-ROLL] — GLOWING KITCHEN RADIO INSERT (0:50.5): "and back home, families gather around a glowing kitchen radio,"
 { const a = T(160);
   cshot(a, insertPush(0, 0, { z0: 1.04, z1: 1.34, dx: 24, tr: 'fade' }), ({ dof }) => {
-    BROLL.objectInsert({ object: 'radio', surface: 'wood', tod: 'dusk', flicker: true, dof, label: 'EVENING NEWS' });
+    BROLL.objectInsert({ object: 'radio', surface: 'wood', tod: 'dusk', flicker: true, dof });
   });
 }
 
@@ -224,7 +217,7 @@ mus(0, 3); mus(T(12), 2); mus(T(27), 2); mus(T(50), 3); mus(T(69), 2); mus(T(113
 // 24 [B-ROLL] — DUSK SKY PASS (0:54.7): "By dusk, the foothold holds,"
 { const a = T(173);
   cshot(a, skyTilt(0, -230, -20, { z0: 1.0, z1: 1.12, tr: 'leak' }), ({ dof }) => {
-    BROLL.skyPass({ tod: 'dusk', weather: 'smoke', dof, location: 'Normandy', sub: 'Dusk — June 6, 1944' });
+    BROLL.skyPass({ tod: 'dusk', weather: 'smoke', dof, location: 'NORMANDY — DUSK' });
   });
 }
 
@@ -232,7 +225,7 @@ mus(0, 3); mus(T(12), 2); mus(T(27), 2); mus(T(50), 3); mus(T(69), 2); mus(T(113
 { const a = T(178);
   cshot(a, dollyPushBlurCrowd(-40, 175, { z0: 1.32, z1: 1.76, dof0: 3.5, dof1: 8.0 }), ({ dof }) => {
     WW2.armyCamp({ tod: 'dusk', dof });
-    WW2.rationTin(95, 178, 1.25, { text: 'BEANS' });
+    WW2.rationTin(95, 178, 1.25);
     WW2.helmet(-190, 178, 0.95, 'm1');
     actor(HERO, -40, 175, { view: 0.35, expr: 'happy', armL: 'relax', armR: 'show' });
   });
@@ -242,7 +235,7 @@ mus(0, 3); mus(T(12), 2); mus(T(27), 2); mus(T(50), 3); mus(T(69), 2); mus(T(113
 { const a = T(186);
   cshot(a, punchInCloseup(-40, 175, { tr: 'cut', punchAt: T(188), punchAmt: 0.08 }), ({ dof }) => {
     WW2.armyCamp({ tod: 'dusk', dof });
-    put(182, () => { g.save(); g.translate(20, -34); g.rotate(-0.08); rr(-26, -16, 52, 32, 3, '#efe6cf'); BROLL.fittedText('Love, Mom', -3, 3, 43, 25, 15, '#282018', { font: FONT.hand }); rr(12, -12, 9, 9, 1, '#9d534a'); g.restore(); });
+    put(182, () => { g.save(); g.translate(20, -34); g.rotate(-0.08); rr(-26, -16, 52, 32, 3, '#efe6cf'); line([[-24, -14], [0, 3], [24, -14]], 2, '#b8a88a'); rr(12, -12, 9, 9, 1, '#9d534a'); g.restore(); });
     actor(HERO, -40, 175, { view: 0.3, expr: 'joy', armL: 'hold', armR: 'hold' });
   });
 }

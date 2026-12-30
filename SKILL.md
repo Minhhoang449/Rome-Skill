@@ -529,7 +529,7 @@ Long-form 15–30 minute history videos quickly feel repetitive if every shot fr
 
 ### B-roll library (`engine/web/broll.js`, imported as `BROLL`)
 Every shot accepts `{ tod, weather, motion, dof, location, sub }` (`weather`: `rain`, `snow`, `fog`, `smoke`, `dust`, `embers`).
-- **Generic (every era):** `BROLL.landscapePan`, `BROLL.skyPass` (supports `timelapse: true`), `BROLL.mapInsert` (reuses `maps.js` with animated arrows, no presenter), `BROLL.objectInsert` (`object`: `letter`, `postcard`, `scroll`, `papyrus`, `note`, `typed`, `telegram`, `parchment`, `watch`, `radio`, `helmet`, `compass`, `sword`, `crate`, `sign`), plus `BROLL.weatherOverlay` and `BROLL.locationCard`.
+- **Generic (every era):** `BROLL.landscapePan`, `BROLL.skyPass` (supports `timelapse: true`), `BROLL.mapInsert` (reuses `maps.js` with animated arrows, no presenter), `BROLL.objectInsert` (`object`: `letter`, `watch`, `radio`, `helmet`, `scroll`, `compass`, `sword`), plus `BROLL.weatherOverlay` and `BROLL.locationCard`.
 - **WW2 (neutral, no gore, no Nazi symbols, no national insignia):** `BROLL.ww2.trenchTrack`, `BROLL.ww2.planesFormation`, `BROLL.ww2.shipsAtSea`, `BROLL.ww2.artilleryHorizon`, `BROLL.ww2.ruinedStreet`, `BROLL.ww2.searchlightsSky`, `BROLL.ww2.insert`.
 - **Rome:** `BROLL.rome.aqueductPan`, `BROLL.rome.forumColumns`, `BROLL.rome.galleysAtSea`, `BROLL.rome.romanRoad`.
 - **Egypt:** `BROLL.egypt.pyramidsDawn`, `BROLL.egypt.nileBoats`, `BROLL.egypt.templePillars`, `BROLL.egypt.desertDunes`.
@@ -554,17 +554,20 @@ cshot(T(59), globeZoomIn(), () => {
 });
 ```
 
-### Readable text on document inserts
-**Rule:** every insert or scene surface that shows writing must carry real, readable words that fit the script and the era. Never use grey lines, bars, or scribbles to imitate writing.
+### Text in videos: documents, sets and location cards
+**Rule:** use real, readable text only on **featured document inserts**, such as letters, scrolls, postcards and typed notes. Write text that matches the narration and the era; never imitate writing with grey lines or bars.
+- **No text signs:** do not add text signs, shop signs, boards, labelled crates or road markers to sets or B-roll. Too much lettering clutters the frame. Sets and B-roll have no sign text by default, and the planner does not add signs.
+- **Location card:** keep `BROLL.locationCard(place, date)` small in the **bottom-left corner**, which is its default position. B-roll shots show the same card with `location` and `sub`. Map inserts keep their standard map title.
 
-BROLL.objectInsert and every era insert — BROLL.ww2.insert, BROLL.rome.insert, BROLL.egypt.insert, BROLL.medieval.insert, BROLL.viking.insert, BROLL.japan.insert, BROLL.wildwest.insert — accept `text`.
+#### Document inserts
+`BROLL.objectInsert` and each era's `insert` (`BROLL.ww2.insert`, `BROLL.rome.insert`, `BROLL.egypt.insert`, `BROLL.medieval.insert`, `BROLL.viking.insert`, `BROLL.japan.insert`, `BROLL.wildwest.insert`) accept `text`.
 
-- Document types: `letter`, `postcard`, `scroll`, `papyrus`, `note`, `typed`, `telegram`, `parchment`. Check the era defaults: Rome uses `scroll`, Egypt `papyrus`, medieval and Viking `parchment`, Japan `scroll`, and Wild West `note`. Override with `object`.
-- `text` (alias `label`) can be a string, an array of lines, or an object: `{ date, title, salutation, body, closing, signature }`. `body` can be a string or an array; `lines` is an alias for `body`.
-- Letters use bold Caveat handwriting. Typed notes and telegrams, or any document with `typed: true`, use Special Elite. Override with `font` (for example `'hand'`, `'type'`, `'book'`), `ink`, `angle` (radians, default `-0.035`), or `fontSize`.
-- Text wraps automatically and rotates with the paper. Keep it to about 4–6 short lines so it stays readable on a phone at 720p.
-- `writeOn: true` reveals the text line by line in sync with the shot. Use `writeOn: { delay: 0.1, duration: 1.5 }` (seconds from the start of the shot) to control timing. Without `writeOn`, the full text is visible immediately.
-- With no text, the paper stays blank and the console warns; no fake writing is drawn.
+- Document types: `letter`, `postcard`, `scroll`, `papyrus`, `note`, `typed`, `telegram`, `parchment`.
+- `text` can be a string, an array of lines, or `{ date, title, salutation, body, closing, signature }`.
+- Letters use bold Caveat handwriting. Use `typed: true` or `object: 'typed'` / `'telegram'` for Special Elite. Optional: `font`, `ink`, `angle`, `fontSize`.
+- Text wraps automatically. Keep to about 4–6 short lines so it stays readable on a phone at 720p.
+- `writeOn: true` reveals the document line by line during the shot; `writeOn: { delay, duration }` sets the timing in seconds. Without it, the whole document is visible immediately.
+- The planner puts an excerpt of the narration on generated documents. Review it and rewrite it as a period-appropriate document before rendering.
 
 ```js
 BROLL.ww2.insert({
@@ -578,55 +581,7 @@ BROLL.ww2.insert({
   writeOn: { delay: 0, duration: 0.85 },
 });
 
-BROLL.ww2.insert({ object: 'typed', text: { title: 'ORDERS', body: 'Report to the supply depot at dawn.' } });
-BROLL.rome.insert({ text: ['Salve, Marce.', 'Meet me at the forum before noon.'] });
+BROLL.ww2.shipsAtSea({ location: 'ENGLISH CHANNEL', sub: 'JUNE 6, 1944' }); // small bottom-left card
 ```
 
-Other objects such as a radio show a custom `text` or `label` as a card above them. `BROLL.objectInsert({ object: 'crate', text: 'RATIONS' })` and `BROLL.objectInsert({ object: 'sign', text: 'SUPPLY DEPOT' })` draw the words directly on the object.
-
-`node kit.mjs plan` fills generated document inserts with an excerpt from the narration. Review those inserts and rewrite the excerpt as a period-appropriate document before rendering.
-
-### In-scene signs, shops, boards and crates
-Every era's land B-roll and character sets include short default signs or labels in real words. Seas and skies stay clear unless you add a sign. Change the words with `text` or `label`, or use `sign` to change both the words and the position.
-
-```js
-WW2.armyCamp({ text: 'MESS HALL', crate: 'RATIONS' });
-WW2.armyCamp({ sign: 'SUPPLY DEPOT', tentSigns: { '-1': 'AMMUNITION', '1': 'FIRST AID' } });
-WW2.beachLanding({ text: 'DANGER MINES' });
-BROLL.ww2.trenchTrack({ label: 'DUGOUT →', crate: { x: 650, y: 250, text: 'BLANKETS' } });
-BROLL.ww2.ruinedStreet({
-  shopSigns: ['CAFÉ', 'BOULANGERIE', 'ÉPICERIE', 'PHARMACIE', 'HÔTEL', 'LIBRAIRIE'],
-  sign: { text: 'RUE DU MARCHÉ', x: 300, y: 450, height: 150 },
-});
-BROLL.rome.romanRoad({ text: 'VIA APPIA' });
-SET.rome({ shopSign: 'PISTRINVM', roadSign: 'AD FORVM' });
-```
-
-- `sign: false` hides the main sign; `signs: false` hides all added signs and crates in that scene; `crate: false` hides the crate.
-- Additional shop and stall labels: `shopSigns` (modern `SET.street`, `WW2.bombedVillage`, `BROLL.ww2.ruinedStreet`, Wild West), `stallSigns` (medieval market).
-- Place your own: `BROLL.sceneSign(x, y, 'TEXT', { style, w, h, height })` stands a sign with its foot at `(x, y)`; `BROLL.sceneCrate(x, y, 'TEXT')` draws a labelled crate; `BROLL.drawPlaque(x, y, 'TEXT', { style })` draws a plaque immediately and must be called inside `back()` or `put()`. Styles: `wood`, `stone`, `metal`, `danger`, `paper`, `dark`.
-- The same three helpers are exported from `sets.js` and `ww2_world.js` as `sceneSign`, `sceneCrate`, and `drawPlaque`, and from each historical era library as `signboard`, `crate`, and `plaque`.
-- Modern props: `SET.street({ text: 'MAIN STREET' })`; `S.sign(x, y, '7', { text: '...' })`; `S.poster(x, y, w, h, color, kind, { text: 'READ BOOKS' })`; `S.boxes(x, y, 2, { text: 'FILES' })`; `S.building(x, w, h, color, { shop: 'BAKERY' })`.
-- WW2 props: `WW2.rationTin(x, y, s, { text: 'BEANS' })` and `WW2.letter(x, y, s, angle, { text: 'To Tom' })`. Wild West: `WILDWEST.wantedPoster(x, y, s, { text: 'WANTED', reward: '$50 REWARD' })`.
-- Keep signs short, neutral, and appropriate to the era: French in a French street, Latin in Rome, and no national insignia or hate symbols. Check a preview frame to make sure a sign is not hidden behind a character or cut off by the camera.
-
-In a ruined street or medieval market with a `location` card, the default standing sign is omitted so it does not collide with the card; the shop and stall signs remain.
-
-### Cartoon location cards and map titles
-`BROLL.locationCard(place, date, options)` draws a large, slightly wobbly warm-paper tag with a thick dark outline and bold Caveat lettering. It slides in with a short bounce and stays inside a safe margin.
-
-```js
-BROLL.locationCard('English Channel', 'June 6, 1944');
-BROLL.ww2.shipsAtSea({ tod: 'dawn', location: 'English Channel', sub: '05:30 — June 6, 1944' });
-BROLL.locationCard('Thebes', '1250 BC', { pos: 'tl', style: 'wood' });
-
-BROLL.mapInsert({
-  style: 'war', from: 'London', to: 'Normandy',
-  title: 'Operation Overlord', sub: 'Normandy Coast — June 6, 1944',
-});
-```
-
-- Options: `pos` (`bl` default, `tl`, `tr`, `top`, `center`), `style` (`paper` default or `wood`), `size`, `animate: false`, `t0`.
-- `BROLL.mapInsert` uses the same tag for `title` and `sub`. Change it with `titlePos`, `titleSize`, or `titleStyle`. Medium-case or title-case words usually read better in Caveat than long all-capital phrases.
-- Map arrows draw across almost the whole shot. Give map inserts about 2.5–3 seconds or more. Customize arrows with `arrowDur`, `arrowEnd` (default `0.92`), and `arrowW`; enlarge individual city labels with `cities: [{ at: 'London', name: 'LONDON', size: 58, dx: 26, dy: -8 }]`.
-
+The optional manual helpers `BROLL.sceneSign`, `BROLL.sceneCrate` and `BROLL.drawPlaque` remain in the engine for exceptional cases only. They are off unless called explicitly and are not used in the demos or by the planner.

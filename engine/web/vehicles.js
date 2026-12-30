@@ -95,15 +95,15 @@ export function vehicle(kind, x, y, o = {}) {
       ink(gpath, '#3a4658', { a: 0.7 }); }
     if (V.prof === 'bus') { const n = 6, x0 = -L / 2 + 70, w = (L - 330) / n; for (let i = 0; i < n; i++) { const gx = x0 + i * w, gp = () => P.rr(gx, -H + 70, w - 22, 260, 12); gp(); const gg = g.createLinearGradient(0, -H + 70, 0, -H + 330); gg.addColorStop(0, '#2b3a52'); gg.addColorStop(1, '#5c7896'); g.fillStyle = gg; g.fill(); within(gp, () => { if (o.riders) o.riders(gx, -H + 70, w - 22, 260, i); g.globalAlpha = 0.25; poly([[gx + 16, -H + 70], [gx + 70, -H + 70], [gx + 16, -H + 330], [gx - 38, -H + 330]], '#ffffff'); g.globalAlpha = 1; }); ink(gp, '#3a4658'); }
       rr(L / 2 - 210, -H + 70, 150, 600, 10, '#2f3a50'); line([[L / 2 - 135, -H + 80], [L / 2 - 135, -70]], 3, '#9aa6b8'); rr(L / 2 - 40, -H + 60, 34, 300, 10, '#33445e');
-      rr(-L / 2 + 140, -H - 40, 340, 50, 6, '#1f2a3a'); tt(o.route || 'ROUTE 7', -L / 2 + 310, -H - 14, 28, '#ffd166', { font: FONT.mono, sp: 3 }); }
+      rr(-L / 2 + 140, -H - 40, 340, 50, 6, '#1f2a3a'); if (o.route) tt(o.route, -L / 2 + 310, -H - 14, 28, '#ffd166', { font: FONT.mono, sp: 3 }); }
     // doors, handles, mirror, lights, bumpers
     for (const dx of sh.doors) line([[dx, sh.belt - 4], [dx + 6, -r * 0.7]], 2.4, rgba(shade(col, -0.6), 0.55));
     for (let i = 0; i + 1 < sh.doors.length; i++) rr(sh.doors[i + 1] - 70, sh.belt + 30, 44, 10, 5, shade(col, -0.35));
     if (sh.glass.length && V.prof !== 'bus') { const g0 = sh.glass[sh.glass.length - 1][3]; rr(g0[0] - 12, g0[1] - 30, 30, 22, 8, shade(col, -0.25)); }
     rr(L / 2 - 26, -H * 0.5 + (V.prof === 'bus' || V.prof === 'truck' ? H * 0.25 : 0), 22, 34, 8, '#fff6cf'); rr(-L / 2 + 2, -H * 0.52 + (V.prof === 'bus' ? H * 0.3 : 0), 18, 40, 6, '#e0453a');
     rr(L / 2 - 18, -r * 0.9, 26, r * 0.5, 8, '#3a3842'); rr(-L / 2 - 8, -r * 0.9, 26, r * 0.5, 8, '#3a3842');
-    if (V.prof !== 'bus' && V.prof !== 'truck') { rr(-L / 2 + 30, -r * 0.95, 70, 28, 4, '#f4f1e6'); tt(o.plate || 'WIU 21', -L / 2 + 65, -r * 0.95 + 15, 14, '#2a2a34', { font: FONT.mono }); }
-    if (V.sign) { rr(-60, -H - 44, 120, 44, 8, '#f6f2e8'); tt(V.sign, 0, -H - 22, 26, '#2a2a34', { font: FONT.head }); }
+    if (V.prof !== 'bus' && V.prof !== 'truck') { rr(-L / 2 + 30, -r * 0.95, 70, 28, 4, '#f4f1e6'); if (o.plate) tt(o.plate, -L / 2 + 65, -r * 0.95 + 15, 14, '#2a2a34', { font: FONT.mono }); }
+    
     if (V.bar) { rr(-90, -H - 30, 180, 30, 10, '#2a2f3a'); const on = Math.floor(U * 6) % 2; rr(-84, -H - 26, 80, 22, 8, on ? '#ff4a4a' : '#7a2a2a'); rr(4, -H - 26, 80, 22, 8, on ? '#3a6aff' : '#26307a'); }
     g.restore();
     for (const k of wx) wheel(k, -r, r, ang, { w: v / r, rim: o.rim });

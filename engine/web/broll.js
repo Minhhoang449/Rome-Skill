@@ -8,8 +8,7 @@ import {
   back, put, front, light, glowL, ui, dof, rays, markBroll,
 } from './core.js';
 import * as MAP from './maps.js';
-import { sceneSign, sceneCrate, drawPlaque, setSign, fittedText } from './signage.js';
-export { sceneSign, sceneCrate, drawPlaque, fittedText } from './signage.js';
+export { sceneSign, sceneCrate, drawPlaque } from './signage.js';
 
 let U = 0;
 export const setBrollU = (t) => (U = t);
@@ -152,81 +151,28 @@ export function weatherOverlay(weather, strength = 1) {
   }
 }
 
-/** Big hand-drawn cartoon tag. style: 'paper' (default) | 'wood'. */
+/** Clean documentary location / date title card (screen space). */
 export function locationCard(titleStr, subStr = '', o = {}) {
   if (!titleStr) return;
-  titleStr = String(titleStr);
-  subStr = subStr ? String(subStr) : '';
-  const timing = shotTiming(o);
   ui(() => {
-    const pos = o.pos || 'bl';
-    const font = FONT.hand;
-    let size = o.size || 116, subSize = 60;
-    const maxText = W - 380;
-    while (size > 48 && tw(titleStr, size, font, 0, '700') > maxText) size -= 2;
-    while (subStr && subSize > 32 && tw(subStr, subSize, font, 0, '700') > maxText) subSize -= 2;
-    const width = Math.max(460, tw(titleStr, size, font, 0, '700') + 150, subStr ? tw(subStr, subSize, font, 0, '700') + 150 : 0);
-    const height = size + (subStr ? subSize + 78 : 60);
-    const safe = 90;
-    const centered = pos === 'center' || pos === 'top';
-    const tr = pos === 'tr';
-    const cx = centered ? W / 2 : tr ? W - safe - width / 2 : safe + width / 2;
-    const cy = pos === 'center' ? H / 2 : (pos === 'tl' || pos === 'top' || tr) ? safe + height / 2 : H - safe - height / 2;
-
-    // Short slide-in with an overshoot, driven by the current shot time.
-    const t = clamp(timing.elapsed / 0.48);
-    const backOut = (v) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(v - 1, 3) + c1 * Math.pow(v - 1, 2); };
-    const e = o.animate === false ? 1 : backOut(t);
-    const scale = (0.82 + 0.18 * e) * 0.98;
-    // Keep the bounce itself inside the safe area.
-    const safeScale = Math.min(scale, 1.035);
-    const wood = o.style === 'wood';
-    const outline = '#211b1b';
+    const pos = o.pos || 'bl'; // bl | tl | center
+    const x = pos === 'center' ? W / 2 : 96;
+    const y = pos === 'center' ? H * 0.5 : pos === 'tl' ? 110 : H - 125;
+    const align = pos === 'center' ? 'center' : 'left';
+    const alpha = o.alpha ?? 0.94;
     g.save();
-    g.globalAlpha *= (o.alpha ?? 1) * (o.animate === false ? 1 : clamp(0.35 + timing.elapsed / 0.10 * 0.65));
-    const slide = o.animate === false ? 0 : (1 - easeOut(t)) * 55;
-    g.translate(cx + (tr ? slide : centered ? 0 : -slide * .55), cy + (centered ? -slide * .55 : 0));
-    g.rotate(-0.018 + (1 - e) * -0.035);
-    g.scale(safeScale, safeScale);
-
-    const hw = width / 2, hh = height / 2, c = 34;
-    const path = () => {
-      g.beginPath();
-      g.moveTo(-hw + c, -hh + 2);
-      g.quadraticCurveTo(-hw * .35, -hh - 6, hw * .2, -hh - 1);
-      g.quadraticCurveTo(hw - c, -hh - 5, hw - 3, -hh + c - 8);
-      g.quadraticCurveTo(hw + 5, -3, hw - 1, hh - c);
-      g.quadraticCurveTo(hw - 5, hh + 4, hw - c - 8, hh + 1);
-      g.quadraticCurveTo(hw * .15, hh + 6, -hw * .4, hh - 1);
-      g.quadraticCurveTo(-hw + 2, hh + 3, -hw - 2, hh - c - 4);
-      g.quadraticCurveTo(-hw - 6, 4, -hw + 1, -hh + c);
-      g.quadraticCurveTo(-hw + 3, -hh - 3, -hw + c, -hh + 2);
-      g.closePath();
-    };
-    g.save(); g.translate(9, 12); path(); g.fillStyle = 'rgba(33,27,27,.85)'; g.fill(); g.restore();
-    path(); g.fillStyle = wood ? '#e8bd83' : '#fff0c9'; g.fill();
-    g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = outline; g.stroke();
-    g.save(); path(); g.clip();
-    if (wood) {
-      line([[-hw, -hh * .68], [hw, -hh * .74]], 4, 'rgba(105,62,30,.22)');
-      line([[-hw, hh * .73], [hw, hh * .66]], 5, 'rgba(105,62,30,.22)');
-    } else {
-      rr(-hw - 8, -hh, 25, height + 8, 0, o.accent || '#d9793f');
+    g.globalAlpha = alpha;
+    if (pos !== 'center') {
+      rr(x - 18, y - 48, 6, subStr ? 86 : 54, 3, o.accent || '#e2b857');
+      rr(x - 12, y - 54, Math.max(380, titleStr.length * 24 + 44), subStr ? 98 : 66, 8, 'rgba(14,18,26,0.58)');
     }
-    g.restore();
-    // Repaint outline over the accent edge.
-    path(); g.lineWidth = 10; g.strokeStyle = outline; g.stroke();
-    for (const sd of [-1, 1]) {
-      const y = sd < 0 ? -hh + 30 : hh - 30;
-      if (wood) { ell(sd * (hw - 29), y, 8, 8, outline); }
+    text(titleStr, x + (pos === 'center' ? 0 : 8), y - 10, o.size || 38, '#f7f3e8', { font: FONT.cond || FONT.head, align, sp: 2 });
+    if (subStr) {
+      text(subStr, x + (pos === 'center' ? 0 : 8), y + 26, 20, '#d8cfb8', { font: FONT.mono || FONT.bub, align, sp: 2 });
     }
-    const firstY = subStr ? -height / 2 + 30 + size / 2 : 0;
-    text(titleStr, 3, firstY, size, '#241b18', { font, w: '700', align: 'center', stroke: false, shadow: false });
-    if (subStr) text(subStr, 3, firstY + size / 2 + 16 + subSize / 2, subSize, '#5a3020', { font, w: '700', align: 'center', stroke: false, shadow: false });
     g.restore();
   });
 }
-
 
 // ============================================================================
 // 1. GENERIC B-ROLL (EVERY ERA)
@@ -356,43 +302,38 @@ export function skyPass(o = {}) {
 /** Documentary map insert with animated campaign arrows / routes (reuses maps.js, NO presenter!). */
 export function mapInsert(o = {}) {
   markBroll('mapInsert');
-  const t0 = o.t0 ?? ST.timing?.t0 ?? 0;
-  const dur = Math.max(0.2, o.dur ?? ST.timing?.dur ?? 3.2);
+  const t0 = o.t0 ?? 0;
+  const dur = o.dur ?? 3.2;
   const style = o.style || 'war';
   const from = o.from || 'London';
   const to = o.to || 'Normandy';
   const camStart = o.camStart || { at: from, zoom: o.z0 ?? 3.2 };
-  const camEnd = o.camEnd || { at: to, zoom: o.z1 ?? 5.0, dur: dur * 0.9 };
+  const camEnd = o.camEnd || { at: to, zoom: o.z1 ?? 5.0, dur: dur * 0.85 };
   const rawArrows = o.arrows || [[from, to]];
-  const routes = rawArrows.map((pair, idx) => {
-    const start = Math.min(0.12, dur * 0.05) + Math.min(idx * 0.12, dur * 0.16);
-    const end = dur * (o.arrowEnd ?? 0.92);
-    return {
-      kind: o.routeKind || 'arrow',
-      path: pair,
-      t0: t0 + start,
-      t1: t0 + Math.max(start + 0.05, o.arrowDur != null ? Math.min(dur, start + o.arrowDur) : end),
-      w: o.arrowW || 34,
-      col: o.arrowCol || (style === 'war' ? '#d9483b' : '#b83b2a'),
-    };
-  });
+  const routes = rawArrows.map((pair, idx) => ({
+    kind: o.routeKind || 'arrow',
+    path: pair,
+    t0: t0 + 0.15 + idx * 0.25,
+    t1: t0 + Math.min(dur * 0.85, 1.5 + idx * 0.25),
+    w: o.arrowW || 34,
+    col: o.arrowCol || (style === 'war' ? '#d9483b' : '#b83b2a'),
+  }));
   const cities = o.cities || [
-    { at: from, name: typeof from === 'string' ? from.toUpperCase() : '', t0, size: 52 },
-    { at: to, name: typeof to === 'string' ? to.toUpperCase() : '', cap: 1, t0: t0 + 0.35, size: 52 },
+    { at: from, name: typeof from === 'string' ? from : '', t0 },
+    { at: to, name: typeof to === 'string' ? to : '', cap: 1, t0: t0 + 0.35 },
   ];
   MAP.map({
     t0,
     style,
-    cam: [[t0, camStart], [t0 + (camEnd.dur ?? dur * 0.9), { ...camEnd, dur: camEnd.dur ?? dur * 0.9 }]],
+    cam: [[t0, camStart], [t0 + 0.1, camEnd]],
     routes,
     cities,
     highlight: o.highlight || [],
     fronts: o.fronts || [],
     units: o.units || [],
-    title: undefined,
+    title: o.title ? { text: o.title, sub: o.sub || '', t0: t0 + 0.2 } : undefined,
     traffic: o.traffic || { ships: 4, planes: style === 'war' ? 3 : 0, cars: 0, people: 0 },
   });
-  if (o.title) locationCard(o.title, o.sub || '', { pos: o.titlePos || 'top', size: o.titleSize || 116, t0, style: o.titleStyle || 'paper' });
 }
 
 const DOCUMENTS = new Set(['letter', 'postcard', 'scroll', 'papyrus', 'note', 'typed', 'telegram', 'parchment']);
@@ -625,19 +566,6 @@ export function objectInsert(o = {}) {
       poly([[0, -118], [18, 0], [-18, 0]], '#b8332a');
       poly([[0, 118], [18, 0], [-18, 0]], '#34383d');
       ell(0, 0, 14, 14, '#c4a259');
-    } else if (obj === 'crate') {
-      ell(12, 235, 510, 48, 'rgba(0,0,0,.32)');
-      poly([[-460,-210],[-370,-285],[530,-285],[460,-210]], '#ac8455');
-      poly([[460,-210],[530,-285],[530,145],[460,220]], '#65472d');
-      rr(-460,-210,920,430,6,'#8d6840');
-      for (const y of [-72,72]) line([[-450,y],[450,y]],5,'#664526');
-      rr(-460,-210,48,430,3,'#5d4229'); rr(412,-210,48,430,3,'#5d4229');
-      drawPlaque(0, 0, o.text ?? o.label ?? 'RATIONS', { w: 740, h: 270, size: 150, style: 'paper', font: FONT.type });
-    } else if (obj === 'sign') {
-      g.translate(CAM.x, CAM.y); if (CAM.r) g.rotate(-CAM.r);
-      g.scale(1 / Math.max(.1, CAM.z), 1 / Math.max(.1, CAM.z));
-      rr(-35,0,70,650,4,'#4c3928');
-      drawPlaque(0,-30,o.text ?? o.label ?? 'MAIN ROAD',{w:1300,h:480,size:180,style:o.surface==='stone'?'stone':'wood',angle:o.angle ?? -.025});
     } else if (obj === 'sword') {
       ell(0, 56, 360, 48, 'rgba(0,0,0,0.38)');
       g.rotate(-0.08);
@@ -651,12 +579,6 @@ export function objectInsert(o = {}) {
     }
     g.restore();
   });
-
-  if (!DOCUMENTS.has(obj) && obj !== 'crate' && obj !== 'sign' && (o.text || o.label)) {
-    const value = o.text ?? o.label;
-    const str = typeof value === 'object' ? Object.values(value).flat().join(' ') : String(value);
-    locationCard(str, '', { pos: 'top' });
-  }
 
   // Warm lamp / candle / vacuum-tube glow pool
   glowL(() => {
@@ -997,12 +919,6 @@ function ww2RuinedStreet(o = {}) {
         for (let wy = 190 - b.h + 125; wy < 120; wy += 105) {
           rr(wx, wy, 48, 66, 3, '#2d2b2a');
         }
-      }
-      if (o.signs !== false) {
-        const bi = bldgs.indexOf(b);
-        const names = ['CAFÉ DES AMIS', 'BOULANGERIE', 'CAFÉ DU CENTRE', 'ÉPICERIE', 'PHARMACIE', 'HÔTEL', 'LIBRAIRIE'];
-        const shop = Array.isArray(o.shopSigns) && o.shopSigns[bi] !== undefined ? o.shopSigns[bi] : names[bi];
-        drawPlaque(b.x + b.w / 2, 65, shop, { w: b.w - 36, h: 112, size: 78, style: bi % 2 ? 'wood' : 'dark' });
       }
       // Rubble pile at base
       poly([[b.x - 20, 200], [b.x + b.w * 0.35, 148], [b.x + b.w * 0.72, 162], [b.x + b.w + 25, 200]], '#565048');
@@ -1454,7 +1370,6 @@ function medievalMarketDistance(o = {}) {
       const sx = -1260 + i * 360;
       rr(sx, 72, 220, 96, 4, '#5e442c');
       poly([[sx - 14, 76], [sx + 234, 76], [sx + 214, 24], [sx + 6, 24]], cols[i % cols.length]);
-      if (o.signs !== false) drawPlaque(sx + 110, 119, (o.stallSigns || [])[i] ?? ['BREAD','FISH','WOOL','ALE','CHEESE','FRUIT','CLOTH','HONEY'][i], { w: 196, h: 66, size: 48, style: 'wood' });
     }
   });
 
@@ -1625,8 +1540,6 @@ const wildwest = {
         rr(x, -120, 280, 300, 0, '#8f6b47');
         rr(x - 10, -155, 300, 42, 0, '#785738');
         rr(x + 42, 10, 66, 84, 2, '#3b2b1d');
-        const wi = Math.round((x + 1500) / 340);
-        if (o.signs !== false) drawPlaque(x + 140, -65, (o.shopSigns || [])[wi] ?? ['SALOON','GENERAL STORE','SHERIFF','HOTEL'][wi % 4], { w: 254, h: 94, size: 64, style: 'wood' });
       }
     }, { par: 0.55 });
     put(120, () => { rr(-2600, 165, 5200, 720, 0, '#b88e5c'); });
@@ -1639,151 +1552,11 @@ const wildwest = {
   },
 };
 
+for (const [lib, object, surface] of [
+  [rome, 'scroll', 'stone'], [egypt, 'papyrus', 'stone'], [medieval, 'parchment', 'wood'],
+  [viking, 'parchment', 'wood'], [japan, 'scroll', 'wood'], [wildwest, 'note', 'wood'],
+]) {
+  lib.insert = (o = {}) => objectInsert({ object, surface, ...o });
+}
 
-// Editable in-scene signs. Pass text, label, or sign: { text, x, y, ... }; sign: false hides the sign.
-const ERA_SIGNS = {
-  "ww2": {
-    "trenchTrack": {
-      "text": "SUPPLY DEPOT",
-      "style": "wood",
-      "crate": "RATIONS"
-    },
-    "ruinedStreet": {
-      "text": "RUE DU MARCHÉ",
-      "style": "dark",
-      "crate": "SUPPLIES"
-    },
-    "artilleryHorizon": {
-      "text": "DUGOUT →",
-      "style": "wood",
-      "crate": "RATIONS"
-    },
-    "shipsAtSea": {
-      "text": false,
-      "style": "wood"
-    }
-  },
-  "rome": {
-    "aqueductPan": {
-      "text": "AQUA ROMANA",
-      "style": "stone"
-    },
-    "forumColumns": {
-      "text": "FORVM ROMANVM",
-      "style": "stone",
-      "crate": "OLIVAE"
-    },
-    "romanRoad": {
-      "text": "VIA APPIA",
-      "style": "stone"
-    },
-    "galleysAtSea": {
-      "text": false,
-      "style": "wood"
-    }
-  },
-  "egypt": {
-    "pyramidsDawn": {
-      "text": "ROYAL PYRAMIDS",
-      "style": "stone"
-    },
-    "nileBoats": {
-      "text": "NILE FERRY",
-      "style": "wood"
-    },
-    "templePillars": {
-      "text": "TEMPLE OF AMUN",
-      "style": "stone",
-      "crate": "EMMER"
-    },
-    "desertDunes": {
-      "text": "TO THEBES",
-      "style": "stone"
-    }
-  },
-  "medieval": {
-    "castleFog": {
-      "text": "CASTLE GATE",
-      "style": "wood"
-    },
-    "torchWall": {
-      "text": "GUARD TOWER",
-      "style": "wood"
-    },
-    "marketDistance": {
-      "text": "MARKET SQUARE",
-      "style": "wood",
-      "crate": "FLOUR"
-    },
-    "rainyFields": {
-      "text": "TO THE MILL",
-      "style": "wood"
-    }
-  },
-  "viking": {
-    "longshipsFjord": {
-      "text": false,
-      "style": "wood"
-    },
-    "snowyMountains": {
-      "text": "NORTH ROAD",
-      "style": "wood"
-    }
-  },
-  "japan": {
-    "toriiMist": {
-      "text": "SHRINE GATE",
-      "style": "wood"
-    },
-    "pagodaBlossoms": {
-      "text": "TEA HOUSE",
-      "style": "wood"
-    },
-    "bambooWind": {
-      "text": "TEMPLE PATH",
-      "style": "wood"
-    }
-  },
-  "wildwest": {
-    "canyonHorizon": {
-      "text": "STAGECOACH ROAD",
-      "style": "wood"
-    },
-    "dustyMainStreet": {
-      "text": "MAIN STREET",
-      "style": "wood",
-      "crate": "DRY GOODS"
-    }
-  }
-};
-const ERA_LIBRARIES = { ww2, rome, egypt, medieval, viking, japan, wildwest };
-for (const [eraName, eraLib] of Object.entries(ERA_LIBRARIES)) {
-  for (const [shotName, d] of Object.entries(ERA_SIGNS[eraName] || {})) {
-    const original = eraLib[shotName];
-    eraLib[shotName] = (o = {}) => {
-      original(o);
-      const defaults = { x: 180, y: 230, w: 500, h: 126, height: 230, ...d }; if (eraName === 'wildwest' && shotName === 'dustyMainStreet') Object.assign(defaults, {x:-100,y:470,height:160}); if (d.style === 'stone' && eraName !== 'ww2') defaults.w = 620;
-      if (eraName === 'ww2' && shotName === 'ruinedStreet') Object.assign(defaults, { x: -80, y: 470, height: 165 });
-      if (eraName === 'medieval' && shotName === 'marketDistance') Object.assign(defaults, { x: 100, y: 470, height: 165 });
-      if (eraName === 'ww2' && shotName === 'trenchTrack' && o.beachTraps) {
-        defaults.text = 'DANGER MINES'; defaults.style = 'danger';
-      }
-      if (o.location && (shotName === 'ruinedStreet' || shotName === 'marketDistance') && o.sign == null && o.text == null && o.label == null) {
-        // Facade and stall signs already carry the words; keep the location card clear.
-      } else if (d.text !== false || o.sign != null || o.text != null || o.label != null) setSign(o, defaults);
-      if (o.crate !== false && o.signs !== false && (d.crate || o.crate)) {
-        const c = o.crate && typeof o.crate === 'object' ? o.crate : {};
-        const value = typeof o.crate === 'string' ? o.crate : (c.text ?? c.label ?? d.crate ?? 'SUPPLIES');
-        sceneCrate(c.x ?? (shotName === 'ruinedStreet' ? 560 : 760), c.y ?? (shotName === 'ruinedStreet' ? 470 : 250), value, { s: 1.1, ...c });
-      }
-    };
-  }
-}
-const ERA_INSERTS = {
-  rome: ['scroll', 'stone'], egypt: ['papyrus', 'stone'], medieval: ['parchment', 'wood'],
-  viking: ['parchment', 'wood'], japan: ['scroll', 'wood'], wildwest: ['note', 'wood'],
-};
-for (const [eraName, [object, surface]] of Object.entries(ERA_INSERTS)) {
-  ERA_LIBRARIES[eraName].insert = (o = {}) => objectInsert({ object, surface, ...o });
-}
 export { ww2, rome, egypt, medieval, viking, japan, wildwest };

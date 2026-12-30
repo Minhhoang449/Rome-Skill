@@ -1,4 +1,3 @@
-import { sceneSign, sceneCrate, drawPlaque, setSign, fittedText } from './signage.js';
 // Multi-Era 2D World Library for Alix2D What-If Kit
 // Eras: medieval (Medieval Europe), viking (Viking Age), japan (Feudal Japan), wildwest (American Wild West).
 // Flat 2D round-head style with 5-layer parallax architecture matching SET.rome and ww2_world.js.
@@ -630,14 +629,13 @@ export const WILDWEST = {
       g.restore();
     });
   },
-  wantedPoster(x, y, s = 1, o = {}) {
+  wantedPoster(x, y, s = 1) {
     put(y, () => {
       g.save(); g.translate(x, y); g.scale(s, s);
       rr(-44, -110, 88, 110, 3, '#e8d8b4');
       rr(-34, -84, 68, 52, 2, '#c8b48e');
       ell(0, -64, 14, 14, '#362e28');
-      fittedText(o.text ?? o.label ?? 'WANTED', 0, -96, 78, 23, 20, '#4a281c', { font: FONT.roman });
-      fittedText(o.reward ?? '$50 REWARD', 0, -18, 78, 23, 18, '#4a281c', { font: FONT.roman });
+      
       g.restore();
     });
   },
@@ -666,14 +664,14 @@ export const WILDWEST = {
     back(() => {
       // False-front wooden western buildings (SALOON, BANK, SHERIFF)
       const bld = [[-1160, 440, 420, '#8c6442', 'GENERAL'], [-660, 480, 480, '#7a5234', 'SALOON'], [-100, 420, 390, '#9a7450', 'SHERIFF'], [420, 460, 450, '#846040', 'BANK']];
-      for (const [bi, [bx, bw, bh, col, lbl]] of bld.entries()) {
+      for (const [bx, bw, bh, col, lbl] of bld) {
         rr(bx, 28 - bh, bw, bh, 4, col);
         rr(bx - 10, 28 - bh, bw + 20, 24, 3, shade(col, -0.2));
         rr(bx - 14, -180, bw + 28, 16, 2, shade(col, -0.28)); // porch roof
         rr(bx + bw * 0.38, -148, 86, 176, 4, '#3e2a1c');
         rr(bx + 44, -138, 76, 86, 3, '#38302a');
         rr(bx + bw - 120, -138, 76, 86, 3, '#38302a');
-        if (o.signs !== false) drawPlaque(bx + bw / 2, 28 - bh + 105, (o.shopSigns || [])[bi] ?? (lbl === 'GENERAL' ? 'GENERAL STORE' : lbl), { w: bw - 65, h: 106, size: 72, style: 'dark' });
+        
       }
     }, { par: 0.8 });
   },
@@ -710,7 +708,7 @@ export const WILDWEST = {
       // Timber depot station + water tower
       rr(-760, -440, 920, 470, 4, '#8e5a38');
       poly([[-840, -430], [-300, -590], [240, -430]], '#4e3828');
-      if (o.signs !== false && o.sign !== false) drawPlaque(-300, -340, typeof o.sign === 'string' ? o.sign : (o.sign?.text ?? o.text ?? o.label ?? 'RAILROAD DEPOT'), { w: 780, h: 140, size: 96, style: 'dark' });
+      
       // Water tower
       rr(560, -580, 220, 240, 8, '#7a5436');
       poly([[540, -580], [670, -690], [800, -580]], '#4a3626');
@@ -723,43 +721,3 @@ export const WILDWEST = {
 };
 
 export const ERAS = { medieval: MEDIEVAL, viking: VIKING, japan: JAPAN, wildwest: WILDWEST };
-
-// Default readable signs: override with text, label or sign; hide with sign: false.
-const ERA_SET_SIGNS = {"MEDIEVAL": {"castleCourtyard": ["CASTLE GATE", "stone"], "tavern": ["TAVERN", "wood"], "villageSquare": ["MARKET SQUARE", "wood"], "battlefieldCamp": ["ARROW SUPPLIES", "wood"]}, "VIKING": {"fjordShore": ["LONGSHIP HARBOR", "wood"], "longhouse": ["MEAD HALL", "wood"], "raidBeach": ["TO THE SHORE", "wood"]}, "JAPAN": {"castleGate": ["CASTLE GATE", "wood"], "tatamiHall": ["TEA ROOM", "paper"], "bambooPath": ["TEMPLE PATH", "wood"], "villageBridge": ["RICE MARKET", "wood"]}, "WILDWEST": {"dustyMainStreet": ["MAIN STREET", "wood"], "saloonInterior": ["HOT MEALS", "wood"], "canyonTrail": ["STAGECOACH ROAD", "wood"], "railroadDepot": ["TICKETS", "wood"]}};
-for (const [era, sets] of Object.entries(ERA_SET_SIGNS)) {
-  const lib = ERAS[era.toLowerCase()];
-  for (const [name, [defaultText, style]] of Object.entries(sets)) {
-    const original = lib[name];
-    const interior = ['tavern', 'longhouse', 'tatamiHall', 'saloonInterior'].includes(name);
-    lib[name] = (o = {}) => {
-      const own = name === 'railroadDepot';
-      original(o);
-      const opts = own ? { ...o, text: undefined, label: undefined, sign: o.sign === false ? false : undefined } : o;
-      if (own) {
-        if (o.signs !== false && o.crate !== false) {
-          const c = o.crate && typeof o.crate === 'object' ? o.crate : {};
-          sceneCrate(c.x ?? 550, c.y ?? 65, typeof o.crate === 'string' ? o.crate : (c.text ?? c.label ?? 'FREIGHT'), c);
-        }
-        return;
-      }
-      if (interior) {
-        if (o.sign === false || o.signs === false || o.text === false || o.label === false) return;
-        const c = o.sign && typeof o.sign === 'object' ? o.sign : {};
-        const v = typeof o.sign === 'string' ? o.sign : (c.text ?? o.text ?? o.label ?? defaultText);
-        back(() => drawPlaque(c.x ?? (name === 'saloonInterior' ? 720 : 430), c.y ?? -520, v, { w: 470, h: 126, size: 76, style, ...c }), { par: 1 });
-      } else {
-        setSign(opts, name === 'dustyMainStreet' ? { text: defaultText, style, x: 140, y: 150, w: 420, h: 112, height: 150 } : { text: defaultText, style, x: 540, y: 60, w: 470, h: 126, height: 400 });
-      }
-      if (o.crate !== false && o.signs !== false && (o.crate || ['villageSquare','battlefieldCamp','dustyMainStreet','villageBridge','raidBeach'].includes(name))) {
-        const c = o.crate && typeof o.crate === 'object' ? o.crate : {};
-        const defaults = { medieval: 'GRAIN', viking: 'MEAD', japan: 'RICE', wildwest: 'DRY GOODS' };
-        const value = typeof o.crate === 'string' ? o.crate : (c.text ?? c.label ?? (name === 'battlefieldCamp' ? 'ARROWS' : defaults[era.toLowerCase()]));
-        sceneCrate(c.x ?? -560, c.y ?? 60, value, c);
-      }
-    };
-  }
-  lib.signboard = sceneSign;
-  lib.crate = sceneCrate;
-  lib.plaque = drawPlaque;
-}
-
