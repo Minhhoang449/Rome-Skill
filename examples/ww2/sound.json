@@ -1,0 +1,65 @@
+{
+  "musicDb": -18,
+  "sfx": [
+    {
+      "t": 0.2,
+      "name": "impact_big",
+      "db": -11
+    },
+    {
+      "word": 12,
+      "name": "whoosh_air_short",
+      "db": -14
+    },
+    {
+      "word": 21,
+      "name": "ding_land",
+      "db": -14
+    },
+    {
+      "word": 50,
+      "name": "whip",
+      "db": -13
+    },
+    {
+      "word": 69,
+      "name": "thud",
+      "db": -12
+    },
+    {
+      "word": 116,
+      "name": "crash",
+      "db": -11
+    },
+    {
+      "word": 120,
+      "name": "whip",
+      "db": -13
+    },
+    {
+      "word": 132,
+      "name": "boom",
+      "db": -12
+    },
+    {
+      "word": 137,
+      "name": "whip",
+      "db": -13
+    },
+    {
+      "word": 160,
+      "name": "whoosh_air_short",
+      "db": -15
+    },
+    {
+      "word": 173,
+      "name": "whoosh_air_short",
+      "db": -15
+    },
+    {
+      "word": 188,
+      "name": "ding_land",
+      "db": -13
+    }
+  ]
+}

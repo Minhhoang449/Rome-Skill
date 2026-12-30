@@ -1,0 +1,7 @@
+workers: 4
+frames: 1822 (0-1821)
+video_duration_s: 60.73
+frame_render_wall_s: 251.06
+total_wall_incl_encode_s: 287.02
+render_min_per_video_min_frames_only: 4.13
+render_min_per_video_min_total: 4.73

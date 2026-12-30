@@ -7,9 +7,9 @@ description: Make 16:9 2D/2.5D history "What If / Imagine you wake up in…" vid
 
 Follow this guide in order. The engine, characters and camera come from **AlixAutomation/What-If-Skill** (https://github.com/AlixAutomation/What-If-Skill). This kit uses only its 2D canvas mode. Do not switch to 3D: the target machine is weak.
 
-Before starting, watch `examples/egypt/whatif_egypt_alix_preview_720p.mp4` and read `examples/egypt/src/05_world.js` and `examples/egypt/src/10_film.js`. The 720p file is a preview of the approved full-HD Egypt render, which was too large to include in this repository. These are the approved reference. The second demo, `examples/rome/`, shows the original Alix Rome sample and four extra camera moves. Reuse the engine and the structure, but write a new story and build new sets, costumes and props for every video.
+Before starting, watch `examples/egypt/whatif_egypt_alix_preview_720p.mp4` and read `examples/egypt/src/05_world.js` and `examples/egypt/src/10_film.js`. The 720p file is a preview of the approved full-HD Egypt render, which was too large to include in this repository. These are the approved reference. The second demo, `examples/rome/`, shows the original Alix Rome sample and four extra camera moves. The third demo, `examples/ww2/`, is a 720p preview of the WW2 D-Day morning video. Reuse the engine and the structure, but write a new story and build new sets, costumes and props for every video.
 
-See **The two demos** at the end of section 1 for both examples.
+See **The three demos** at the end of section 1 for all three examples.
 
 ## 0. Install once
 
@@ -60,17 +60,19 @@ To reproduce one of the demos instead:
 ```powershell
 node "$KIT\kit.mjs" new "D:\Video\Egypt Test" --egypt
 node "$KIT\kit.mjs" new "D:\Video\Rome Test" --rome
+node "$KIT\kit.mjs" new "D:\Video\WW2 Test" --ww2
 ```
 A new project is a copy of `engine/` and uses the dependencies installed in `engine/`. If you move the kit folder, run `node "$KIT\kit.mjs" link "$P"`. Alternatively run `npm install` inside the project itself.
 
 Linux: same commands with Linux paths, for example `node kit.mjs new "/tmp/my episode"`.
 
-### The two demos
+### The three demos
 
 | Demo | Contents | Use it for |
 |---|---|---|
 | `examples/egypt/` | Approved 55.4 s Ancient Egypt video, 26 shots, with newly built costumes, sets and props, music and sound effects. 720p preview of the full-HD render: `whatif_egypt_alix_preview_720p.mp4` (the full-HD file was too large for this repository). | The main reference for new episodes. |
 | `examples/rome/` | 26.8 s Ancient Rome video, 9 shots: Alix's 5 original Rome sample shots followed by 4 added camera-test shots. Includes a 720p preview, `whatif_rome_alix_preview_720p.mp4`. | Studying the globe intro, built-in Roman characters and the camera moves. |
+| `examples/ww2/` | 60.7 s WW2 D-Day morning video, 26 shots, built exclusively with `camera_presets.js` and the neutral `WW2` setting library. Includes a 720p preview, `whatif_ww2_alix_preview_720p.mp4`. | Reference for WW2 episodes and mandatory camera preset usage. |
 
 Both examples have the same layout: `src/`, `script.txt`, `voice/`, `tools/`, `frame_sheet.jpg` and `render_timing.txt`.
 
@@ -213,42 +215,87 @@ actor(HERO, w.x, 175, { walk: w.walk, view: w.view, expr: 'happy' });
 ```
 Expressions: `neutral, happy, joy, laugh, angry, furious, worried, sad, cry, shock, scared, wow, sleepy, suspicious, annoyed, determined, think, dizzy, smug, nervous, skeptical, grin, grimace, tired`. Arm poses include `down, relax, point, show, open, hold, carry, cross, hip, think, face, clap, cheer`. Check `web/rig.js` if a different pose does not show as expected.
 
-## 5. Camera kit
+## 5. Camera kit (MANDATORY PRESETS)
 
-`shot(startTime, camera, drawFunction, options)`. Wrap each shot in `{ const a = T(i); shot(a, ...); }`. `T(i)` times are absolute seconds. `U` inside a draw function is the current absolute time. `p` is progress through the shot, 0 to 1. Maximum zoom is 3.
+**RULE: Every shot MUST use `cshot(a, preset, ({ dof }) => ...)` with a named preset from `engine/web/camera_presets.js`.**
+Do NOT write raw static `fr('medium', x, y)` calls or hand-rolled camera objects. Raw `fr()` only creeps 3% linearly and looks dead. The presets below are calibrated to the approved Rome demo, clamp all values safely under `MAXZ = 3`, keep handheld drift always on, keep heads uncropped, and auto-scale easing and depth-of-field to shot progress `p` (0..1) regardless of shot duration.
 
-Framing presets: `fr('wide' | 'full' | 'medium' | 'close', x, y, s)`, where x, y are the character's feet.
+### Named presets (one-line usage)
 
-| Move | Code |
-|---|---|
-| Globe/map intro | See the example below. Camera must be `null`. |
-| Whip arrival | `shot(a, camera, draw, { tr: 'whip' })`; add `dir: -1` to reverse. |
-| Dolly push with blurred crowd | `shot(a, { x:-300, y:-300, z:1.05, to:{ x:-300, y:-330, z:1.75 } }, () => { myVillage({ dof: 2 + 6 * smooth(clamp((U-a)/2)) }); /* actors */ });` |
-| Parallax track | `shot(a, (u,p) => ({ x: lerp(-420, 320, smooth(p)), y:-380, z:1.05 }), draw);` Use a multi-layer set. |
-| Rack focus | Change `dof()` during the shot: `myVillage({ dof: 3 + 6 * smooth(clamp((U-a)/2.0)) });` Reverse the values to pull focus toward the background. |
-| Close-up punch-in | `shot(a, fr('close', x, 175), draw, { tr:'push', punch:[[T(i), 0.08]] });` |
-| Impact shake | `{ shake:[[T(i), 0.4, 9]] }` = time, duration in seconds, strength. Use only for impacts. |
-| Handheld drift | On by default. Add `drift: 1.4` for more or `drift: 0` to lock the camera. |
+| Preset | Beat / Use | One-line call | What it does |
+|---|---|---|---|
+| `globeZoomIn(o)` | Location intro (shot 2) | `globeZoomIn()` | Sets `cam: null` for `MAP.map({ style: 'globe' })` + `presenter()`. |
+| `whipArrive(x, y, o)` | New location / energy jump | `whipArrive(0, 175, { span: 540, dir: 1 })` | Whip-pan transition (`tr: 'whip'`) into a wide lateral parallax track. |
+| `dollyPushBlurCrowd(x, y, o)` | Tension, focus on hero in crowd | `dollyPushBlurCrowd(-160, 175, { z0: 1.2, z1: 1.75 })` | Strong eased dolly push-in (+45–65% zoom) while background blur grows (`dof: 3.5 → 8.5`). |
+| `parallaxTrack(x0, x1, y, o)` | Walking, sweeping a street/beach | `parallaxTrack(-420, 260, 175, { z: 1.12 })` | Smooth lateral pan across 5-layer parallax set with subtle zoom breathe. |
+| `rackFocus(x, y, o)` | Shifting attention bg ↔ fg | `rackFocus(140, 175, { dir: 'in' })` | Auto-scaled focus pull (`dof: 2 → 9` for `'in'`, `9 → 2` for `'out'`) over shot progress `p`. |
+| `punchInCloseup(x, y, o)` | Key reveal, story question | `punchInCloseup(-120, 175, { punchAt: T(i) })` | Head-safe close-up (`z: 2.38 → 2.60`), `dof: 9`, spring beat punch. |
+| `establishingCrane(x, y, o)` | Time-of-day / wide reveal | `establishingCrane(-120, 170, { tr: 'fade' })` | High wide crane descent into the set (`z: 0.78 → 0.92`). |
+| `reactionPunch(x, y, o)` | Emotional beat, impact | `reactionPunch(-80, 175, { punchAt: T(i), shakeAt: T(i) })` | Medium-close (`z: 1.88 → 2.12`), `dof: 8.2`, crisp beat punch + optional impact shake. |
+| `handheldDrift(o)` | Always on | Baked into every preset | Keeps organic handheld float active (`drift: 0.95–1.25`) on every story shot. |
+| `createRhythm()` | Auto-varied sequence | `const R = createRhythm(); R.next('travel', x, y)` | Picks varied `wide → medium → close` presets and never repeats the same move twice in a row. |
 
-Other transitions: `cut`, `fade`, `flash`, `push`, `iris`, `zoom`, `ink`, `blinds`, `leak`, `page`, `object`. Use `leak` or `fade` for a change of time of day.
+### Beat-to-preset recipe (follow in order)
+1. **Shot 1 (0:00 tension):** `dollyPushBlurCrowd` with `punchAt` and `shakeAt` on the opening action.
+2. **Shot 2 (within 10 s):** `globeZoomIn` with `MAP.map({ style: 'globe' })` + `presenter()`.
+3. **Establish new place / time:** `establishingCrane` (with `tr: 'fade'` or `'leak'`) or `whipArrive`.
+4. **Action / walking / crowd:** alternate `parallaxTrack` and `dollyPushBlurCrowd`.
+5. **Prop / sensory detail:** `rackFocus` (`dir: 'in'` or `'out'`).
+6. **Story question (0:20–0:30) & reveals:** `punchInCloseup` or `reactionPunch` with `punchAt: T(wordIndex)`.
+7. **Impact / climax:** `reactionPunch` with `shakeAt: T(i), shakeAmt: 9`, then `whipArrive` into the next beat.
+8. **Payoff / ending:** `establishingCrane` (`tr: 'leak'`) → `dollyPushBlurCrowd` → `punchInCloseup`.
 
-Globe intro:
+### Cut rhythm & Do / Don't
+- **Cut every 1.5–3.0 s** (~25–35 shots per minute) on exact word boundaries `T(i)`.
+- **Alternate shot sizes:** `wide → full/medium → close → wide/medium`. Never put 3 shots of the same size back-to-back.
+- **DO** pass `({ dof })` from `cshot` straight into your set call: `mySet({ tod: 'day', dof })`.
+- **DO** build sets with at least 4–5 parallax layers (`par: 0.2, 0.45, 0.88, 1.0` + blurred `front(..., { par: 1.25 })`) so tracks and dollies show real 2.5D depth.
+- **DON'T** use raw `fr(...)` without a preset, or timid zooms smaller than +0.15.
+- **DON'T** repeat the same preset twice in a row.
+- **DON'T** hardcode `(U - a) / 2.0` for `dof` — let `dollyPushBlurCrowd` and `rackFocus` drive `dof` automatically from `p`.
+- **DON'T** add `shake` to calm shots — save shake for real physical impacts.
+
+### Copy-paste shot template
 ```javascript
-shot(a, null, () => {
-  MAP.map({
-    t0: a, style: 'globe',
-    cam: [[a, { at: [-10, 24], zoom: 0.95 }],
-          [a + 1.2, { at: [31.1, 29.98], zoom: 2.15, dur: 1.2 }]], // [longitude, latitude]
-    highlight: [{ c: 'Egypt', t0: a + 1.2, col: '#ffd23f', label: false }],
-    cities: [{ at: 'Cairo', cap: 1, t0: a + 1.2 }],
-    traffic: { ships: 3, planes: 0, cars: 0, people: 0 }
+// Story shot with preset + auto-scaled DOF
+{ const a = T(42);
+  cshot(a, dollyPushBlurCrowd(-140, 175, { z0: 1.18, z1: 1.72, punchAt: T(45) }), ({ dof }) => {
+    mySet({ tod: 'morning', dof });
+    actor(HERO, -140, 175, { view: 0.4, expr: ex([[a, 'neutral'], [T(45), 'wow']]), armR: 'point' });
   });
-  presenter(a + 0.08, a + 4, { side: 'L', expr: () => 'wow' });
-}, { tr: 'cut' });
-```
-See the comment above `map()` in `web/maps.js` for routes and other styles. The approved Egypt example also passes a map `title`; you can omit the title and keep only the highlighted location if you want strictly diegetic text.
+}
 
-Set the overall look at the top of `05_world.js`: `PROD.pack = 'history'; PROD.grade = 'golden';`.
+// Globe intro shot
+{ const a = T(12);
+  cshot(a, globeZoomIn(), () => {
+    MAP.map({
+      t0: a, style: 'globe',
+      cam: [[a, { at: [-20, 38], zoom: 0.98 }], [T(21), { at: [-0.8, 49.35], zoom: 2.25, dur: T(22) - a }]],
+      highlight: [{ c: 'France', t0: T(21), col: '#ffd23f', label: false }],
+      cities: [{ at: 'Paris', cap: 1, t0: T(21) }],
+      traffic: { ships: 5, planes: 0, cars: 0, people: 0 }
+    });
+    presenter(a + 0.08, T(27), { side: 'L', expr: () => 'wow' });
+  });
+}
+```
+
+### Camera QC checklist (check on `preview_sheet.jpg` before full render)
+- [ ] Every story shot uses `cshot` + a named preset (zero bare `fr()` calls).
+- [ ] No two consecutive shots use the same preset; wide / medium / close alternate clearly.
+- [ ] Heads and helmets stay completely inside the frame on every close-up and reaction shot.
+- [ ] Multi-layer parallax sets have sky (`0.2`), distant horizon (`0.45`), midground (`0.88`), ground (`1.0`), and blurred foreground (`1.25`).
+- [ ] Rack-focus and dolly-push shots pass `dof` into the set function.
+- [ ] Impact shake is used only on impact beats, and special transitions (`whip`, `leak`, `fade`, `push`) appear every 3–5 shots, not on every cut.
+
+### Built-in WW2 setting library (`WW2`)
+For World War II episodes, `engine/web/ww2_world.js` is pre-imported as `WW2` in `src/00_head.js`. Keep all WW2 videos **historically accurate, neutral, non-partisan, and free of gore or Nazi symbols**.
+- **6 multi-layer parallax sets:** `WW2.trench(o)`, `WW2.bombedVillage(o)`, `WW2.beachLanding(o)`, `WW2.armyCamp(o)`, `WW2.homeFront(o)` (1940s kitchen with glowing radio), `WW2.mapRoom(o)`. All accept `{ tod: 'dawn'|'morning'|'day'|'overcast'|'dusk'|'night', dof }`.
+- **6 costumes:** `WW2.gi(seed, { pack })`, `WW2.tommy(seed)`, `WW2.german(seed)` (generic field-grey, no symbols), `WW2.officer(seed, 'allied'|'british')`, `WW2.nurse(seed)`, `WW2.civilian(seed)`.
+- **Props & FX:** `WW2.helmet`, `WW2.rifle` (non-detailed silhouette), `WW2.sandbags`, `WW2.barbedWire`, `WW2.jeep`, `WW2.landingCraft`, `WW2.radio`, `WW2.rationTin`, `WW2.letter`, `WW2.searchlight`, `WW2.smokePlume`, `WW2.explosionFX`, `WW2.dustDrift`.
+- See `examples/ww2/src/05_world.js` and `examples/ww2/src/10_film.js` for the full working pattern.
+
+Set the overall look at the top of `05_world.js`: `PROD.pack = 'history'; PROD.grade = 'golden';` (or `'film'` for WW2).
 
 ## 6. Music, sound effects and loudness
 

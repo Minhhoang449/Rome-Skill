@@ -11,6 +11,9 @@ import { EX, pickExplainer } from './explain.js';
 import * as MAP from './maps.js';
 import { WT, WE, DUR } from './words.js';
 import { ENV, BRI, EHZ } from './env.js';
+import * as CP from './camera_presets.js';
+import { globeZoomIn, whipArrive, dollyPushBlurCrowd, parallaxTrack, rackFocus, punchInCloseup, handheldDrift, establishingCrane, reactionPunch, createRhythm, bindPresetShot } from './camera_presets.js';
+import * as WW2 from './ww2_world.js';
 await loadFonts(); await C.loadParts(); await MAP.loadMap();
 // ---- production identity: ONE seed per video picks the hero's outfit, the colour grade, the text pack and the transition mix ----
 const VIDEO_SEED = 11; // change per video (e.g. a number from the title) so every video looks different
@@ -38,6 +41,7 @@ let COLLECT = false; const SEEN = new Set();
 const reg = (k, ts, v = 1) => { if (COLLECT) (Array.isArray(ts) ? ts : [ts]).forEach((t) => { const key = k + '@' + (+t).toFixed(3); if (!SEEN.has(key)) { SEEN.add(key); SFX.push([+(+t).toFixed(3), k, v]); } }); return ts; };
 /** shot(t0, cam, fn, o): cam {x,y,z, to:{x,y,z}} (eased move) or (u,p,dt)=>({x,y,z}); o.tr 'cut'|'flash'|'fade'; o.push (default 0.03) */
 const shot = (t0, cam, fn, o = {}) => SH.push({ t0, cam, fn, ...o });
+const cshot = bindPresetShot(shot);
 const on = (t) => U >= t, rp = (a, b) => ramp(U, a, b), sm = (a, b) => smooth(ramp(U, a, b));
 const talk = (a, b) => U >= a && U < b;
 // narrator lip sync: ONLY the hero gets it (hsay). Other characters use talk windows + 'lip' only for their own quoted lines.
@@ -154,7 +158,7 @@ function camOf(s, u, p) {
 }
 const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; };
 const [A, ag] = mk(), [B, bg] = mk();
-function drawShot(i, u) { const s = SH[i], p = clamp((u - s.t0) / Math.max(0.01, endOf(i) - s.t0)); U = u; C.setNow(u); S.setU(u); UI.setUI(u); EXP.setEX(u); MAP.setMU(u); begin(); if (PROD.grade) setGrade(s.grade || PROD.grade); UI.setPack(s.pack || PROD.pack);
+function drawShot(i, u) { const s = SH[i], p = clamp((u - s.t0) / Math.max(0.01, endOf(i) - s.t0)); U = u; C.setNow(u); S.setU(u); UI.setUI(u); EXP.setEX(u); MAP.setMU(u); if (typeof WW2 !== 'undefined') WW2.setWW2U(u); begin(); if (PROD.grade) setGrade(s.grade || PROD.grade); UI.setPack(s.pack || PROD.pack);
   const c = camOf(s, u, p); setCam(c); let sx = 0, sy = 0; for (const [t, d, a] of s.shake || []) { const [x, y] = impact(t, d, a); sx += x; sy += y; } CAM.sx = sx; CAM.sy = sy;
   if (s.grade) setGrade(s.grade); g.save(); s.fn(u, p, u - s.t0); g.restore(); flush(); }
 window.renderFrame = (f) => { setFrame(f); const u = f / FPS; let i = SH.length - 1; while (i > 0 && SH[i].t0 > u + 1e-6) i--;

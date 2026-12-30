@@ -1,5 +1,5 @@
 // Cross-platform helper (Windows PowerShell, Linux, macOS). Run from anywhere.
-// node kit.mjs new <project> [--egypt | --rome]      create a working project
+// node kit.mjs new <project> [--egypt | --rome | --ww2]      create a working project
 // node kit.mjs link <project>               point an existing project at this kit after moving it
 // node kit.mjs build <project>
 // node kit.mjs preview <project>            one still near the middle of every shot + contact sheet
@@ -166,12 +166,13 @@ async function renderAll() {
 }
 
 if (cmd === 'new') {
-  if (has('egypt') && has('rome')) die('Choose only one of --egypt or --rome');
+  const demos = ['egypt', 'rome', 'ww2'].filter(has);
+  if (demos.length > 1) die('Choose only one of --egypt, --rome, or --ww2');
   if (fs.existsSync(P) && fs.readdirSync(P).length) die('Target already exists and is not empty: ' + P);
   fs.mkdirSync(P, { recursive: true });
   fs.cpSync(ENGINE, P, { recursive: true, filter: src => !src.split(path.sep).includes('node_modules') });
   fs.mkdirSync(path.join(P, 'voice'), { recursive: true }); fs.mkdirSync(path.join(P, 'out'), { recursive: true });
-  const demo = has('egypt') ? 'egypt' : has('rome') ? 'rome' : null;
+  const demo = demos[0] || null;
   if (demo) {
     const ex = path.join(KIT, 'examples', demo);
     // Remove starter scenes so only the selected demo's source files are built.
@@ -184,6 +185,8 @@ if (cmd === 'new') {
     for (const f of fs.readdirSync(path.join(ex, 'voice'))) fs.copyFileSync(path.join(ex, 'voice', f), path.join(P, 'voice', f));
     fs.copyFileSync(path.join(ex, 'script.txt'), path.join(P, 'script.txt'));
     fs.copyFileSync(path.join(ex, 'tools', 'mix_audio.mjs'), path.join(P, 'tools', 'mix_' + demo + '.mjs'));
+    if (fs.existsSync(path.join(ex, 'sound.json')))
+      fs.copyFileSync(path.join(ex, 'sound.json'), path.join(P, 'sound.json'));
     if (fs.existsSync(path.join(ex, 'render-duration.json')))
       fs.copyFileSync(path.join(ex, 'render-duration.json'), path.join(P, 'render-duration.json'));
   }

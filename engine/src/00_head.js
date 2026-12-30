@@ -11,6 +11,9 @@ import { EX, pickExplainer } from './explain.js';
 import * as MAP from './maps.js';
 import { WT, WE, DUR } from './words.js';
 import { ENV, BRI, EHZ } from './env.js';
+import * as CP from './camera_presets.js';
+import { globeZoomIn, whipArrive, dollyPushBlurCrowd, parallaxTrack, rackFocus, punchInCloseup, handheldDrift, establishingCrane, reactionPunch, createRhythm, bindPresetShot } from './camera_presets.js';
+import * as WW2 from './ww2_world.js';
 await loadFonts(); await C.loadParts(); await MAP.loadMap();
 // ---- production identity: ONE seed per video picks the hero's outfit, the colour grade, the text pack and the transition mix ----
 const VIDEO_SEED = 11; // change per video (e.g. a number from the title) so every video looks different
@@ -38,6 +41,7 @@ let COLLECT = false; const SEEN = new Set();
 const reg = (k, ts, v = 1) => { if (COLLECT) (Array.isArray(ts) ? ts : [ts]).forEach((t) => { const key = k + '@' + (+t).toFixed(3); if (!SEEN.has(key)) { SEEN.add(key); SFX.push([+(+t).toFixed(3), k, v]); } }); return ts; };
 /** shot(t0, cam, fn, o): cam {x,y,z, to:{x,y,z}} (eased move) or (u,p,dt)=>({x,y,z}); o.tr 'cut'|'flash'|'fade'; o.push (default 0.03) */
 const shot = (t0, cam, fn, o = {}) => SH.push({ t0, cam, fn, ...o });
+const cshot = bindPresetShot(shot);
 const on = (t) => U >= t, rp = (a, b) => ramp(U, a, b), sm = (a, b) => smooth(ramp(U, a, b));
 const talk = (a, b) => U >= a && U < b;
 // narrator lip sync: ONLY the hero gets it (hsay). Other characters use talk windows + 'lip' only for their own quoted lines.
