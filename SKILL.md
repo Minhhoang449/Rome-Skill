@@ -7,7 +7,9 @@ description: Make 16:9 2D/2.5D history "What If / Imagine you wake up in…" vid
 
 Follow this guide in order. The engine, characters and camera come from **AlixAutomation/What-If-Skill** (https://github.com/AlixAutomation/What-If-Skill). This kit uses only its 2D canvas mode. Do not switch to 3D: the target machine is weak.
 
-Before starting, watch `examples/egypt/whatif_egypt_alix_preview_720p.mp4` and read `examples/egypt/src/05_world.js` and `examples/egypt/src/10_film.js`. The 720p file is a preview of the approved full-HD Egypt render, which was too large to include in this repository. These are the approved reference. Reuse the engine and the structure, but write a new story and build new sets, costumes and props for every video.
+Before starting, watch `examples/egypt/whatif_egypt_alix_preview_720p.mp4` and read `examples/egypt/src/05_world.js` and `examples/egypt/src/10_film.js`. The 720p file is a preview of the approved full-HD Egypt render, which was too large to include in this repository. These are the approved reference. The second demo, `examples/rome/`, shows the original Alix Rome sample and four extra camera moves. Reuse the engine and the structure, but write a new story and build new sets, costumes and props for every video.
+
+See **The two demos** at the end of section 1 for both examples.
 
 ## 0. Install once
 
@@ -54,13 +56,34 @@ node "$KIT\kit.mjs" new "$P"
 ```
 A new project starts with simple placeholder shots in `src/05_world.js` and `src/10_film.js`. Replace both with original scenes for the episode.
 
-To reproduce the approved example instead:
+To reproduce one of the demos instead:
 ```powershell
 node "$KIT\kit.mjs" new "D:\Video\Egypt Test" --egypt
+node "$KIT\kit.mjs" new "D:\Video\Rome Test" --rome
 ```
 A new project is a copy of `engine/` and uses the dependencies installed in `engine/`. If you move the kit folder, run `node "$KIT\kit.mjs" link "$P"`. Alternatively run `npm install` inside the project itself.
 
 Linux: same commands with Linux paths, for example `node kit.mjs new "/tmp/my episode"`.
+
+### The two demos
+
+| Demo | Contents | Use it for |
+|---|---|---|
+| `examples/egypt/` | Approved 55.4 s Ancient Egypt video, 26 shots, with newly built costumes, sets and props, music and sound effects. 720p preview of the full-HD render: `whatif_egypt_alix_preview_720p.mp4` (the full-HD file was too large for this repository). | The main reference for new episodes. |
+| `examples/rome/` | 26.8 s Ancient Rome video, 9 shots: Alix's 5 original Rome sample shots followed by 4 added camera-test shots. Includes a 720p preview, `whatif_rome_alix_preview_720p.mp4`. | Studying the globe intro, built-in Roman characters and the camera moves. |
+
+Both examples have the same layout: `src/`, `script.txt`, `voice/`, `tools/`, `frame_sheet.jpg` and `render_timing.txt`.
+
+Rome uses `src/10_film.js` for all shots. It has no separate `src/05_world.js` because its street, characters and props are built into the engine: `SET.rome({ tod, doorX, dof })` in `engine/web/sets.js` and `C.roman(seed, role)` in `engine/web/rig.js`. Shots 6–9 show a whip arrival with lateral tracking, a dolly push-in with a blurred crowd, a rack-focus change, and a close-up with a punch-in.
+
+Render Rome by creating a project with `--rome`, then run:
+```powershell
+node "$P\tools\mix_rome.mjs" "$P"
+node "$KIT\kit.mjs" render "$P" --workers 4
+```
+All commands, including Linux equivalents, are in `examples/rome/commands.md`. The original Rome audio is narration only. Its full original render used the old, slow swiftshader renderer; the kit renders it without swiftshader.
+
+Rome is for reproducing that test. In new episodes, follow the style rules below instead: the Rome sample opens on the globe and uses floating labels and kinetic text, which new videos should not copy. Also, the Rome sample's original animation timings are preserved in `examples/rome/voice/words.js` and `env.js`, separately from the actual narration alignment in `voice/words.json`. See `examples/rome/commands.md` before changing its timing. For a new episode, create a fresh project without `--rome` or `--egypt`.
 
 ## 2. Write the script
 

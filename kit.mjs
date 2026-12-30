@@ -1,5 +1,5 @@
 // Cross-platform helper (Windows PowerShell, Linux, macOS). Run from anywhere.
-// node kit.mjs new <project> [--egypt]      create a working project
+// node kit.mjs new <project> [--egypt | --rome]      create a working project
 // node kit.mjs link <project>               point an existing project at this kit after moving it
 // node kit.mjs build <project>
 // node kit.mjs preview <project>            one still near the middle of every shot + contact sheet
@@ -29,7 +29,16 @@ function runQuiet(exe, args) {
 function link() {
   fs.writeFileSync(path.join(P, 'kit-location.json'), JSON.stringify({ engine: ENGINE }, null, 2));
 }
+function renderOverride() {
+  const f = path.join(P, 'render-duration.json');
+  if (!fs.existsSync(f)) return null;
+  const d = Number(JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')).duration);
+  if (!Number.isFinite(d) || d <= 0) die('Invalid duration in render-duration.json');
+  return d;
+}
 function duration() {
+  const override = renderOverride();
+  if (override !== null) return override;
   const s = fs.readFileSync(path.join(P, 'web', 'words.js'), 'utf8');
   const m = s.match(/DUR\s*=\s*([\d.]+)/);
   if (!m) die('No DUR in web/words.js');
@@ -73,6 +82,7 @@ async function sheetFrom(files, dest) {
 async function preview() {
   build();
   const info = await shotTimes();
+  if (renderOverride() !== null) info.total = Math.round(renderOverride() * 30);
   const dir = path.join(P, 'out', 'preview');
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   const frames = info.shots.map((t, i) => {
@@ -156,19 +166,26 @@ async function renderAll() {
 }
 
 if (cmd === 'new') {
+  if (has('egypt') && has('rome')) die('Choose only one of --egypt or --rome');
   if (fs.existsSync(P) && fs.readdirSync(P).length) die('Target already exists and is not empty: ' + P);
   fs.mkdirSync(P, { recursive: true });
   fs.cpSync(ENGINE, P, { recursive: true, filter: src => !src.split(path.sep).includes('node_modules') });
   fs.mkdirSync(path.join(P, 'voice'), { recursive: true }); fs.mkdirSync(path.join(P, 'out'), { recursive: true });
-  if (has('egypt')) {
-    const ex = path.join(KIT, 'examples', 'egypt');
+  const demo = has('egypt') ? 'egypt' : has('rome') ? 'rome' : null;
+  if (demo) {
+    const ex = path.join(KIT, 'examples', demo);
+    // Remove starter scenes so only the selected demo's source files are built.
+    for (const f of fs.readdirSync(path.join(P, 'src'))) {
+      if (/^\d.*\.js$/.test(f)) fs.rmSync(path.join(P, 'src', f));
+    }
     for (const f of fs.readdirSync(path.join(ex, 'src'))) fs.copyFileSync(path.join(ex, 'src', f), path.join(P, 'src', f));
     fs.copyFileSync(path.join(ex, 'voice', 'words.js'), path.join(P, 'web', 'words.js'));
     fs.copyFileSync(path.join(ex, 'voice', 'env.js'), path.join(P, 'web', 'env.js'));
-    fs.copyFileSync(path.join(ex, 'voice', 'words.json'), path.join(P, 'voice', 'words.json'));
-    fs.copyFileSync(path.join(ex, 'voice', 'narration.wav'), path.join(P, 'voice', 'narration.wav'));
+    for (const f of fs.readdirSync(path.join(ex, 'voice'))) fs.copyFileSync(path.join(ex, 'voice', f), path.join(P, 'voice', f));
     fs.copyFileSync(path.join(ex, 'script.txt'), path.join(P, 'script.txt'));
-    fs.copyFileSync(path.join(ex, 'tools', 'mix_audio.mjs'), path.join(P, 'tools', 'mix_egypt.mjs'));
+    fs.copyFileSync(path.join(ex, 'tools', 'mix_audio.mjs'), path.join(P, 'tools', 'mix_' + demo + '.mjs'));
+    if (fs.existsSync(path.join(ex, 'render-duration.json')))
+      fs.copyFileSync(path.join(ex, 'render-duration.json'), path.join(P, 'render-duration.json'));
   }
   link(); build();
   console.log('Project ready: ' + P);

@@ -1,0 +1,32 @@
+Original Rome clip: alix2d_rome_27s_piper.mp4
+Linux test box, 8 CPU cores, 1920x1080, 30 fps.
+
+Full original render (patched innerShade, OLD renderer WITH swiftshader):
+workers: 4
+frames: 804
+shots: 9 (5 Alix Rome sample shots + 4 added camera-test shots)
+video_duration_s: 26.80
+frame_render_wall_s: 944.9
+render_min_per_video_min_frames_only: 35.3
+frames/w0.log:done 201 frames, 4.69 s/frame
+frames/w1.log:done 201 frames, 3.12 s/frame
+frames/w2.log:done 201 frames, 2.97 s/frame
+frames/w3.log:done 201 frames, 2.73 s/frame
+
+Later Rome test WITHOUT swiftshader (do not use swiftshader):
+workers: 1
+frames: 480-659 (180 frames, 6.00 s)
+frame_render_wall_incl_startup_s: 65.4
+render_min_per_video_min_incl_startup: 10.9
+renderer_sec_per_frame: 0.34
+render_min_per_video_min_from_renderer: 10.2
+
+Use this kit's renderer without swiftshader. For new videos, use the approved Egypt
+measurement (about 4.4 min per video minute, 4 workers) as the reference.
+Your Windows PC may be faster or slower.
+
+Kit clean-copy test WITHOUT swiftshader:
+workers: 4
+frames: 714-803 (90 frames, 3.00 s)
+frame_render_wall_s: 17.01
+total_wall_incl_encode_s: 19.46
