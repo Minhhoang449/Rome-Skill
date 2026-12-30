@@ -151,7 +151,7 @@ export function weatherOverlay(weather, strength = 1) {
   }
 }
 
-/** Clean documentary location / date title card (screen space). */
+/** Small cartoon location / date title card (screen space), shared by every era. */
 export function locationCard(titleStr, subStr = '', o = {}) {
   if (!titleStr) return;
   ui(() => {
@@ -160,15 +160,57 @@ export function locationCard(titleStr, subStr = '', o = {}) {
     const y = pos === 'center' ? H * 0.5 : pos === 'tl' ? 110 : H - 125;
     const align = pos === 'center' ? 'center' : 'left';
     const alpha = o.alpha ?? 0.94;
+    const inkColor = '#1d1420';
     g.save();
     g.globalAlpha = alpha;
+
+    const font = FONT.hand || FONT.bub;
+    let titleSize = o.size || 46, subSize = 32;
     if (pos !== 'center') {
-      rr(x - 18, y - 48, 6, subStr ? 86 : 54, 3, o.accent || '#e2b857');
-      rr(x - 12, y - 54, Math.max(380, titleStr.length * 24 + 44), subStr ? 98 : 66, 8, 'rgba(14,18,26,0.58)');
+      // Same footprint as before: the former outer accent stripe now sits inside the frame.
+      const left = x - 16, top = y - 52;
+      const w = Math.max(380, titleStr.length * 24 + 44) + 2;
+      const h = subStr ? 94 : 62;
+      const right = left + w, bottom = top + h;
+      const frame = () => {
+        g.beginPath();
+        g.moveTo(left + 19, top + 1);
+        g.bezierCurveTo(left + w * .32, top - 1, left + w * .69, top + 2, right - 18, top - 1);
+        g.bezierCurveTo(right - 5, top - 1, right + 2, top + 5, right + 1, top + 18);
+        g.bezierCurveTo(right - 1, top + h * .43, right + 2, bottom - 27, right, bottom - 17);
+        g.bezierCurveTo(right - 1, bottom - 4, right - 8, bottom + 1, right - 21, bottom);
+        g.bezierCurveTo(left + w * .64, bottom + 2, left + w * .29, bottom - 2, left + 18, bottom + 1);
+        g.bezierCurveTo(left + 5, bottom + 1, left - 1, bottom - 5, left, bottom - 19);
+        g.bezierCurveTo(left + 2, top + h * .52, left - 2, top + 30, left + 1, top + 20);
+        g.bezierCurveTo(left + 1, top + 6, left + 7, top, left + 19, top + 1);
+        g.closePath();
+      };
+      g.lineJoin = 'round'; g.lineCap = 'round';
+      g.save();
+      g.translate(3, 4);
+      frame(); g.fillStyle = 'rgba(29,20,32,0.45)'; g.fill();
+      g.restore();
+      frame();
+      g.fillStyle = '#58483d'; g.fill();
+      g.lineWidth = 5; g.strokeStyle = inkColor; g.stroke();
+
+      // Hand-drawn yellow accent, contained within the cartoon frame.
+      g.beginPath();
+      g.moveTo(left + 14, top + 15);
+      g.quadraticCurveTo(left + 11.5, top + h * .5, left + 13.5, bottom - 15);
+      g.lineWidth = 8; g.strokeStyle = o.accent || '#f0c65e'; g.stroke();
+
+      const available = right - (x + 12) - 13;
+      const titleWidth = tw(titleStr, titleSize, font, .5, '700');
+      if (!o.size && titleWidth > available) titleSize *= available / titleWidth;
+      if (subStr) {
+        const subWidth = tw(subStr, subSize, font, .3, '600');
+        if (subWidth > available) subSize *= available / subWidth;
+      }
     }
-    text(titleStr, x + (pos === 'center' ? 0 : 8), y - 10, o.size || 38, '#f7f3e8', { font: FONT.cond || FONT.head, align, sp: 2 });
+    text(titleStr, x + (pos === 'center' ? 0 : 12), y - (subStr ? 15 : 19), titleSize, '#fff4da', { font, w: '700', align, sp: .5, stroke: false, shadow: pos === 'center' });
     if (subStr) {
-      text(subStr, x + (pos === 'center' ? 0 : 8), y + 26, 20, '#d8cfb8', { font: FONT.mono || FONT.bub, align, sp: 2 });
+      text(subStr, x + (pos === 'center' ? 0 : 12), y + 23, subSize, '#f4e5c6', { font, w: '600', align, sp: .3, stroke: false, shadow: pos === 'center' });
     }
     g.restore();
   });
