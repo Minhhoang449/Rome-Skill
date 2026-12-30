@@ -256,7 +256,7 @@ function gizaBakery(o = {}) {
     mudbrickHouse(240, 880, 600, '#d2a26c', 2);
     // Diegetic wooden plank above kitchen arch (no floating HUD)
     rr(-560, -560, 360, 74, 8, '#6e4a2c');
-    
+    text('ROYAL BAKERY', -380, -512, 34, '#f2dfb8', { font: FONT.roman || FONT.serif });
   }, { par: 0.88 });
   back(() => {
     P.rr(-4000, -10, 8000, 1300, 0);

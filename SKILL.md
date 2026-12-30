@@ -555,8 +555,8 @@ cshot(T(59), globeZoomIn(), () => {
 ```
 
 ### Text in videos: documents, sets and location cards
-**Rule:** use real, readable text only on **featured document inserts**, such as letters, scrolls, postcards and typed notes. Write text that matches the narration and the era; never imitate writing with grey lines or bars.
-- **No text signs:** do not add text signs, shop signs, boards, labelled crates or road markers to sets or B-roll. Too much lettering clutters the frame. Sets and B-roll have no sign text by default, and the planner does not add signs.
+**Rule:** keep the original built-in labels on sets and vehicles, such as **MESS** on the army tent. Apart from those, use real, readable text only on **featured document inserts**, such as letters, scrolls, postcards and typed notes. Write text that matches the narration and the era; never imitate writing with grey lines or bars.
+- **No added text signs:** preserve the original built-in labels, but do not add text signs, shop signs, boards, labelled crates or road markers to sets or B-roll. Too much lettering clutters the frame. The extra sign helpers are off by default, and the planner does not add signs.
 - **Location card:** keep `BROLL.locationCard(place, date)` small in the **bottom-left corner**, which is its default position. B-roll shots show the same card with `location` and `sub`. By default in every era, the card uses a hand-drawn rounded frame with a dark outline, a flat warm-dark fill, a yellow accent, and Caveat cartoon lettering. Keep the entrance calm (a fade or gentle pop), with no strong bounce. Map inserts keep their standard map title.
 
 #### Document inserts

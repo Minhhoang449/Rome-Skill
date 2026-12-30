@@ -635,7 +635,7 @@ export const WILDWEST = {
       rr(-44, -110, 88, 110, 3, '#e8d8b4');
       rr(-34, -84, 68, 52, 2, '#c8b48e');
       ell(0, -64, 14, 14, '#362e28');
-      
+      text('WANTED', 0, -94, 16, '#4a281c', { font: FONT.roman });
       g.restore();
     });
   },
@@ -671,7 +671,7 @@ export const WILDWEST = {
         rr(bx + bw * 0.38, -148, 86, 176, 4, '#3e2a1c');
         rr(bx + 44, -138, 76, 86, 3, '#38302a');
         rr(bx + bw - 120, -138, 76, 86, 3, '#38302a');
-        
+        text(lbl, bx + bw / 2, 28 - bh + 72, 34, '#f0dec0', { font: FONT.roman });
       }
     }, { par: 0.8 });
   },
@@ -708,7 +708,7 @@ export const WILDWEST = {
       // Timber depot station + water tower
       rr(-760, -440, 920, 470, 4, '#8e5a38');
       poly([[-840, -430], [-300, -590], [240, -430]], '#4e3828');
-      
+      text('DEPOT', -300, -340, 44, '#f4e4c4', { font: FONT.roman });
       // Water tower
       rr(560, -580, 220, 240, 8, '#7a5436');
       poly([[540, -580], [670, -690], [800, -580]], '#4a3626');

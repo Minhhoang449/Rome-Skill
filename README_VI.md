@@ -87,8 +87,8 @@ Với video lịch sử dài 15–30 phút, nếu cảnh nào cũng quay nhân v
 - **Tự động trong `plan` và `qc`:** `node kit.mjs plan <thư mục>` tự xen kẽ cảnh nhân vật với B-roll theo từ khóa kịch bản; `node kit.mjs qc <thư mục>` tự cảnh báo nếu tỷ lệ B-roll quá thấp (`LOW_BROLL_RATIO`) hoặc có quá 3 cảnh nhân vật nối tiếp nhau (`CONSECUTIVE_CHAR_SHOTS`).
 
 ### Chữ trong video: giấy tờ, bối cảnh và thẻ địa danh
-**Quy tắc:** chỉ dùng chữ thật, đọc được trên **cảnh cận giấy tờ nổi bật**, như thư, cuộn giấy, bưu thiếp và ghi chú đánh máy. Nội dung phải khớp lời thoại và đúng thời kỳ; không dùng dòng xám hay thanh ngang để giả làm chữ viết.
-- **Không dùng biển hiệu có chữ:** không thêm biển hiệu, biển cửa hàng, bảng chữ, nhãn trên thùng hàng hoặc biển chỉ đường vào bối cảnh và B-roll vì làm khung hình bị rối. Mặc định bối cảnh và B-roll không có chữ trên biển hiệu; bộ lập kế hoạch tự động cũng không thêm biển hiệu.
+**Quy tắc:** giữ nguyên các nhãn có sẵn ban đầu trên bối cảnh và phương tiện, chẳng hạn chữ **MESS** trên lều quân đội. Ngoài các nhãn đó, chỉ dùng chữ thật, đọc được trên **cảnh cận giấy tờ nổi bật**, như thư, cuộn giấy, bưu thiếp và ghi chú đánh máy. Nội dung phải khớp lời thoại và đúng thời kỳ; không dùng dòng xám hay thanh ngang để giả làm chữ viết.
+- **Không thêm biển hiệu có chữ:** giữ nguyên các nhãn có sẵn ban đầu, nhưng không thêm biển hiệu, biển cửa hàng, bảng chữ, nhãn trên thùng hàng hoặc biển chỉ đường vào bối cảnh và B-roll vì làm khung hình bị rối. Các hàm biển hiệu bổ sung mặc định tắt; bộ lập kế hoạch tự động cũng không thêm biển hiệu.
 - **Thẻ địa danh:** giữ `BROLL.locationCard(place, date)` ở kích thước **nhỏ tại góc dưới bên trái**, là vị trí mặc định. Các cảnh B-roll dùng `location` và `sub` để hiện cùng thẻ này. Ở mọi thời kỳ, thẻ mặc định có khung bo tròn vẽ tay, viền đậm, nền nâu sẫm phẳng, vạch nhấn màu vàng và chữ hoạt hình Caveat. Khi xuất hiện chỉ mờ dần hiện ra hoặc phóng nhẹ, không nảy mạnh. Cảnh bản đồ giữ kiểu tiêu đề bản đồ thông thường.
 
 #### Chữ trên giấy tờ
