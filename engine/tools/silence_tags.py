@@ -31,7 +31,7 @@ VISUALS = {
 with open(os.path.join(os.path.dirname(__file__), "..", "web", "actions.json"), encoding="utf8") as catalog:
     ACTIONS = {entry["id"]: entry for entry in json.load(catalog)}
 VISUALS.update({key: name for name, action in ACTIONS.items() for key in action["keys"]})
-SEQUENCES = {tuple(cue[0] for cue in action["sfx"]): name for name, action in ACTIONS.items()}
+SEQUENCES = {tuple(cue[0] for cue in action["sfx"]): name for name, action in reversed(list(ACTIONS.items()))}
 
 # Default cue offsets (fraction of the silence, or seconds) when the tag gives no offsets.
 DEFAULT_PATTERNS = {

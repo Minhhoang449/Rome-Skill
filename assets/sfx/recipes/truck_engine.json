@@ -1,0 +1,32 @@
+{
+  "description": "truck engine with layered resonances",
+  "category": "general",
+  "duration": 5,
+  "lufs": -21,
+  "layers": [
+    {
+      "type": "legacy",
+      "sound": "boat_engine",
+      "pitch": 1.48,
+      "gain": -6
+    },
+    {
+      "type": "impulse",
+      "freqs": [
+        62,
+        104.16,
+        138.26
+      ],
+      "ring": 0.028000000000000004,
+      "dur": 0.1,
+      "repeat": {
+        "count": 49,
+        "interval": 0.1,
+        "jitter": 0.012,
+        "pitch_var": 1.8
+      }
+    }
+  ],
+  "seed": 238025462,
+  "variation": 0.02
+}

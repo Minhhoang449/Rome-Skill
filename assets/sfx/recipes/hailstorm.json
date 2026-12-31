@@ -1,0 +1,109 @@
+{
+  "description": "hailstorm with layered resonances",
+  "category": "nature",
+  "duration": 5,
+  "seed": 1262843512,
+  "variation": 0.015,
+  "lufs": -25,
+  "layers": [
+    {
+      "type": "group",
+      "sound": "rain",
+      "pitch": 0.87,
+      "gain": -6,
+      "dur": 5,
+      "layers": [
+        {
+          "type": "noise",
+          "color": "pink",
+          "dur": 4,
+          "filter": [
+            {
+              "type": "highpass",
+              "freq": 500
+            },
+            {
+              "type": "lowpass",
+              "freq": 8500
+            }
+          ],
+          "env": {
+            "shape": "flat",
+            "attack": 0.25,
+            "release": 0.4
+          },
+          "gain": -5,
+          "pan": -0.5
+        },
+        {
+          "type": "noise",
+          "color": "pink",
+          "dur": 4,
+          "filter": [
+            {
+              "type": "highpass",
+              "freq": 600
+            },
+            {
+              "type": "lowpass",
+              "freq": 8000
+            }
+          ],
+          "env": {
+            "shape": "flat",
+            "attack": 0.25,
+            "release": 0.4
+          },
+          "gain": -5,
+          "pan": 0.5
+        },
+        {
+          "type": "granular",
+          "dur": 3.8,
+          "density": 110,
+          "range": [
+            1000,
+            6500
+          ],
+          "grain": 0.018,
+          "gain": -5,
+          "pan": -0.2
+        },
+        {
+          "type": "granular",
+          "dur": 3.8,
+          "density": 30,
+          "range": [
+            700,
+            2800
+          ],
+          "grain": 0.025,
+          "gain": -12,
+          "tone": true,
+          "pan": 0.4
+        }
+      ]
+    },
+    {
+      "type": "impulse",
+      "freqs": [
+        620,
+        1041.6,
+        1382.6
+      ],
+      "ring": 0.012320000000000001,
+      "dur": 0.044,
+      "repeat": {
+        "count": 110,
+        "interval": 0.044,
+        "jitter": 0.005279999999999999,
+        "pitch_var": 1.8
+      }
+    }
+  ],
+  "reverb": {
+    "size": 0.8,
+    "mix": 0.12,
+    "damping": 4000
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "description": "stampede with layered resonances",
+  "category": "general",
+  "duration": 5,
+  "lufs": -20,
+  "layers": [
+    {
+      "type": "legacy",
+      "sound": "horse_gallop",
+      "pitch": 0.79,
+      "gain": -6
+    },
+    {
+      "type": "impulse",
+      "freqs": [
+        65,
+        109.2,
+        144.95
+      ],
+      "ring": 0.0364,
+      "dur": 0.13,
+      "repeat": {
+        "count": 37,
+        "interval": 0.13,
+        "jitter": 0.0156,
+        "pitch_var": 1.8
+      }
+    }
+  ],
+  "seed": 1689927682,
+  "variation": 0.02
+}

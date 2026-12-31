@@ -829,3 +829,8 @@ Use [silence: 5 visual=gallop] for a 4–8 second beat with automatic effects or
 Copy the full `web/action/` directory and `tools/action_schedule.mjs` when updating a project. `BROLL.action('gallop', {u,dof,era:'medieval'})` uses the current shot timing. Use `BROLL.actionKit.compose({id,kind,draw}, options)` with 4–8 seconds of motion. The draw function receives `{t,p,duration,tod,weather,era}` and returns callbacks named sky, distance, middle, ground and foreground. Animate at least two planes independently. Use `actionCamera('pan'|'push'|'follow', {target,shake})` with a world-space target function for tracking. Weather supports none, rain, snow, fog, storm and sand.
 
 The planner reserves tagged action beats first. A repeated ID or alias within 180 seconds keeps its audio over a landscape cutaway. Automatic action B-roll uses matching 4–8 second narration slots. Suggestions share the same cooldown.
+
+## Outdoor action library
+
+Use [silence: 5 visual=desert_axle] or BROLL.action with a catalog ID. See docs/ACTION_BACKLOG.md. Run node engine/tools/review_batch.mjs --library NN from the kit root with Python, Pillow, NumPy and SciPy for ten 720p previews and a labelled sheet in review/action-NN/. Keep previous review folders for cumulative perceptual hashing every fifth batch.
+- 01 · desert_axle, caravan_whiteout, nile_ferry_break, colossus_sled, tomb_threshold, locust_canopy, obelisk_rise, reed_hunt, canal_shaduf, barque_procession

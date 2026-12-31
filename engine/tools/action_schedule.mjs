@@ -35,7 +35,7 @@ export function actionSchedule(tags){
   }
   function pick(text,era,time,duration){
     if(duration<4 || duration>8 || !Number.isFinite(duration))return;
-    return actions.find(action => (action.eras ?? compatible[action.id] ?? [action.era]).includes(era)
+    return [...actions.filter(a=>a.batch),...actions.filter(a=>!a.batch)].find(action => (action.eras ?? compatible[action.id] ?? [action.era]).includes(era)
       && action.re.test(text) && available(action.id,time));
   }
   return {available,reserve,repeats,pick};

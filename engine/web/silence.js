@@ -10,6 +10,7 @@ import {
 import * as C from './rig.js';
 import * as W2 from './ww2_world.js';
 import { skyPass, landscapePan, weatherOverlay } from './broll.js';
+import { libraryAction } from './action/library.js';
 import actions from './actions.json' with { type: 'json' };
 import { bomberPlane } from './action/vehicles.js';
 import { outdoorAction } from './outdoor_actions.js';
@@ -23,7 +24,7 @@ export const SILENCE_VISUALS = {
   sea_waves: 'sea', boat_engine: 'sea', wind: 'wind', fire_crackle: 'fire',
   ...Object.fromEntries(actions.flatMap(action => action.keys.map(key => [key, action.id]))),
   ...Object.fromEntries(actions.map(action => [action.id, action.id])),
-  ...Object.fromEntries(actions.map(action => [action.sfx.map(([name]) => name).join(','), action.id])),
+  ...Object.fromEntries(actions.slice().reverse().map(action => [action.sfx.map(([name]) => name).join(','), action.id])),
 };
 
 /** Pick a visual from SFX cue names (strings or {name}). */
@@ -450,7 +451,8 @@ export function silenceBeat(o = {}) {
   const visual = o.visual || visualForSfx(o.sfx || o.cues || []);
   const id = ({ battle:'battle_ancient', sea:'sea_storm' })[visual] || visual;
   const action = actions.find(entry => entry.id === id);
-  if (action || id === 'wind') {
+  if (action?.batch) libraryAction(action,o);
+  else if (action || id === 'wind') {
     outdoorAction(id, { ...action, ...o }, weatherOverlay);
   } else (SCENES[id] || genericSilence)(o);
 }

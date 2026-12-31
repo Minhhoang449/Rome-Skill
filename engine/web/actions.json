@@ -22,5 +22,15 @@
   {"id":"zeus_lightning","era":"greece","tod":"overcast","weather":"rain","match":"zeus|olympus|thunderbolt","sfx":[["wind",0],["thunder",1.25],["thunder",3.3]],"preview":3.36,"keys":[]},
   {"id":"titan_clash","era":"greece","tod":"dusk","weather":"dust","match":"titanomachy|titans?|clash of the giants","sfx":[["war_drums",0],["explosion_far",1.6],["explosion_near",3.5]],"preview":1.63,"keys":[]},
   {"id":"sea_monster","era":"viking","tod":"night","weather":"fog","match":"kraken|sea monster|tentacles","sfx":[["sea_waves",0],["splash",1],["rope_creak",1.7],["splash",2.7]],"preview":3.18,"keys":[]},
-  {"id":"thor_storm","era":"viking","tod":"night","weather":"rain","match":"thor|mjolnir|mjöllnir|thunder hammer","sfx":[["sea_waves",0],["wind",0],["thunder",1.7],["hammer_anvil",2],["thunder",3.7]],"preview":1.79,"keys":[]}
+  {"id":"thor_storm","era":"viking","tod":"night","weather":"rain","match":"thor|mjolnir|mjöllnir|thunder hammer","sfx":[["sea_waves",0],["wind",0],["thunder",1.7],["hammer_anvil",2],["thunder",3.7]],"preview":1.79,"keys":[]},
+  {"id":"desert_axle","batch":1,"era":"egypt","tod":"dawn","weather":"none","camera":"follow","match":"chariot axle|desert axle","sfx":[["chariot",0],["horse_neigh",2.3]],"preview":2.5,"keys":[]},
+  {"id":"caravan_whiteout","batch":1,"era":"egypt","tod":"dusk","weather":"sand","camera":"pan","match":"camel caravan|caravan whiteout","sfx":[["sand_wind",0],["chains",1]],"preview":2.5,"keys":[]},
+  {"id":"nile_ferry_break","batch":1,"era":"egypt","tod":"day","weather":"rain","camera":"follow","match":"nile ferry|nile ferry break","sfx":[["river",0],["rope_creak",1],["splash",2]],"preview":2.5,"keys":[]},
+  {"id":"colossus_sled","batch":1,"era":"egypt","tod":"day","weather":"none","camera":"pan","match":"statue sled|colossus sled","sfx":[["stone_drag",0],["crowd_heave",0.7],["rope_creak",2]],"preview":2.5,"keys":[]},
+  {"id":"tomb_threshold","batch":1,"era":"egypt","tod":"night","weather":"none","camera":"push","match":"tomb entrance|tomb threshold","sfx":[["wind",0],["torch_ignite",0.1],["stone_drag",3]],"preview":2.5,"keys":[]},
+  {"id":"locust_canopy","batch":1,"era":"egypt","tod":"day","weather":"none","camera":"pan","match":"locust swarm|locust canopy","sfx":[["wind",0],["birds_morning",1.2]],"preview":2.5,"keys":[]},
+  {"id":"obelisk_rise","batch":1,"era":"egypt","tod":"dawn","weather":"none","camera":"follow","match":"raise the obelisk|obelisk rise","sfx":[["rope_creak",0],["crowd_heave",0.6],["stone_drag",2.2]],"preview":2.5,"keys":[]},
+  {"id":"reed_hunt","batch":1,"era":"egypt","tod":"dawn","weather":"fog","camera":"follow","match":"reed hunt|reed hunt","sfx":[["oars",0],["birds_morning",1.2],["splash",2.4]],"preview":2.5,"keys":[]},
+  {"id":"canal_shaduf","batch":1,"era":"egypt","tod":"day","weather":"none","camera":"pan","match":"shaduf|canal shaduf","sfx":[["rope_creak",0],["splash",2],["gulp",3]],"preview":2.5,"keys":[]},
+  {"id":"barque_procession","batch":1,"era":"egypt","tod":"dusk","weather":"none","camera":"push","match":"sacred barque|barque procession","sfx":[["oars",0],["crowd_murmur",1.2]],"preview":2.5,"keys":[]}
 ]

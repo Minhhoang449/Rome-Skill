@@ -356,3 +356,8 @@ Dùng [silence: 5 visual=gallop] trong kịch bản, thay gallop bằng mã dư�
 Thư mục `engine/web/action/` chứa phương tiện, đám đông, vật phóng, hiệu ứng và địa hình. Khi cập nhật dự án cũ, chép cả thư mục này cùng `tools/action_schedule.mjs`. Dùng `BROLL.action('gallop', {u,dof,era:'medieval'})` cho cảnh xen hoặc `[silence: 5 visual=gallop]` để tự phối hiệu ứng trong khoảng lặng.
 
 Planner ưu tiên thẻ đã đặt, chọn cảnh xen trong khoảng 4–8 giây và áp dụng thời gian chờ 180 giây cho từng mã, kể cả bí danh. Thẻ lặp quá sớm giữ âm thanh và dùng hình phong cảnh. Camera có thể lia, đẩy hoặc bám theo quỹ đạo. Mỗi cảnh cần chuyển động độc lập ở ít nhất hai trong năm lớp.
+
+## Thư viện hành động ngoài trời
+
+Dùng [silence: 5 visual=desert_axle] hoặc BROLL.action với ID trong docs/ACTION_BACKLOG.md. Chạy node engine/tools/review_batch.mjs --library NN tại gốc kit với Python, Pillow, NumPy và SciPy để tạo 10 MP4 720p và ảnh ghép trong review/action-NN/. Giữ các thư mục này để so sánh hình tích lũy mỗi 5 đợt.
+- 01 · desert_axle, caravan_whiteout, nile_ferry_break, colossus_sled, tomb_threshold, locust_canopy, obelisk_rise, reed_hunt, canal_shaduf, barque_procession

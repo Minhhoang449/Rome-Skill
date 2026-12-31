@@ -1,0 +1,32 @@
+{
+  "description": "wood creak with layered resonances",
+  "category": "general",
+  "duration": 3,
+  "lufs": -21,
+  "layers": [
+    {
+      "type": "legacy",
+      "sound": "rope_creak",
+      "pitch": 0.68,
+      "gain": -6
+    },
+    {
+      "type": "impulse",
+      "freqs": [
+        137,
+        230.16,
+        305.51
+      ],
+      "ring": 0.18760000000000002,
+      "dur": 0.45,
+      "repeat": {
+        "count": 3,
+        "interval": 0.67,
+        "jitter": 0.0804,
+        "pitch_var": 1.8
+      }
+    }
+  ],
+  "seed": 135353942,
+  "variation": 0.02
+}

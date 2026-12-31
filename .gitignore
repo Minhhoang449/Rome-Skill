@@ -5,3 +5,4 @@ renders/
 out/
 *.log
 .cache/
+/review/action-*/
