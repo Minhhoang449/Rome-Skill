@@ -10,6 +10,13 @@
 - **SKILL.md**: hướng dẫn chi tiết từng bước dành cho Muse, kèm công thức preset máy quay chuẩn điện ảnh như mẫu La Mã.
 - **kit.mjs**: lệnh tạo dự án, xem trước và render video, chạy được trên Windows PowerShell.
 
+## Hồ sơ 6 kênh YouTube
+Trước khi viết kịch bản, Muse phải đọc `docs/channels/README.md` và hồ sơ đúng kênh trong `docs/channels/<slug>.md`. Luôn truyền `--channel "<Tên kênh>"` khi chạy `new`, `plan`, `lint-script`, `audit` và `render`. Hồ sơ không ghi giọng đọc; người dùng tự chọn giọng. Liệt kê kênh bằng `node kit.mjs channels`, xem một kênh bằng `node kit.mjs channel <slug>`.
+
+Sáu kênh: Goofball History, Botched Battles, Dropped In Then, Pantheon Loom, Textbook Myths, Throne Oddities.
+
+Các quy tắc cũ vẫn giữ: không thêm biển chữ phủ lên hình; B-roll tài liệu không có nhân vật khoảng 35–50%; khoảng lặng kèm SFX; mở đầu quả địa cầu chậm; thoại hài chỉ khi chủ đề cần, không ép số câu; bong bóng mây nhỏ hoặc không dùng; không đóng khung thiên vị; mọi số liệu phải có nguồn trong `sources.md`.
+
 ## Cách dùng với Muse
 1. Giải nén file zip, ví dụ vào `D:\Video\Alix2D-WhatIf-Kit`. Giữ nguyên cấu trúc thư mục.
 2. Gửi cho Muse câu sau (thay đường dẫn bằng đường dẫn thật trên máy):
@@ -399,7 +406,7 @@ Cảnh mở đầu xoay bản đồ Trái Đất nay mặc định kéo dài **8
 2. **Sổ lịch sử chống trùng lặp giữa các video (`channel_registry/<tên-kênh>.json`)**:
    - Tự động lưu sau mỗi lần render đầy đủ (hoặc chạy `node kit.mjs record <thư-mục> --channel "<Tên kênh>"`).
    - Cảnh báo khi video mới trùng >40% chuỗi cảnh (lỗi >55%), trùng 3 cảnh mở đầu, trùng biến thể nhạc nền, lặp cùng một cấu trúc kịch bản hoặc công thức tiêu đề 3 tập liên tiếp, hay làm chủ đề quá giống nhau liên tiếp.
-   - Khi chạy `node kit.mjs plan <thư-mục> --channel "<Tên kênh>"`, bộ lập kế hoạch ưu tiên **cảnh và B-roll ít dùng nhất gần đây (LRU)** và tự xoay các nút biến thiên theo `seed` (hướng bay quả địa cầu, bộ chuyển động máy quay, tông màu, kiểu chuyển cảnh, biến thể nhạc nền).
+   - Khi chạy `node kit.mjs plan <thư-mục> --channel "<Tên kênh>"`, bộ lập kế hoạch ưu tiên **cảnh và B-roll ít dùng nhất gần đây (LRU)** và tự xoay các nút biến thiên theo `seed` (hướng bay quả địa cầu, bộ chuyển động máy quay, tông màu, kiểu chuyển cảnh, biến thể nhạc nền). Nếu không chỉ `--era`, kế hoạch dùng thời đại mặc định của hồ sơ kênh. `audit` cảnh báo nếu thời đại nằm ngoài phạm vi kênh hoặc cấu trúc không nằm trong 6 cấu trúc được phép.
 3. **Yêu cầu giá trị con người cho Muse**:
    - Mỗi tập phải có file `sources.md` (ít nhất 2 nguồn lịch sử kiểm chứng được) và `project.json` ghi rõ `channel`, `title`, `angle` (góc nhìn riêng), `structure` (xoay vòng 6 cấu trúc cho từng kênh trong `SKILL.md`, không lặp 3 tập liền).
 4. **Kiểm toán tổng hợp & cổng chặn render (`node kit.mjs audit <thư-mục>`)**:

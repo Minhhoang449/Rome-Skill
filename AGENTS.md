@@ -2,6 +2,8 @@
 
 Read `SKILL.md` (and `README_VI.md`) before any change; they are the source of truth.
 
+Before writing any script, read `docs/channels/<slug>.md` for the target channel. Always pass `--channel "<Channel Name>"`. Profiles live in `docs/channels/` and `engine/channels.json`. Do not put a narration voice in a channel profile.
+
 ## Where things live
 
 - Sets: `engine/web/sets.js`, `engine/web/era_worlds.js`, `engine/web/ww2_world.js`
@@ -44,6 +46,7 @@ When adding a scene, copy the style and structure of an existing one in the same
 
 - **Globe intro timing**: default is **8.0 s** (0.6 s lead-in + 2.6 s calm eased spin + 2.3 s slow zoom-in + 2.5 s destination hold with bottom-left cartoon location card). Configure in `project.json` (`"globe": { "duration": 8.0, "hold": 2.5 }`) or `--globe-dur` / `--globe-hold`.
 - **Required per-episode files**: `sources.md` (>= 2 verifiable historical sources/primary accounts) and `project.json` (`channel`, `title`, `angle`, `structure`).
-- **Always pass `--channel "<Channel Name>"`** when running `plan`, `audit`, and `render` so the planner rotates least-recently-used sets/B-roll/music/grades and logs to `channel_registry/<channel>.json`.
+- **Always pass `--channel "<Channel Name>"`** when running `new`, `plan`, `lint-script`, `audit`, and `render`. The channel profile sets the default era and allowed structures. Audit warns if the era is outside that channel's scope or the structure is not allowed. The planner also rotates least-recently-used sets/B-roll/music/grades and logs to `channel_registry/<channel>.json`.
+- Read `docs/channels/<slug>.md` before writing the script. Keep the channel's scope: do not borrow another channel's niche.
 - **Run `node kit.mjs audit <dir>` before rendering**: `kit.mjs render` refuses if the audit status is `FAIL` (override only for scratch tests with `--force`).
 - **Action scenes and channel history**: preserve the 180-second cooldown. Channel LRU applies to automatic action cutaways and silence suggestions; respect explicit silence visuals.

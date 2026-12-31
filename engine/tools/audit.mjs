@@ -5,11 +5,13 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { lintScript } from './script_lint.mjs';
 import { checkUniqueness, readProjectConfig, resolveChannelName } from './channel_registry.mjs';
+import { resolveChannelProfile, channelScopeIssues } from './channel_profiles.mjs';
 
 export function runAudit(projectDir, opts = {}) {
   const P = path.resolve(projectDir);
   const cfg = readProjectConfig(P);
   const channel = resolveChannelName(P, opts.channel || null);
+  const profile = resolveChannelProfile(channel);
 
   // 1. Script specificity lint (strict: sources.md required for PASS)
   const lint = lintScript(P, {
@@ -27,6 +29,19 @@ export function runAudit(projectDir, opts = {}) {
 
   // 3. Variation knobs & QC report check
   const extraIssues = [];
+  let plannedEra = cfg.era || null;
+  const variationPath = path.join(P, 'out', 'plan_variation.json');
+  if (!plannedEra && fs.existsSync(variationPath)) {
+    try { plannedEra = JSON.parse(fs.readFileSync(variationPath, 'utf8')).era || null; } catch {}
+  }
+  if (channel && !profile) {
+    extraIssues.push({
+      severity: 'WARN',
+      code: 'CHANNEL_PROFILE_UNKNOWN',
+      detail: `No profile in engine/channels.json for "${channel}". Use one of the six locked channel names.`,
+    });
+  }
+  extraIssues.push(...channelScopeIssues(profile, { era: plannedEra, structure: cfg.structure || null }));
   const varPath = path.join(P, 'out', 'plan_variation.json');
   const hasVariation = fs.existsSync(varPath);
   if (!hasVariation) {

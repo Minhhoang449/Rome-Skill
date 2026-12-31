@@ -11,6 +11,7 @@ import { historyScenes } from '../web/history_catalog.js';
 import { rooms } from '../web/room_layouts.js';
 import { actions, actionSchedule, supportsEra, canonicalAction, orderByChannelLru } from './action_schedule.mjs';
 import { DEFAULT_REGISTRY_DIR, getLruUsageCounts, resolveChannelName } from './channel_registry.mjs';
+import { resolveChannelProfile } from './channel_profiles.mjs';
 
 const args = process.argv.slice(2);
 const P = path.resolve(args[0] || '.');
@@ -58,6 +59,7 @@ function mulberry32(a) {
   };
 }
 const channelName = resolveChannelName(P, opt('channel', null));
+const channelProfile = resolveChannelProfile(channelName);
 const registryDir = opt('registry', projectCfg.registryDir || DEFAULT_REGISTRY_DIR);
 const lru = getLruUsageCounts(channelName, registryDir, 6, projectCfg.id || path.basename(P));
 const seedArg = opt('seed', null);
@@ -154,8 +156,9 @@ const isComedyScript = !!(dlg && dlg.enabled && Array.isArray(dlg.lines) && dlg.
 
 // 2. Detect era from --era or keyword scoring
 function detectEra(text) {
-  const forced = opt('era', null);
+  const forced = opt('era', null) || projectCfg.era || null;
   if (forced && ERA_CATALOG[forced]) return forced;
+  if (!forced && channelProfile?.defaultEra && ERA_CATALOG[channelProfile.defaultEra]) return channelProfile.defaultEra;
   const low = text.toLowerCase();
   let best = 'medieval', bestScore = -1;
   for (const [k, meta] of Object.entries(ERA_CATALOG)) {

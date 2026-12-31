@@ -7,6 +7,12 @@ description: Make 16:9 2D/2.5D history "What If / Imagine you wake up in…" vid
 
 Follow this guide in order. The engine, characters and camera come from **AlixAutomation/What-If-Skill** (https://github.com/AlixAutomation/What-If-Skill). This kit uses only its 2D canvas mode. Do not switch to 3D: the target machine is weak.
 
+## Channel profiles
+
+Before writing any script, read `docs/channels/README.md` and the matching profile in `docs/channels/<slug>.md`. Always pass `--channel "<Channel Name>"` to `new`, `plan`, `lint-script`, `audit`, and `render`. The six channels are Goofball History, Botched Battles, Dropped In Then, Pantheon Loom, Textbook Myths, and Throne Oddities. List them with `node kit.mjs channels` and print one with `node kit.mjs channel <slug>`. Profiles do not include a narration voice; the user chooses the voice separately.
+
+Keep these rules on every channel: no added overlay text signs; documentary B-roll without the character at 35–50%; silent beats with SFX; a slow globe intro; comedy dialogue only when the topic calls for it, never a forced number of lines; small cloud bubbles or none; no partisan framing; every figure sourced in `sources.md`.
+
 Before starting, watch `examples/egypt/whatif_egypt_alix_preview_720p.mp4` and read `examples/egypt/src/05_world.js` and `examples/egypt/src/10_film.js`. The 720p file is a preview of the approved full-HD Egypt render, which was too large to include in this repository. These are the approved reference. The second demo, `examples/rome/`, shows the original Alix Rome sample and four extra camera moves. The other demos (`examples/ww2/`, `examples/comedy/`, `examples/medieval/`) also ship as 720p previews. Reuse the engine and the structure, but write a new story and build new sets, costumes and props for every video.
 
 See **The three demos** at the end of section 1 for all three examples.
@@ -911,7 +917,7 @@ YouTube's **Inauthentic Content** policy (renamed from "repetitious content" in 
 ### Topic & packaging discipline
 
 - **Never batch near-identical topics back-to-back** (e.g. do not make 5–10 *"Worst Jobs in X"* episodes in a row). Alternate eras, angles, title formulas, and thumbnail compositions.
-- **Cross-video uniqueness**: pass `--channel "<Name>"` to `plan`, `audit`, and `render`. After each full render, `kit.mjs` updates `channel_registry/<channel>.json` with sets, B-roll, action scenes, opening shots, music variant, colour grade, intro variant, and sentence hashes. The planner automatically prefers **least-recently-used** sets/B-roll and rotates variation knobs (globe approach arc, camera mix, colour grade, transition style, chapter card style, music variant).
+- **Cross-video uniqueness**: pass `--channel "<Name>"` to `new`, `plan`, `lint-script`, `audit`, and `render`. Read `docs/channels/<slug>.md` before writing the script. Audit warns if the era is outside the channel profile or the structure is not allowed. After each full render, `kit.mjs` updates `channel_registry/<channel>.json` with sets, B-roll, action scenes, opening shots, music variant, colour grade, intro variant, and sentence hashes. The planner automatically prefers **least-recently-used** sets/B-roll and rotates variation knobs (globe approach arc, camera mix, colour grade, transition style, chapter card style, music variant).
 
 ### New CLI commands & render gate
 

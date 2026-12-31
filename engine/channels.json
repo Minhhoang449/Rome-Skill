@@ -1,0 +1,247 @@
+{
+  "goofball-history": {
+    "name": "Goofball History",
+    "handle": "@goofballhistory",
+    "defaultEra": "medieval",
+    "eras": [
+      "medieval",
+      "rome",
+      "egypt",
+      "greece",
+      "viking"
+    ],
+    "tone": "Warm, goofy, and specific. Comedy comes from the history, not from invented slapstick.",
+    "comedyLevel": "High. Frequent jokes, still sourced.",
+    "narrativeMode": "Narrator-led. Character dialogue is allowed when it is natural for the joke. Never force a fixed number of lines. Comedy mode may use small cloud bubbles or none.",
+    "structures": [
+      "cold-open-blunder",
+      "escalation-chain",
+      "two-fools-rivalry",
+      "bureaucracy-backfire",
+      "eyewitness-diary",
+      "fake-plan-vs-reality"
+    ],
+    "sets": [
+      "MEDIEVAL.villageSquare",
+      "MEDIEVAL.tavern",
+      "SET.rome",
+      "SET.egypt"
+    ],
+    "actionScenes": [
+      "mill_runaway",
+      "thatch_bucket",
+      "drawbridge_cart",
+      "gate_ram",
+      "circus_turn"
+    ],
+    "brollRatio": {
+      "min": 0.35,
+      "max": 0.5
+    }
+  },
+  "botched-battles": {
+    "name": "Botched Battles",
+    "handle": "@botchedbattles",
+    "defaultEra": "ww2",
+    "eras": [
+      "ww2",
+      "medieval",
+      "rome",
+      "greece",
+      "japan",
+      "viking"
+    ],
+    "tone": "Dry humor over real stakes. Explain the decision, the terrain, and the cost. No gore spectacle and no partisan cheering.",
+    "comedyLevel": "Medium. The failure is the joke; the casualties are not.",
+    "narrativeMode": "Narrator-led. Short quoted orders are fine. Do not force dialogue.",
+    "structures": [
+      "order-gone-wrong",
+      "map-misread",
+      "logistics-collapse",
+      "friendly-fire-cascade",
+      "hubris-vs-terrain",
+      "hour-by-hour-unraveling"
+    ],
+    "sets": [
+      "WW2.mapRoom",
+      "WW2.trench",
+      "WW2.beachLanding",
+      "WW2.armyCamp",
+      "MEDIEVAL.battlefieldCamp"
+    ],
+    "actionScenes": [
+      "tank_advance",
+      "beach_landing",
+      "dogfight",
+      "musket_volley",
+      "testudo_roof",
+      "longbow_stakes",
+      "winter_retreat"
+    ],
+    "brollRatio": {
+      "min": 0.35,
+      "max": 0.5
+    }
+  },
+  "dropped-in-then": {
+    "name": "Dropped In Then",
+    "handle": "@droppedinthen",
+    "defaultEra": "rome",
+    "eras": [
+      "rome",
+      "egypt",
+      "medieval",
+      "greece",
+      "japan",
+      "viking",
+      "wildwest"
+    ],
+    "tone": "Dramatic and concrete. Sensory, practical, and historically careful. Light humor only when the situation earns it.",
+    "comedyLevel": "Low.",
+    "narrativeMode": "Second person. The viewer is 'you'. Do not switch the episode into a third-person lecture.",
+    "structures": [
+      "dawn-to-midnight",
+      "first-hour-shock",
+      "three-mistakes-you-make",
+      "payday-and-taxes",
+      "storm-or-crisis-test",
+      "rank-shift-contrast"
+    ],
+    "sets": [
+      "SET.rome",
+      "SET.egypt",
+      "MEDIEVAL.villageSquare",
+      "MEDIEVAL.castleCourtyard",
+      "ERA sets for japan and viking"
+    ],
+    "actionScenes": [
+      "canal_shaduf",
+      "nile_ferry_break",
+      "plague_street",
+      "agora_ballots",
+      "rice_dike",
+      "wagon_river"
+    ],
+    "brollRatio": {
+      "min": 0.35,
+      "max": 0.5
+    }
+  },
+  "pantheon-loom": {
+    "name": "Pantheon Loom",
+    "handle": "@pantheonloom",
+    "defaultEra": "greece",
+    "eras": [
+      "greece",
+      "egypt",
+      "viking"
+    ],
+    "tone": "Cinematic and clear, with light humor. Never mock living religions. Avoid partisan or sectarian framing.",
+    "comedyLevel": "Low to medium.",
+    "narrativeMode": "Narrator-led story retelling. Dialogue only when the myth itself is a conversation.",
+    "structures": [
+      "origin-riddle",
+      "bargain-with-a-catch",
+      "hubris-and-punishment",
+      "rival-gods-wager",
+      "mortal-outsmarts-god",
+      "two-cultures-compared"
+    ],
+    "sets": [
+      "ERA.GREECE sets",
+      "SET.egypt",
+      "viking fjord and hall sets"
+    ],
+    "actionScenes": [
+      "zeus_lightning",
+      "titan_clash",
+      "medusa_frieze",
+      "hydra_regrowth",
+      "icarus_wax",
+      "ra_sun_boat",
+      "anubis_balance",
+      "thor_serpent",
+      "world_tree_bridge"
+    ],
+    "brollRatio": {
+      "min": 0.35,
+      "max": 0.5
+    }
+  },
+  "textbook-myths": {
+    "name": "Textbook Myths",
+    "handle": "@textbookmyths",
+    "defaultEra": "medieval",
+    "eras": [
+      "medieval",
+      "rome",
+      "egypt",
+      "greece",
+      "viking"
+    ],
+    "tone": "Clear, calm, and specific. No attack on schools, teachers, or politics.",
+    "comedyLevel": "Low. A dry correction is enough.",
+    "narrativeMode": "Narrator-led. No forced character dialogue.",
+    "structures": [
+      "myth-vs-artifact",
+      "who-invented-the-lie",
+      "follow-the-money",
+      "daily-routine-audit",
+      "archaeology-twist",
+      "primary-source-trial"
+    ],
+    "sets": [
+      "MEDIEVAL.villageSquare",
+      "MEDIEVAL.tavern",
+      "SET.rome",
+      "SET.egypt"
+    ],
+    "actionScenes": [
+      "olive_press",
+      "canal_shaduf",
+      "mill_runaway",
+      "quarantine_rope",
+      "ice_delivery"
+    ],
+    "brollRatio": {
+      "min": 0.35,
+      "max": 0.5
+    }
+  },
+  "throne-oddities": {
+    "name": "Throne Oddities",
+    "handle": "@throneoddities",
+    "defaultEra": "medieval",
+    "eras": [
+      "medieval",
+      "rome",
+      "egypt",
+      "greece"
+    ],
+    "tone": "Curious, a little gross, and sourced. Dark humor is allowed. No partisan royal gossip dressed up as fact.",
+    "comedyLevel": "Medium.",
+    "narrativeMode": "Narrator-led. Court dialogue only when a source supports the scene.",
+    "structures": [
+      "court-etiquette-trap",
+      "before-modern-fix",
+      "royal-doctor-prescription",
+      "palace-budget-audit",
+      "heir-survival-guide",
+      "one-bizarre-law"
+    ],
+    "sets": [
+      "MEDIEVAL.castleCourtyard",
+      "SET.rome",
+      "SET.egypt"
+    ],
+    "actionScenes": [
+      "pompeii_awning",
+      "rome_firebreak",
+      "joust_splinters"
+    ],
+    "brollRatio": {
+      "min": 0.35,
+      "max": 0.5
+    }
+  }
+}

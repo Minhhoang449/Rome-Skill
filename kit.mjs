@@ -5,6 +5,8 @@
 // node kit.mjs lint-script <project>           script specificity & cliché lint
 // node kit.mjs audit <project>                 unified PASS/WARN/FAIL anti-mass-production audit
 // node kit.mjs record <project> --channel <c>  record project into channel_registry/<c>.json
+// node kit.mjs channels                        list the six channel profiles
+// node kit.mjs channel <slug>                  print one channel profile
 // node kit.mjs link <project>               point an existing project at this kit after moving it
 // node kit.mjs build <project>
 // node kit.mjs preview <project>            one still near the middle of every shot + contact sheet
@@ -37,7 +39,22 @@ if (cmd === 'sfx') {
   process.exit(r.status ?? 1);
 }
 
-if (!cmd || !target) die('usage: node kit.mjs new|link|build|preview|render|plan|qc|lint-script|audit|record <project> [options]');
+if (cmd === 'channels' || cmd === 'channel') {
+  const { listChannelProfiles, resolveChannelProfile } = await import(pathToFileURL(path.join(ENGINE, 'tools', 'channel_profiles.mjs')).href);
+  if (cmd === 'channels') {
+    for (const ch of listChannelProfiles()) {
+      console.log([ch.slug, ch.name, ch.handle, 'era=' + ch.defaultEra, 'mode=' + ch.narrativeMode.split('.')[0]].join(' | '));
+    }
+    process.exit(0);
+  }
+  const slug = target;
+  if (!slug) die('usage: node kit.mjs channel <slug>');
+  const profile = resolveChannelProfile(slug);
+  if (!profile) die('Unknown channel: ' + slug);
+  console.log(JSON.stringify(profile, null, 2));
+  process.exit(0);
+}
+if (!cmd || !target) die('usage: node kit.mjs new|link|build|preview|render|plan|qc|lint-script|audit|record|channels|channel <project|slug> [options]');
 const P = path.resolve(target);
 const frameFile = (dir, f) => path.join(dir, 'f' + String(f).padStart(4, '0') + '.jpg');
 
@@ -211,8 +228,16 @@ if (cmd === 'new') {
   fs.mkdirSync(P, { recursive: true });
   fs.cpSync(ENGINE, P, { recursive: true, filter: src => !src.split(path.sep).includes('node_modules') });
   fs.mkdirSync(path.join(P, 'voice'), { recursive: true }); fs.mkdirSync(path.join(P, 'out'), { recursive: true });
-  const eraName = opt('era', null);
+  let eraName = opt('era', null);
   const demo = demos[0] || null;
+  const channelArg = opt('channel', null);
+  let channelProfile = null;
+  if (channelArg) {
+    const { resolveChannelProfile } = await import(pathToFileURL(path.join(ENGINE, 'tools', 'channel_profiles.mjs')).href);
+    channelProfile = resolveChannelProfile(channelArg);
+    if (!channelProfile) die('Unknown channel: ' + channelArg + '. Run: node kit.mjs channels');
+    if (!eraName && !demo) eraName = channelProfile.defaultEra;
+  }
   if (eraName && demo) die('Choose either a demo flag (--egypt/--rome/--ww2/--comedy) or --era <name>, not both');
   if (demo) {
     const ex = path.join(KIT, 'examples', demo);
@@ -247,7 +272,17 @@ if (cmd === 'new') {
     fs.writeFileSync(path.join(P, 'voice', 'words.json'), JSON.stringify(wArr, null, 2));
     fs.writeFileSync(path.join(P, 'web', 'words.js'), `export const WT = ${JSON.stringify(wArr.map(x => x.s))};\nexport const WE = ${JSON.stringify(wArr.map(x => x.e))};\nexport const DUR = ${dur};\n`);
     fs.writeFileSync(path.join(P, 'web', 'env.js'), `export const ENV = new Array(${Math.ceil(dur * 60)}).fill(0.25);\nexport const BRI = new Array(${Math.ceil(dur * 60)}).fill(0.25);\nexport const EHZ = 60;\n`);
-    run(process.execPath, [path.join(ENGINE, 'tools', 'plan_film.mjs'), P, '--era', eraName]);
+    const planArgs = [path.join(ENGINE, 'tools', 'plan_film.mjs'), P, '--era', eraName];
+    if (channelProfile) planArgs.push('--channel', channelProfile.name);
+    run(process.execPath, planArgs);
+  }
+  if (channelProfile) {
+    const cfgPath = path.join(P, 'project.json');
+    const cfg = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, 'utf8').replace(/^\uFEFF/, '')) : {};
+    cfg.channel = channelProfile.name;
+    if (eraName) cfg.era = eraName;
+    if (!cfg.structure) cfg.structure = channelProfile.structures[0];
+    fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + '\n');
   }
   link(); build();
   console.log('Project ready: ' + P);
