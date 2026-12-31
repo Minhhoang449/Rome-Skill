@@ -38,13 +38,77 @@ const BOREAL = [[[-140, 58], [-60, 58], [-60, 50], [-140, 50]], [[25, 64], [150,
 
 
 // ---------------- camera ----------------
+// Calm quintic-blended easing for globe rotations (no whip spin); cubic ease for flat maps.
 const camEase = (p) => { const q = clamp(p); return q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; };
+const globeEase = (p) => { const q = clamp(p); const quint = q < 0.5 ? 16 * q * q * q * q * q : 1 - Math.pow(-2 * q + 2, 5) / 2; return lerp(camEase(q), quint, 0.55); };
+
+/** Default globe intro timings (seconds): calm rotation + slow zoom-in + clear destination hold. */
+export const GLOBE_DEFAULTS = {
+  duration: 8.0,
+  leadIn: 0.6,
+  spin: 2.6,
+  zoom: 2.3,
+  hold: 2.5,
+  startZoom: 0.95,
+  midZoom: 1.24,
+  endZoom: 2.25,
+};
+
+/** Resolve normalized globe intro timings from optional overrides ({ duration, leadIn, spin, zoom, hold }). */
+export function globeTiming(cfg = {}) {
+  const hold = Math.max(1.2, Number(cfg.hold ?? GLOBE_DEFAULTS.hold));
+  const rawLead = Math.max(0.2, Number(cfg.leadIn ?? GLOBE_DEFAULTS.leadIn));
+  const rawSpin = Math.max(1.0, Number(cfg.spin ?? GLOBE_DEFAULTS.spin));
+  const rawZoom = Math.max(1.0, Number(cfg.zoom ?? GLOBE_DEFAULTS.zoom));
+  const baseMove = rawLead + rawSpin + rawZoom;
+  let duration = Number(cfg.duration ?? (baseMove + hold));
+  if (!Number.isFinite(duration) || duration < hold + 2.4) duration = baseMove + hold;
+  const moveBudget = Math.max(2.4, duration - hold);
+  const scale = moveBudget / baseMove;
+  const leadIn = +(rawLead * scale).toFixed(3);
+  const spin = +(rawSpin * scale).toFixed(3);
+  const zoom = +(moveBudget - leadIn - spin).toFixed(3);
+  const arriveAt = +(leadIn + spin + zoom).toFixed(3);
+  const cardAt = +(leadIn + spin + zoom * 0.55).toFixed(3);
+  return {
+    duration: +(arriveAt + hold).toFixed(3),
+    leadIn,
+    spin,
+    zoom,
+    hold: +hold.toFixed(3),
+    arriveAt,
+    cardAt,
+    startZoom: Number(cfg.startZoom ?? GLOBE_DEFAULTS.startZoom),
+    midZoom: Number(cfg.midZoom ?? GLOBE_DEFAULTS.midZoom),
+    endZoom: Number(cfg.endZoom ?? GLOBE_DEFAULTS.endZoom),
+  };
+}
+
+/** Build a calm 4-keyframe globe intro camera (establishing -> eased spin -> slow zoom-in -> steady hold). */
+export function buildGlobeCam(t0, fromLL, toLL, cfg = {}) {
+  const g0 = globeTiming(cfg);
+  const A = LL(fromLL), B = LL(toLL);
+  const mid = geoInterpolate(A, B)(0.72);
+  return [
+    [t0, { at: A, zoom: g0.startZoom, globe: 1 }],
+    [+(t0 + g0.leadIn).toFixed(3), { at: A, zoom: g0.startZoom, globe: 1, dur: g0.leadIn }],
+    [+(t0 + g0.leadIn + g0.spin).toFixed(3), { at: mid, zoom: g0.midZoom, globe: 1, dur: g0.spin }],
+    [+(t0 + g0.arriveAt).toFixed(3), { at: B, zoom: g0.endZoom, globe: 1, dur: g0.zoom }],
+  ];
+}
+
 function camAt(keys) {
   if (!Array.isArray(keys)) keys = [[0, keys]]; let i = 0; while (i + 1 < keys.length && U >= keys[i + 1][0]) i++;
   const k0 = keys[i], k1 = keys[i + 1]; const A = { at: LL(k0[1].at || [0, 20]), zoom: k0[1].zoom || 1, globe: k0[1].globe || 0 };
-  if (!k1 || U <= k0[0]) return A; const B = { at: LL(k1[1].at || [0, 20]), zoom: k1[1].zoom || 1, globe: k1[1].globe || 0 }, dur = k1[1].dur ?? 1.6, e = camEase(clamp((U - k1[0] + dur) / dur));
+  if (!k1 || U <= k0[0]) return A;
+  const B = { at: LL(k1[1].at || [0, 20]), zoom: k1[1].zoom || 1, globe: k1[1].globe || 0 };
+  const isGlobe = A.globe > 0.5 || B.globe > 0.5;
+  const dur = k1[1].dur ?? (isGlobe ? 3.0 : 2.2);
   if (U < k1[0] - dur) return A; // hold until the move starts (move ENDS at the key time)
-  const at = geoInterpolate(A.at, B.at)(e), hop = Math.sin(Math.PI * e) * Math.min(0.45, Math.hypot(A.at[0] - B.at[0], A.at[1] - B.at[1]) / 120); // zoom out a little on long flights
+  const p = clamp((U - k1[0] + dur) / Math.max(0.001, dur));
+  const e = isGlobe ? globeEase(p) : camEase(p);
+  const at = geoInterpolate(A.at, B.at)(e);
+  const hop = isGlobe ? 0 : Math.sin(Math.PI * e) * Math.min(0.45, Math.hypot(A.at[0] - B.at[0], A.at[1] - B.at[1]) / 120);
   return { at, zoom: Math.exp(lerp(Math.log(A.zoom), Math.log(B.zoom), e)) * (1 - hop), globe: lerp(A.globe, B.globe, e) };
 }
 function makeProj(c, drift, box) {
@@ -99,7 +163,7 @@ function bigArrow(pts, d, w, col, S) { const L = Math.min(d, plen(pts)); if (L <
  */
 export function map(o) { ui(() => { const sty = { parchment: 'table', atlas: 'globe' }[o.style] || o.style || 'globe', S = { ...MAPSTYLES[sty], ...(o.pal || {}) }, a = o.t1 ? Math.min(rp(o.t0, o.t0 + 0.3), 1 - rp(o.t1 - 0.3, o.t1)) : rp(o.t0 - 0.01, o.t0 + 0.25); if (a <= 0) return;
   g.save(); g.globalAlpha = a;
-  const c = camAt(o.cam || [[o.t0, { at: [20, 25], zoom: 1 }]]); if (sty === 'globe') c.globe = 1; const proj = makeProj(c, rp(o.t0, o.t0 + 8) * 0.04, sty === 'table' ? [[PX0, PY0], [PX1, PY1]] : null), res = c.zoom > 2.2 || c.globe > 0.5 ? '50m' : '110m', DD = D[res], pth = geoPath(proj, g), sc = proj.scale() / (W / 6.2);
+  const c = camAt(o.cam || [[o.t0, { at: [20, 25], zoom: 1 }]]); if (sty === 'globe') c.globe = 1; const proj = makeProj(c, rp(o.t0, o.t0 + 10) * 0.025, sty === 'table' ? [[PX0, PY0], [PX1, PY1]] : null), res = c.zoom > 2.2 || c.globe > 0.5 ? '50m' : '110m', DD = D[res], pth = geoPath(proj, g), sc = proj.scale() / (W / 6.2);
   const icon = clamp(0.7 + sc * 0.08, 0.7, 2.2);
   // paper / sea
   if (sty === 'table') drawTable(S); else { P.rr(0, 0, W, H, 0); fill(S.paper); }

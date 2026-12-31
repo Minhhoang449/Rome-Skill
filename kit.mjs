@@ -237,5 +237,12 @@ else if (cmd === 'build') build();
 else if (cmd === 'preview') await preview();
 else if (cmd === 'render') await renderAll();
 else if (cmd === 'qc') { build(); run(process.execPath, [path.join(ENGINE, 'tools', 'qc.mjs'), P]); }
-else if (cmd === 'plan') { const eraArg = opt('era', null); const pArgs = [path.join(ENGINE, 'tools', 'plan_film.mjs'), P]; if (eraArg) pArgs.push('--era', eraArg); run(process.execPath, pArgs); build(); }
+else if (cmd === 'plan') {
+  const pArgs = [path.join(ENGINE, 'tools', 'plan_film.mjs'), P];
+  for (const flag of ['era', 'globe-dur', 'globe-hold', 'globe-spin', 'globe-zoom', 'channel', 'seed']) {
+    const v = opt(flag, null);
+    if (v !== null) pArgs.push('--' + flag, v);
+  }
+  run(process.execPath, pArgs); build();
+}
 else die('Unknown command: ' + cmd);

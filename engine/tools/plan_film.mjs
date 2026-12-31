@@ -14,6 +14,33 @@ import { actions, actionSchedule, supportsEra } from './action_schedule.mjs';
 const args = process.argv.slice(2);
 const P = path.resolve(args[0] || '.');
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? d : args[i + 1]; };
+const projectCfgPath = path.join(P, 'project.json');
+const projectCfg = fs.existsSync(projectCfgPath)
+  ? JSON.parse(fs.readFileSync(projectCfgPath, 'utf8').replace(/^\uFEFF/, ''))
+  : {};
+function resolveGlobeCfg(overrides = {}) {
+  const src = { ...(projectCfg.globe || {}), ...overrides };
+  const cliDur = opt('globe-dur', null);
+  const cliHold = opt('globe-hold', null);
+  const cliSpin = opt('globe-spin', null);
+  const cliZoom = opt('globe-zoom', null);
+  const hold = Math.max(1.2, Number(cliHold ?? src.hold ?? 2.5));
+  const rawLead = Math.max(0.2, Number(src.leadIn ?? 0.6));
+  const rawSpin = Math.max(1.0, Number(cliSpin ?? src.spin ?? 2.6));
+  const rawZoom = Math.max(1.0, Number(cliZoom ?? src.zoom ?? 2.3));
+  const baseMove = rawLead + rawSpin + rawZoom;
+  let duration = Number(cliDur ?? src.duration ?? (baseMove + hold));
+  if (!Number.isFinite(duration) || duration < hold + 2.4) duration = baseMove + hold;
+  const moveBudget = Math.max(2.4, duration - hold);
+  const scale = moveBudget / baseMove;
+  const leadIn = +(rawLead * scale).toFixed(2);
+  const spin = +(rawSpin * scale).toFixed(2);
+  const zoom = +(moveBudget - leadIn - spin).toFixed(2);
+  const arriveAt = +(leadIn + spin + zoom).toFixed(2);
+  const cardAt = +(leadIn + spin + zoom * 0.55).toFixed(2);
+  return { duration: +(arriveAt + hold).toFixed(2), leadIn, spin, zoom, hold: +hold.toFixed(2), arriveAt, cardAt };
+}
+const GLOBE_CFG = resolveGlobeCfg();
 
 const scriptPath = path.join(P, 'script.txt');
 if (!fs.existsSync(scriptPath)) {
@@ -443,11 +470,29 @@ for (let i = 0; i < beats.length; i++) {
     brollCount++;
     charRun = 0;
     brollRun++;
+    // Allot enough narration timeline for the full slow globe intro (default 8.0 s: calm spin + zoom + 2.5 s hold),
+    // merging subsequent beats into the globe shot while keeping at least 2 story shots on very short clips.
+    let endIdx = i + 1;
+    const minRemaining = Math.min(2, Math.max(0, beats.length - i - 1));
+    const maxEndIdx = Math.max(i + 1, beats.length - minRemaining);
+    while (endIdx < maxEndIdx && (beats[endIdx].t0 - b.t0) < GLOBE_CFG.duration - 0.35) {
+      endIdx++;
+    }
+    const nextT = endIdx < beats.length ? beats[endIdx].t0 : (words.length ? words[words.length - 1].e + 0.6 : b.t0 + GLOBE_CFG.duration);
+    const allotted = Math.max(3.6, +(nextT - b.t0).toFixed(2));
+    const gTiming = allotted < GLOBE_CFG.duration - 0.25
+      ? resolveGlobeCfg({ duration: allotted, hold: Math.min(GLOBE_CFG.hold, Math.max(1.5, allotted * 0.32)) })
+      : GLOBE_CFG;
+    const fromLon = +(place.lon - 22).toFixed(2);
+    const fromLat = +(place.lat - 10).toFixed(2);
+    lines.push(`// Globe intro allotted ${allotted.toFixed(2)}s (lead ${gTiming.leadIn}s + spin ${gTiming.spin}s + zoom ${gTiming.zoom}s + hold ${gTiming.hold}s)`);
     lines.push(`{ const a = ${tExpr};`);
     lines.push(`  cshot(a, globeZoomIn(), () => {`);
-    lines.push(`    MAP.map({ t0: a, style: 'globe', cam: [[a, { at: [${(place.lon - 18).toFixed(2)}, ${(place.lat - 8).toFixed(2)}], zoom: 0.98 }], [a + 1.8, { at: [${place.lon}, ${place.lat}], zoom: 2.25, dur: 2.2 }]], title: { text: '${place.label}', t0: a + 0.6 }, traffic: { ships: 3, planes: 0, cars: 0, people: 0 } });`);
+    lines.push(`    MAP.map({ t0: a, style: 'globe', cam: MAP.buildGlobeCam(a, [${fromLon}, ${fromLat}], [${place.lon}, ${place.lat}], { duration: ${gTiming.duration}, leadIn: ${gTiming.leadIn}, spin: ${gTiming.spin}, zoom: ${gTiming.zoom}, hold: ${gTiming.hold} }), cities: [{ at: [${place.lon}, ${place.lat}], name: '', t0: a + ${gTiming.arriveAt} }], traffic: { ships: 3, planes: 0, cars: 0, people: 0 } });`);
+    lines.push(`    BROLL.locationCard('${place.label}', '', { alpha: ramp(U, a + ${gTiming.cardAt}, a + ${+(gTiming.cardAt + 0.45).toFixed(2)}) });`);
     lines.push(`  }, { tr: 'fade' });`);
     lines.push(`}`);
+    i = endIdx - 1;
   } else {
     // Documentary rhythm in narrator mode: target ~42% B-roll (35-50%), max 2-3 character shots in a row
     const brPick = pickBrollRule(b.text, eraKey, brollFallbackIdx);
