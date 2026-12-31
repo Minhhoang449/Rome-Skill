@@ -636,7 +636,7 @@ node "$KIT\kit.mjs" plan "$P" --era ww2
 ```
 Use the project's own era option when planning, or omit the option. This example uses `--reuse` for narration that has already been prepared; for a new recording, omit `--reuse`. Planning rewrites `src/10_film.js`, so preserve any manual edits first.
 
-**Visuals.** The planner creates a separate shot for each silent beat. The first sound with an assigned visual chooses it. Available visuals: `bomber`, `artillery` (bomber scene), `firefight`, `battle` (firefight scene), `stone`, `march`, `gallop` (march scene), `sea`, `wind` (generic scene), `fire`. Override with, for example, `[silence: 4 sfx=thunder@0 visual=wind]`.
+**Visuals.** Each beat uses its explicit visual, a matching cue sequence, or the first recognized sound. Legacy `battle` selects `battle_ancient`, `sea` selects `sea_storm`, and `wind` shows a windswept grove. Use `[silence: 5 visual=sea_monster]` for a complete preset. The outdoor action list below includes the other presets.
 
 **Planner suggestions.** `node "$KIT\kit.mjs" plan "$P"` detects dramatic narration and writes suggestions to `out/silence_suggestions.json` and as comments in the planned film. Suggestions are not inserted automatically. Add a suitable tag to `script.txt`, rerun voice preparation, and plan again.
 
@@ -822,3 +822,4 @@ Use [silence: 5 visual=gallop] for a 4–8 second beat with automatic effects or
 - Batch 1 · battle_ancient, gallop, sea_storm, naval_battle, arrow_volley, siege.
 - Batch 2 · city_burning, ww1_trench_charge, tank_advance, dogfight, paratroopers, beach_landing.
 - Batch 3 · musket_volley, longship_raid, stagecoach_chase, samurai_duel_wind, chariot_race, volcano_eruption.
+- Batch 4 · flood_rush, plague_street, zeus_lightning, titan_clash, sea_monster, thor_storm.

@@ -25,7 +25,7 @@ export async function reviewActions(batch) {
   }));
   // Bound each effect to its own clip, even when the source WAV lasts seven seconds.
   for (const beat of beats) for (const cue of beat.sfx) {
-    const length=beat.dur-cue.offset;
+    const length=Number((beat.dur-cue.offset).toFixed(3));
     cue.file='out/'+cue.name+'-'+length+'.wav';
     run(ff,'-loglevel','error','-y','-i','assets/sfx/'+cue.name+'.wav','-t',String(length),
       '-af','afade=t=out:st='+(length-.13)+':d=0.13',path.join(root,cue.file));

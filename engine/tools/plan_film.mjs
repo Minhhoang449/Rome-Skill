@@ -577,7 +577,12 @@ const suggestions = [];
   const ordered = [...beats].sort((a, b) => a.t0 - b.t0);
   for (let i = 0; i < ordered.length; i++) {
     const b = ordered[i];
-    const rule = DRAMATIC.find(d => d.re.test(b.text));
+    const ancient = ['rome','greece','medieval','viking','egypt'].includes(eraKey);
+    let rule = DRAMATIC.find(d => d.re.test(b.text));
+    if (ancient && (!rule || rule.visual === 'firefight' || rule.visual === 'battle')) {
+      if (/\bvolley\b/i.test(b.text)) rule = DRAMATIC.find(d => d.visual === 'arrow_volley');
+      else if (/\b(battle|charge|clash|combat)\b/i.test(b.text)) rule = DRAMATIC.find(d => d.visual === 'battle_ancient');
+    }
     if (!rule) continue;
     const at = i + 1 < ordered.length ? ordered[i + 1].t0 : (filmDuration || b.t0 + 4);
     if (taggedSilences.some(sb => Math.abs(sb.t - at) < 8)) continue;

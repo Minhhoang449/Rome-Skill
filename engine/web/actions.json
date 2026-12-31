@@ -16,5 +16,11 @@
   {"id":"stagecoach_chase","era":"wildwest","tod":"dusk","weather":"dust","match":"stagecoach|coach chase|outlaws chase","sfx":[["horse_gallop",0],["rope_creak",0],["horse_neigh",2.1],["horse_gallop",3]],"preview":2.13,"keys":[]},
   {"id":"samurai_duel_wind","era":"japan","tod":"dusk","weather":"none","match":"samurai duel|ronin|katana|samurai clash","sfx":[["wind",0],["sword_draw",0.57],["sword_clash",2.37],["sword_clash",3.76]],"preview":2.43,"keys":["sword_draw"]},
   {"id":"chariot_race","era":"rome","tod":"day","weather":"dust","match":"chariot(?:s| race)?|circus maximus","sfx":[["crowd_cheer",0],["chariot",0],["horse_gallop",0],["chariot",2.8]],"preview":2.4,"keys":["chariot"]},
-  {"id":"volcano_eruption","era":"rome","tod":"dusk","weather":"smoke","match":"volcanic eruption|volcano|pompeii|vesuvius|lava","sfx":[["wind",0],["explosion_far",1.03],["fire_crackle",1.24],["explosion_near",3.36]],"preview":3.63,"keys":[]}
+  {"id":"volcano_eruption","era":"rome","tod":"dusk","weather":"smoke","match":"volcanic eruption|volcano|pompeii|vesuvius|lava","sfx":[["wind",0],["explosion_far",1.03],["fire_crackle",1.24],["explosion_near",3.36]],"preview":3.63,"keys":[]},
+  {"id":"flood_rush","era":"egypt","tod":"overcast","weather":"rain","match":"flood(?:s|ed|ing)?|nile rises|rising nile|flash flood","sfx":[["river",0],["splash",1.2],["sea_waves",1.4],["rope_creak",3]],"preview":2.85,"keys":["river"]},
+  {"id":"plague_street","era":"medieval","tod":"night","weather":"fog","match":"plague|black death|pestilence|body cart","sfx":[["wind",0],["chains",0.2],["door_creak",1.8],["temple_bell",2.3]],"preview":2.56,"keys":[]},
+  {"id":"zeus_lightning","era":"greece","tod":"overcast","weather":"rain","match":"zeus|olympus|thunderbolt","sfx":[["wind",0],["thunder",1.25],["thunder",3.3]],"preview":3.36,"keys":[]},
+  {"id":"titan_clash","era":"greece","tod":"dusk","weather":"dust","match":"titanomachy|titans?|clash of the giants","sfx":[["war_drums",0],["explosion_far",1.6],["explosion_near",3.5]],"preview":1.63,"keys":[]},
+  {"id":"sea_monster","era":"viking","tod":"night","weather":"fog","match":"kraken|sea monster|tentacles","sfx":[["sea_waves",0],["splash",1],["rope_creak",1.7],["splash",2.7]],"preview":3.18,"keys":[]},
+  {"id":"thor_storm","era":"viking","tod":"night","weather":"rain","match":"thor|mjolnir|mjöllnir|thunder hammer","sfx":[["sea_waves",0],["wind",0],["thunder",1.7],["hammer_anvil",2],["thunder",3.7]],"preview":1.79,"keys":[]}
 ]

@@ -22,10 +22,13 @@ export const SILENCE_VISUALS = {
   sea_waves: 'sea', boat_engine: 'sea', wind: 'wind', fire_crackle: 'fire',
   ...Object.fromEntries(actions.flatMap(action => action.keys.map(key => [key, action.id]))),
   ...Object.fromEntries(actions.map(action => [action.id, action.id])),
+  ...Object.fromEntries(actions.map(action => [action.sfx.map(([name]) => name).join(','), action.id])),
 };
 
 /** Pick a visual from SFX cue names (strings or {name}). */
 export function visualForSfx(sfx = []) {
+  const sequence = sfx.map(c => typeof c === 'string' ? c : c?.name).join(',');
+  if (SILENCE_VISUALS[sequence]) return SILENCE_VISUALS[sequence];
   for (const c of sfx) {
     const n = typeof c === 'string' ? c : c && c.name;
     if (n && SILENCE_VISUALS[n]) return SILENCE_VISUALS[n];
