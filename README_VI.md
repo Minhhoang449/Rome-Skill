@@ -318,3 +318,9 @@ Dùng ERA.history với phần tên sau dấu chấm cho bối cảnh nhân vậ
 - Đợt 11 — renaissance.dyeVat, france.royalBed, medieval.falconYard, ww1.pigeonLoft, greece.hadesGate, viking.lokiNet, egypt.scarabDawn, japan.riceHuller, victoria.mailChute, ww2.floatingHarbor.
 - Đợt 12 — napoleon.hatRoom, japan.courierInn, wildwest.barberChair, victoria.photoStudio, france.chamberPot, ww1.craterStretcher, viking.frostHammer, greece.goldenFleece, rome.arenaLift, renaissance.siegeSketch.
 - Đợt 13 — egypt.reedWorkshop, greece.olivePress, rome.fishSauce, ww1.listeningPost, ww2.parachuteLoft, japan.sandalShop, greece.oracleSmoke, viking.frozenKeel, napoleon.abandonedDrum, france.candleGallery.
+
+## Mở rộng thư viện · Đợt 14–23
+
+Xem docs/SCENE_BACKLOG.md và bản lưu docs/SCENE_BACKLOG_01-13.md. Chạy node engine/tools/review_batch.mjs 14 để thử 16 tổ hợp thời gian và thời tiết cho mỗi cảnh.
+
+- Đợt 14 — medieval.guildScales, rome.streetKitchen, greece.cargoHold, egypt.waterLift, ww2.billetRoom, france.serviceStairs, victoria.meterCoins, napoleon.fordPosts, greece.waxTablet, ww1.soakedRations.

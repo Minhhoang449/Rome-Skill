@@ -29,7 +29,10 @@ function film(matrix){
       "const tod='"+times[[0,1,0,2,3,0,2,1,0,0][idx]]+"', weather='"+(['streetDrain','bootMud','stormCape','floodBridge','messageWire'].includes(s.id)?'rain':['frozenRoad','frozenKeel','frostHammer'].includes(s.id)?'snow':'none')+"';";
     const call=actor?"ERA.history('"+s.id+"',{tod,weather,dof}); actor("+ERA_CATALOG[s.era].costumes.hero+",-184,165,{view:0.42,expr:'wow',armR:'show'});":
       "BROLL."+s.era+"."+s.id+"({tod,weather,dof});";
-    return 'cshot('+index*2+', horizonHold(0,-60),({u,dof})=>{ '+opts+' '+call+' });';
+    const camera=batch<14?'horizonHold(0,-60)':actor?
+      'horizonHold(0,-60,{z0:1.08,z1:1.25,dx:110})':
+      'horizonHold(0,-60,{z0:1.22,z1:1.43,dx:94})';
+    return 'cshot('+index*2+', '+camera+',({u,dof})=>{ '+opts+' '+call+' });';
   }).join('\n');
 }
 const frames=path.join(root,'out','frames');

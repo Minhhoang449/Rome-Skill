@@ -114,6 +114,38 @@ export function stage(scene,t,o,art){
         for(let j=0;j<3;j++) poly([[x-94+j*17,62-j*h*.26],[x,-h*.52-j*h*.26],[x+94-j*17,62-j*h*.26]],j%2?'#286058':'#345050');
       }
     }
+    if(scene.batch>=14){
+      // Secondary action at the edges, away from the actor and the main prop.
+      if(indoor){
+        const drape=kind==='palace'||kind==='court';
+        for(const x of [-682,-215]){
+          if(drape){
+            art.cloth(x,-549,84,511,red,t);
+            box(x-5,-239,98,27,gold);
+          }
+        }
+        if(!drape){
+          art.planks(-682,-99,516,44,1,wood);
+          if(kind==='work'||kind==='shop'||kind==='home') {
+            for(let i=0;i<3;i++)art.bottle(-566+i*48,-99,.43+i*.13,i%2?teal:wood);
+          }
+        }
+        if(kind==='cellar'||kind==='tent'||kind==='cabin') {
+          for(const x of [-862,772])beam([x,34],[x*.73,-650],54,wood);
+        }
+      } else if(kind==='market'||kind==='street'||kind==='town'){
+        art.curve([-1190,-482],[0,-312],[1200,-498],5,ink);
+        for(let i=-9;i<=9;i++){
+          const x=i*122,y=-397-i*i*1.08;
+          poly([[x-37,y],[x+37,y],[x+Math.sin(i+t*2)*17,y+50]],i%2?cream:red);
+        }
+      } else if(kind==='garden'||kind==='polis'||kind==='villa'){
+        for(const x of [-758,818]){
+          beam([x,58],[x+35,-267],48,wood);
+          for(let i=-1;i<=1;i++)art.leaves(x+i*113,-275+Math.abs(i)*75,1.1,t+i);
+        }
+      }
+    }
   },{par:.88});
   back(()=>{
     P.rr(-3000,38,6000,1330,0);vgrad(38,593,floor,shade(floor,-.42));

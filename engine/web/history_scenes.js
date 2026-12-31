@@ -523,7 +523,71 @@ function rack(x,y,w,h,c=wood) {
   for(const d of [-1,1]) box(x+d*w/2-13,y-h,26,h,c);
   for(let j=0;j<=3;j++) box(x-w/2-19,y-h+j*h/3-14,w+38,19,c);
 }
-const art={g,rr,ell,poly,line,curve,glow,hsh,rgba,shade,TAU,sin,cos,ink,wood,gold,cream,red,teal,
+function sack(x,y,s=1,c='#cc9555'){
+  local(x,y,s,()=>{
+    oval(0,-69,73,71,c);
+    shape([[-48,-177],[42,-166],[17,-121],[-20,-121]],c);
+    box(-29,-136,57,13,wood);
+    curve([-19,-118],[-57,-101],[-51,-48],6,cream);
+    for(let k=0;k<4;k++)line([[29,-99+k*17],[52,-89+k*17]],4,ink);
+  });
+}
+function bucket(x,y,s=1,c=wood){
+  local(x,y,s,()=>{
+    shape([[-69,-111],[68,-111],[51,0],[-51,0]],c);
+    for(const a of [-85,-22]) box(-59,a,118,11,'#69717a');
+    oval(0,-112,68,14,ink);ell(0,-109,57,8,'#70bbc0');
+    curve([-61,-104],[0,-247],[60,-104],7,ink);
+  });
+}
+function coin(x,y,r=22){
+  oval(x,y,r,r,gold);ell(x,y,r*.72,r*.72,'#d57e25');
+  poly([[x,y-r*.6],[x+r*.44,y],[x,y+r*.6],[x-r*.44,y]],cream);
+}
+function planks(x,y,w,h,n,c=wood){
+  box(x,y,w,h,c);
+  for(let i=0;i<n;i++){
+    const a=y+h*(i+.5)/n;
+    line([[x,a+h/n/2],[x+w,a+h/n/2]],4,ink);
+    for(const dx of [12,w-12])ell(x+dx,a,4,4,ink);
+    ell(x+w*(.22+.55*hsh(i)),a,19,3,shade(c,-.27));
+  }
+}
+function tray(x,y,s=1){
+  local(x,y,s,()=>{
+    oval(0,-6,128,19,gold);box(-16,-120,32,24,gold);
+    g.beginPath();g.arc(0,-15,89,Math.PI,TAU);g.closePath();
+    g.fillStyle='#bac5c8';g.fill();g.strokeStyle=ink;g.lineWidth=7;g.stroke();
+    curve([-68,-41],[-61,-72],[-24,-79],9,cream);
+  });
+}
+function flag(x,y,t,c=red){
+  beam([x,y],[x,y-354],12);
+  cloth(x,y-344,133,106,c,t);oval(x,y-365,12,12,gold);
+}
+function frame(x,y,w,h,c=wood){
+  for(const d of [-1,1])beam([x+d*w/2,y],[x+d*w/2,y-h],28,c);
+  beam([x-w/2-35,y-h],[x+w/2+35,y-h],35,c);
+  for(const d of [-1,1])beam([x+d*w/2,y-h+83],[x+d*(w/2-82),y-h],17,c);
+}
+function leaves(x,y,s,t,c='#4f8541'){
+  local(x,y,s,()=>{
+    for(let j=-3;j<=3;j++)ell(j*33,14*Math.abs(j),68,31,shade(c,j*.06),j*.36+.05*sin(t+j));
+  });
+}
+function ripple(x,y,t,w=148){
+  for(let j=0;j<3;j++){
+    const phase=t*.62+j/3;
+    const p=phase-Math.floor(phase);
+    g.beginPath();g.ellipse(x,y,2+w*p,2+w*p*.19,0,0,TAU);
+    g.strokeStyle=rgba('#c7faff',.93*(1-p));g.lineWidth=5;g.stroke();
+  }
+}
+function roll(x,y,w,c=cream){
+  box(x-w/2,y-62,w,62,c,18);oval(x+w/2,y-31,26,32,c);oval(x+w/2,y-31,11,14,wood);
+}
+const art={sack,bucket,coin,planks,tray,flag,frame,leaves,ripple,roll,
+  g,rr,ell,poly,line,curve,glow,hsh,rgba,shade,TAU,sin,cos,ink,wood,gold,cream,red,teal,
   local,box,oval,shape,beam,wheel,jar,vat,vapor,flame,temple,castle,scales,crown,table,crate,arch,lamp,
   cloth,bottle,drops,gear,paper,rack};
 export function historySet(id,t,o={}) {
