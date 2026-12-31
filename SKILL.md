@@ -847,3 +847,4 @@ Use [silence: 5 visual=desert_axle] or BROLL.action with a catalog ID. See docs/
 - 12 · trench_ladder_snap, gas_lowland, mark_trench_span, biplane_spiral, zeppelin_drop, rail_gun, pigeon_release, crater_stretcher, observation_tether, armistice_silence
 - 13 · surf_obstacles, parachute_roof, rubble_corner, carrier_launch, torpedo_wake, sub_dive, convoy_ice, blackout_block, flak_crossfire, pontoon_rescue
 - 14 · zeus_oak, titan_boulder, kraken_anchor, medusa_frieze, hydra_regrowth, thor_serpent, ra_sun_boat, anubis_balance, icarus_wax, world_tree_bridge
+- 15 · fault_market, tsunami_drawback, tornado_roof, wildfire_crown, pyroclastic_front, empty_granary, hail_orchard, avalanche_pass, mudslide_terraces, sinkhole_well

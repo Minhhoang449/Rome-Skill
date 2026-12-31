@@ -6,3 +6,4 @@ out/
 *.log
 .cache/
 /review/action-*/
+/review/actions.html

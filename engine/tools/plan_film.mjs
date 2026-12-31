@@ -9,7 +9,7 @@ import path from 'path';
 import { ERA_CATALOG, PLACES } from './era_catalog.mjs';
 import { historyScenes } from '../web/history_catalog.js';
 import { rooms } from '../web/room_layouts.js';
-import { actions, actionSchedule } from './action_schedule.mjs';
+import { actions, actionSchedule, supportsEra } from './action_schedule.mjs';
 
 const args = process.argv.slice(2);
 const P = path.resolve(args[0] || '.');
@@ -367,10 +367,12 @@ const GENERIC_BROLL = [
   { re: /\b(land|hill|valley|river|rain|storm|snow|fog|mist|wind)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.landscapePan({ tod: '${tod}', weather: '${w}', dof: ${dof} })` },
 ];
 
-function actionWeather(text, fallback) {
+function actionWeather(text, fallback, library=false) {
   if (/\b(sandstorm|sand storm|dust storm)\b/i.test(text)) return 'sand';
   if (/\b(storm|thunderstorm)\b/i.test(text)) return 'storm';
   const weather=pickWeather(text);
+  if(library && weather==='smoke') return 'fog';
+  if(library && weather==='dust') return 'sand';
   return weather==='none' ? fallback : weather;
 }
 
@@ -468,7 +470,7 @@ for (let i = 0; i < beats.length; i++) {
       const dir = brollCount % 2 === 0 ? -1 : 1;
       if(action){
         schedule.reserve(action.id,b.t0);
-        const options = {era:eraKey,tod:tod==='day'?action.tod:tod,weather:actionWeather(b.text,action.weather)};
+        const options = {era:eraKey,tod:tod==='day'?action.tod:tod,weather:actionWeather(b.text,action.weather,action.batch)};
         const cues = action.sfx.map(([name,offset])=>({name,offset:offset*span/5}));
         lines.push(`{ const a = ${tExpr};`);
         lines.push(`  cshot(a, BROLL.actionKit.actionCamera('${action.camera || 'pan'}',{dir:${dir}}), ({u,dof}) => {`);
@@ -565,7 +567,7 @@ for (const sb of taggedSilences) {
   const time = pickTod(context);
   const weather = pickWeather(context);
   const tod = time==='day' && action && !/\bday\b/i.test(context) ? action.tod : time;
-  const conditions = action ? actionWeather(context,action.weather) : weather;
+  const conditions = action ? actionWeather(context,action.weather,action.batch) : weather;
   lines.push('');
   lines.push('// [SILENCE] ' + sb.t.toFixed(2) + '-' + sb.end.toFixed(2) + ' s: narrator pauses; SFX ' + ((sb.sfx || []).map(c => c.name).join(', ') || 'none') + '; visual ' + visual);
   lines.push('{ const a = ' + sb.t.toFixed(3) + ';');
@@ -583,7 +585,7 @@ for (const sb of taggedSilences) {
 
 // Suggestions: dramatic moments without a tagged silence, about one per 60-90 s.
 const DRAMATIC = [
-  ...actions.slice().reverse().map(action => ({
+  ...actions.filter(a=>!a.batch || supportsEra(a,eraKey)).reverse().map(action => ({
     re: action.re,
     tag: '[silence: 5 visual=' + action.id + ' sfx=' + action.sfx.map(([name,t]) => name+'@'+t).join(',') + ']',
     visual: action.id,

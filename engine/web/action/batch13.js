@@ -123,19 +123,23 @@ export const batch13 = {
       }
     };
   }},
-  pontoon_rescue: {kind:"beach",draw({local,box,ink,wood,sin,PI,green,hull,p,x,q,mob,truck,stream,spray}){
+  pontoon_rescue: {kind:"grass",draw({tree,shape,fx,t,local,box,ink,wood,sin,PI,green,hull,p,x,q,mob,truck,stream,spray}){
     return {
       middle(){
+        for(let i=0;i<8;i++)tree(i*242-891,52,.81+.25*sin(i));
+        fx.smoke(581,-83,t,1.61);
         truck(-x,52,.62);
         truck(-x-439,52,.58)
       },
       ground(){
         stream(47);
-        box(-1049,96,831,111,wood);
+        shape([[-1346,-541],[-1034,-397],[-219,96],[-187,173],[-1283,292]],green);
+        truck(-809,-51,.81,.52);
+        box(-661,96,443,111,wood);
         truck(-453,81,.87);
-        local(128+219*sin(PI*p),158+83*sin(PI*p),1,()=>{hull(0,0,1);box(-361,-123,722,66,wood)},.24*sin(PI*p));
-        local(972-368*q(1,4),278,1,()=>{hull(0,0,.71,green);box(206,-86,42,131,ink);mob(71,-42,1,.82,false,0)});
-        spray(819,247,2.91);
+        local(128+135*sin(PI*p),158+83*sin(PI*p),1,()=>{hull(0,0,1);box(-361,-123,722,66,wood)},.24*sin(PI*p));
+        local(727-239*q(1,4),278,1,()=>{hull(0,0,.71,green);box(206,-86,42,131,ink);mob(71,-42,1,.82,false,0)});
+        spray(654,247,2.91);
         stream(302)
       }
     };

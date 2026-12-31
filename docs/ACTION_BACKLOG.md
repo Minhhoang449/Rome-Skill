@@ -1,6 +1,6 @@
 # Thư viện hành động ngoài trời Alix2D
 
-**Đã duyệt** · 150 cảnh mới, chia thành 15 đợt × 10 cảnh. Cộng với 24 cảnh hiện có, thư viện dự kiến có **174 cảnh**. Các đề tài đã có trong kit được khai thác bằng tình huống khác, chẳng hạn một góc cua ở đấu trường hoặc sự cố dây neo của tàu.
+**Đã hoàn thành 15/15 đợt** · 150 cảnh mới, chia thành 15 đợt × 10 cảnh. Cộng với 24 cảnh hiện có, thư viện có **174 cảnh**. Các đề tài đã có trong kit được khai thác bằng tình huống khác, chẳng hạn một góc cua ở đấu trường hoặc sự cố dây neo của tàu.
 
 Dùng cho khoảng lặng `[silence:]` và B-roll tài liệu. Mỗi dòng mô tả hành động chính và chuyển động ở lớp khác. Cột camera ghi chuyển động chủ đạo. Dấu `+` trước tên âm chỉ công thức đã bổ sung trong đợt 01, không thuộc ID âm.
 
@@ -32,6 +32,10 @@ Một cảnh có thể dùng cho nhiều kênh. Với thần thoại, cột th�
 | 13 | [Thế chiến II](#action-13) | `surf_obstacles` → `pontoon_rescue` |
 | 14 | [Thần thoại thế giới](#action-14) | `zeus_oak` → `world_tree_bridge` |
 | 15 | [Thiên tai đa thời kỳ](#action-15) | `fault_market` → `sinkhole_well` |
+
+## Kiểm tra thư viện
+
+Chạy `node engine/tools/test_action_library.mjs` để kiểm tra planner, khoảng cách 180 giây, năm lớp và lệnh vẽ của 3.600 tổ hợp. Kiểm tra này dùng canvas mô phỏng. Dùng `review_batch` để kiểm tra hình kết xuất và âm thanh thực tế.
 
 ## Tiêu chí dựng
 
@@ -281,7 +285,7 @@ Một cảnh có thể dùng cho nhiều kênh. Với thần thoại, cột th�
 
 <a id="action-15"></a>
 
-## 15 · Thiên tai đa thời kỳ
+## 15 · ✅ Thiên tai đa thời kỳ
 
 | ID | Thời kỳ | Chuyển động | Camera | SFX | Kênh |
 |---|---|---|---|---|---|

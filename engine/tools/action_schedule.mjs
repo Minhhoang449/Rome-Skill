@@ -16,6 +16,11 @@ const compatible = {
   sea_storm: ['viking','renaissance','france','napoleon']
 };
 
+const ranked = [...actions.filter(a=>a.batch),...actions.filter(a=>!a.batch)];
+export function supportsEra(action,era){
+  return (action.eras ?? compatible[action.id] ?? [action.era]).includes(era);
+}
+
 // Reserve tagged beats before choosing B-roll, including tags later in the film.
 export function actionSchedule(tags){
   const times = new Map();
@@ -35,7 +40,7 @@ export function actionSchedule(tags){
   }
   function pick(text,era,time,duration){
     if(duration<4 || duration>8 || !Number.isFinite(duration))return;
-    return [...actions.filter(a=>a.batch),...actions.filter(a=>!a.batch)].find(action => (action.eras ?? compatible[action.id] ?? [action.era]).includes(era)
+    return ranked.find(action => supportsEra(action,era)
       && action.re.test(text) && available(action.id,time));
   }
   return {available,reserve,repeats,pick};
