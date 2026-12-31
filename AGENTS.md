@@ -19,7 +19,7 @@ When adding a scene, copy the style and structure of an existing one in the same
 
 ## Hard rules
 
-- Flat 2D cartoon style with thick dark outlines and round-head characters, matching existing scenes. No 3D, no heavy shaders, no large particle counts (the user's PC is weak). Never enable swiftshader.
+- Style is 2.5D: flat 2D cartoon art (thick dark outlines, round-head characters) arranged in 4–5 parallax layers (sky 0.2, horizon 0.45, midground 0.88, ground 1.0, blurred foreground 1.25) so camera tracks and dollies show depth — see SKILL.md "Sets and parallax". Every new set must use these layers. No true 3D, no heavy shaders, no large particle counts (the user's PC is weak). Never enable swiftshader.
 - No overlay text signs, boards or labelled crates. Labels drawn into set art (for example the `MESS` tent) are OK. Real readable text only on featured documents (letters, scrolls).
 - Location card: small, bottom-left, cartoon style (hand-drawn frame, Caveat). Don't restyle it.
 - Comedy bubbles: small cloud style with padding, or none. Never force a fixed number of dialogue lines.
