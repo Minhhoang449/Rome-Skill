@@ -50,3 +50,9 @@ When adding a scene, copy the style and structure of an existing one in the same
 - Read `docs/channels/<slug>.md` before writing the script. Keep the channel's scope: do not borrow another channel's niche.
 - **Run `node kit.mjs audit <dir>` before rendering**: `kit.mjs render` refuses if the audit status is `FAIL` (override only for scratch tests with `--force`).
 - **Action scenes and channel history**: preserve the 180-second cooldown. Channel LRU applies to automatic action cutaways and silence suggestions; respect explicit silence visuals.
+
+## Character motion (Muse)
+
+- `kit.mjs plan` adds seeded baseline character motion (walk-ins, approaches, patrols, gestures, expression changes, head motion) to every character shot. Muse must still direct the key motion beats per scene with the manual API (`walkTo`, arm keyframes `[[t,'pose']]`, `ex([[t,'expr']])`, `headTilt`).
+- Deliberate stills: `"motion": "none"` in `project.json` or `plan --motion none`; per shot `"scenes": [{"shot": N, "motion": "none"}]`, `{"shot": N, "static": true}`, `"staticShots": [N]`, or `stillShot();` in the shot. Shot numbers follow render order.
+- QC flags character shots of at least 2.0 s where characters only move their mouths: WARN above 30% static character shots, FAIL above 60%. `audit` fails and `render` refuses unless `--force`.

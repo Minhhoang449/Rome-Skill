@@ -1,6 +1,6 @@
 // Cross-platform helper (Windows PowerShell, Linux, macOS). Run from anywhere.
 // node kit.mjs new <project> [--egypt | --rome | --ww2 | --comedy | --era medieval|viking|japan|wildwest|greece|ww2|rome|egypt]
-// node kit.mjs plan <project> [--era <name>]   auto shot list from script.txt + voice/words.json
+// node kit.mjs plan <project> [--era <name>] [--motion none]   auto shot list from script.txt + voice/words.json
 // node kit.mjs qc <project>                    auto QC checks + annotated contact sheet
 // node kit.mjs lint-script <project>           script specificity & cliché lint
 // node kit.mjs audit <project>                 unified PASS/WARN/FAIL anti-mass-production audit
@@ -291,10 +291,15 @@ if (cmd === 'new') {
 else if (cmd === 'build') build();
 else if (cmd === 'preview') await preview();
 else if (cmd === 'render') await renderAll();
-else if (cmd === 'qc') { build(); run(process.execPath, [path.join(ENGINE, 'tools', 'qc.mjs'), P]); }
+else if (cmd === 'qc') {
+  build();
+  const qArgs = [path.join(ENGINE, 'tools', 'qc.mjs'), P];
+  for (const flag of ['motion-warn', 'motion-fail']) { const v = opt(flag, null); if (v !== null) qArgs.push('--' + flag, v); }
+  run(process.execPath, qArgs);
+}
 else if (cmd === 'plan') {
   const pArgs = [path.join(ENGINE, 'tools', 'plan_film.mjs'), P];
-  for (const flag of ['era', 'globe-dur', 'globe-hold', 'globe-spin', 'globe-zoom', 'channel', 'seed', 'registry']) {
+  for (const flag of ['era', 'globe-dur', 'globe-hold', 'globe-spin', 'globe-zoom', 'channel', 'seed', 'registry', 'motion']) {
     const v = opt(flag, null);
     if (v !== null) pArgs.push('--' + flag, v);
   }

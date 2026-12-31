@@ -22,7 +22,7 @@ function nextPreset(kind, x, y, o = {}) {
 { const a = 0;
   cshot(a, globeZoomIn(), () => {
     MAP.map({ t0: a, style: 'globe', cam: [[a, { at: [-15.65, 40.85], zoom: 0.98 }], [a + 1.8, { at: [2.35, 48.85], zoom: 2.25, dur: 2.2 }]], title: { text: 'EUROPE', t0: a + 0.6 }, traffic: { ships: 3, planes: 0, cars: 0, people: 0 } });
-    actor(HERO, -640, 290, { s: 0.72, view: 0.5, expr: 'think', armR: 'point' });
+    actor(HERO, -640, 290, { s: 0.72, view: 0.5, expr: ex([[a, 'think'], [a + 0.9, 'wow']]), armR: [[a, 'point'], [a + 0.6, 'show'], [a + 1.6, 'point']], headTilt: Math.sin((U - a) * 1.8) * 0.04 });
   }, { tr: 'fade' });
 }
 // Shot 2: At dawn, the castle bells ring across the stone courtyard while red banners sn
@@ -30,8 +30,8 @@ function nextPreset(kind, x, y, o = {}) {
   cshot(a, nextPreset('medium', 0, 165), ({ dof }) => {
     MEDIEVAL.castleCourtyard({ tod: 'dawn', dof: dof });
     MEDIEVAL.banner(-520, 145, 0.9);
-    actor(HERO, -170, 165, { view: 0.35, expr: 'neutral', armR: 'hip' });
-    actor(CAST_0, 170, 160, { view: -0.45, expr: 'neutral', armL: 'hip' });
+    actor(HERO, -170, 165, { view: 0.35, expr: ex([[a, 'neutral'], [a + 0.9, 'happy']]), armR: [[a, 'hip'], [a + 0.6, 'open'], [a + 1.6, 'hip']], headTilt: Math.sin((U - a) * 1.8) * 0.04 });
+    actor(CAST_0, 170, 160, { view: -0.45, expr: 'neutral', armL: 'hip', headTilt: Math.sin((U - a) * 1.5 + 2) * 0.035, bend: Math.max(0, Math.sin((U - a) * 1.7)) * 0.04 });
   });
 }
 // Shot 3: Down in the village square,
@@ -39,7 +39,7 @@ function nextPreset(kind, x, y, o = {}) {
   cshot(a, nextPreset('close', 0, 165), ({ dof }) => {
     MEDIEVAL.villageSquare({ tod: 'day', dof: dof });
     MEDIEVAL.woodenCart(-520, 145, 0.9);
-    actor(HERO, 0, 165, { view: 0.35, expr: 'neutral', armR: 'point' });
+    actor(HERO, 0, 165, { view: 0.35, expr: ex([[a, 'neutral'], [a + 0.9, 'happy']]), armR: [[a, 'point'], [a + 0.6, 'relax'], [a + 1.6, 'point']], headTilt: Math.sin((U - a) * 1.8) * 0.04 });
   });
 }
 // Shot 4: peasants haul wooden carts to pay the lord's heavy tax.
@@ -48,17 +48,17 @@ function nextPreset(kind, x, y, o = {}) {
     MEDIEVAL.villageSquare({ tod: 'day', dof: dof });
     MEDIEVAL.banner(-520, 145, 0.9);
     MEDIEVAL.woodenCart(540, 145, 0.9);
-    actor(HERO, -170, 165, { view: 0.35, expr: 'worried', armR: 'hip' });
-    actor(CAST_1, 170, 160, { view: -0.45, expr: 'neutral', armL: 'hip' });
-    actor(CAST_0, 520, 145, { view: -0.4, s: 0.94, expr: 'neutral' });
+    actor(HERO, -170, 165, { view: 0.35, expr: ex([[a, 'worried'], [a + 0.9, 'determined']]), armR: [[a, 'hip'], [a + 0.6, 'show'], [a + 1.6, 'hip']], headTilt: Math.sin((U - a) * 1.8) * 0.04 });
+    actor(CAST_1, 170, 160, { view: -0.45, expr: 'neutral', armL: 'hip', headTilt: Math.sin((U - a) * 1.5 + 4) * 0.035, bend: Math.max(0, Math.sin((U - a) * 1.7)) * 0.04 });
+    actor(CAST_0, 520, 145, { view: -0.4, s: 0.94, expr: 'neutral', headTilt: Math.sin((U - a) * 1.5 + 4) * 0.035, bend: Math.max(0, Math.sin((U - a) * 1.7)) * 0.04 });
   });
 }
 // Shot 5: By dusk, a monk whispers a secret beside the glowing tavern fire.
 { const a = T(45);
   cshot(a, nextPreset('medium', 0, 165), ({ dof }) => {
     MEDIEVAL.tavern({ tod: 'dusk', dof: dof });
-    actor(HERO, -170, 165, { view: 0.35, expr: 'think', armR: 'point' });
-    actor(CAST_3, 170, 160, { view: -0.45, expr: 'neutral', armL: 'hip' });
+    actor(HERO, -170, 165, { view: 0.35, expr: ex([[a, 'think'], [a + 0.9, 'wow']]), armR: [[a, 'point'], [a + 0.6, 'relax'], [a + 1.6, 'point']], headTilt: Math.sin((U - a) * 1.8) * 0.04 });
+    actor(CAST_3, 170, 160, { view: -0.45, expr: 'neutral', armL: 'hip', headTilt: Math.sin((U - a) * 1.5 + 5) * 0.035, bend: Math.max(0, Math.sin((U - a) * 1.7)) * 0.04 });
   });
 }
 // Shot 6: Suddenly, alarm horns echo from the battlefield camp outside the walls.
@@ -67,16 +67,16 @@ function nextPreset(kind, x, y, o = {}) {
     MEDIEVAL.battlefieldCamp({ tod: 'day', dof: dof });
     MEDIEVAL.banner(-520, 145, 0.9);
     MEDIEVAL.shield(540, 145, 0.9);
-    actor(HERO, 0, 165, { view: 0.35, expr: 'wow', armR: 'hip' });
+    actor(HERO, 0, 165, { view: 0.35, expr: ex([[a, 'wow'], [a + 0.9, 'determined']]), armR: [[a, 'hip'], [a + 0.6, 'point'], [a + 1.6, 'hip']], headTilt: Math.sin((U - a) * 1.8) * 0.04 });
   });
 }
 // Shot 7: Rival riders gather on the ridge under overcast skies.
 { const a = T(68);
   cshot(a, nextPreset('wide', 0, 165), ({ dof }) => {
     MEDIEVAL.villageSquare({ tod: 'overcast', dof: dof });
-    actor(HERO, -170, 165, { view: 0.35, expr: 'neutral', armR: 'point' });
-    actor(CAST_0, 170, 160, { view: -0.45, expr: 'neutral', armL: 'hip' });
-    actor(CAST_3, 520, 145, { view: -0.4, s: 0.94, expr: 'neutral' });
+    actor(HERO, -170, 165, { view: 0.35, expr: ex([[a, 'neutral'], [a + 0.9, 'determined']]), armR: [[a, 'point'], [a + 0.6, 'show'], [a + 1.6, 'point']], headTilt: Math.sin((U - a) * 1.8) * 0.04 });
+    actor(CAST_0, 170, 160, { view: -0.45, expr: 'neutral', armL: 'hip', headTilt: Math.sin((U - a) * 1.5 + 7) * 0.035, bend: Math.max(0, Math.sin((U - a) * 1.7)) * 0.04 });
+    actor(CAST_3, 520, 145, { view: -0.4, s: 0.94, expr: 'neutral', headTilt: Math.sin((U - a) * 1.5 + 7) * 0.035, bend: Math.max(0, Math.sin((U - a) * 1.7)) * 0.04 });
   });
 }
 // Shot 8: You raise your shield, draw your sword,
@@ -85,8 +85,8 @@ function nextPreset(kind, x, y, o = {}) {
     MEDIEVAL.battlefieldCamp({ tod: 'day', dof: dof });
     MEDIEVAL.shield(-520, 145, 0.9);
     MEDIEVAL.sword(540, 145, -0.4, 0.9);
-    actor(HERO, -170, 165, { view: 0.35, expr: 'neutral', armR: 'hip' });
-    actor(CAST_0, 170, 160, { view: -0.45, expr: 'neutral', armL: 'hip' });
+    actor(HERO, -170, 165, { view: 0.35, expr: ex([[a, 'neutral'], [a + 0.9, 'determined']]), armR: [[a, 'hip'], [a + 0.6, 'cheer'], [a + 1.6, 'hip']], headTilt: Math.sin((U - a) * 1.8) * 0.04 });
+    actor(CAST_0, 170, 160, { view: -0.45, expr: 'neutral', armL: 'hip', headTilt: Math.sin((U - a) * 1.5 + 8) * 0.035, bend: Math.max(0, Math.sin((U - a) * 1.7)) * 0.04 });
   });
 }
 // Shot 9: and stand firm with your fellow knights until victory brings peace back home.
@@ -94,6 +94,6 @@ function nextPreset(kind, x, y, o = {}) {
   cshot(a, nextPreset('close', 0, 165), ({ dof }) => {
     MEDIEVAL.castleCourtyard({ tod: 'day', dof: dof });
     MEDIEVAL.shield(-520, 145, 0.9);
-    actor(HERO, 0, 165, { view: 0.35, expr: 'happy', armR: 'point' });
+    actor(HERO, 0, 165, { view: 0.35, expr: ex([[a, 'happy'], [a + 0.9, 'joy']]), armR: [[a, 'point'], [a + 0.6, 'cheer'], [a + 1.6, 'point']], headTilt: Math.sin((U - a) * 1.8) * 0.04 });
   });
 }

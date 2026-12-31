@@ -942,3 +942,50 @@ node kit.mjs record <dir> --channel "Textbook Myths"
 
 ### Action scenes across a channel
 The channel registry records action scenes from both narrative cutaways (`BROLL.action`) and silent beats (`BROLL.silenceBeat`) in `actionScenes` and `actionSequence`; aliases are stored under their main id. With `--channel`, automatic cutaways and suggested silent beats prefer the least recently used matching action that fits the era. An explicit `[silence: N visual=...]` keeps the scene you named. The 180-second cooldown within one video still applies first, and a repeated tagged action still becomes an environment cutaway that is not recorded as that action. When updating an existing copy of the kit, copy `engine/tools/channel_registry.mjs`, `script_lint.mjs`, `audit.mjs` and `action_schedule.mjs` together.
+
+## 15. Character Motion (baseline auto motion + QC check)
+
+**The problem this fixes.** The rig supports real character motion (`walkTo()`, arm keyframes, `ex()` expression timelines, `headTilt`, yawns), and the hand-built Egypt/Rome examples use it. The auto planner (`kit.mjs plan`), however, used to place every character in one fixed pose, and QC only measured camera motion, so a film where people stood like statues still passed.
+
+**What `plan` does now.** Every planned character shot gets seeded, varied baseline motion, written as `MOTION.hero(...)` / `MOTION.cast(...)` calls at the top of `src/10_film.js` (a small generated helper built on the rig API):
+- walk-ins and approaches (`walk: 'walkIn' | 'approach'`) and guard patrol walks (`walk: 'patrol'`) when the line mentions guards, patrols, sentries or the watch;
+- arm gestures timed across the shot (point, open palm, show, shrug, think, cheer), about one motion beat every 2.3–3 s;
+- an expression change keyed to the line's sentiment;
+- idle head motion and a nod.
+Consecutive character shots never get the same motion kind with the same timing, and the choice is seeded from the plan seed. B-roll, globe and silent-beat shots get no character motion.
+
+**Muse still directs the key beats.** The baseline only stops characters from standing like statues. For the moments that matter (a reaction, an entrance, a confrontation), replace the `MOTION.*` call with your own direction using the manual API, for example:
+```javascript
+// walk in, then point
+const w = walkTo(HERO, -540, -140, a, { speed: 170, endView: 0.5 });
+actor(HERO, w.x, 175, { walk: w.walk, view: w.view, expr: 'neutral' });
+
+// gestures and expression changes timed to the line
+actor(HERO, -170, 165, {
+  view: 0.35,
+  expr: ex([[a, 'neutral'], [a + 1.4, 'wow'], [a + 3.0, 'suspicious']]),
+  armR: [[a, 'relax'], [a + 1.4, 'point'], [a + 3.0, 'shrug']],
+  armL: [[a, 'relax'], [a + 2.2, 'open']],
+  headTilt: U > a + 2.2 ? -0.06 : 0.02,
+});
+```
+Manual direction always wins: `plan` only writes motion into the file it generates, and anything you edit afterwards stays as you wrote it.
+
+**Deliberate still shots (opt out).**
+- Whole project: `"motion": "none"` in `project.json`, or `node kit.mjs plan <dir> --motion none` (plans the old static poses).
+- Per shot, in `project.json` (shot numbers are the render order, the same `S01, S02...` numbers QC prints):
+  ```json
+  { "scenes": [ { "shot": 4, "motion": "none" }, { "shot": 7, "static": true }, { "t": 23.2, "static": true }, { "shot": 5, "motion": "patrol" } ] }
+  ```
+  `"staticShots": [4, 7]` also works. A scene rule may also force a motion kind: `walkIn`, `approach`, `patrol`, `gesture`, `react`.
+- In code: call `stillShot();` inside a shot to mark it as a deliberate still.
+- `out/plan_motion.json` lists the motion chosen for each character shot.
+
+**QC character-motion check.** `node kit.mjs qc <dir>` samples each shot about every 0.3 s and reads per-character telemetry (world position, walk cycle, arm poses, expression, head tilt, facing). Mouth flaps, blinking and the rig's built-in breathing sway do not count. A character shot of at least 2.0 s is STATIC when its characters only move their mouths. Projects whose own `web/rig.js` predates the telemetry get the same telemetry injected while QC serves the page.
+- Each static character shot is listed as `[WARN] STATIC_CHARACTERS`.
+- If more than 30% of evaluated character shots are static: `[WARN] CHARACTER_MOTION_LOW` (PASS_WITH_WARNINGS).
+- If more than 60% are static (and at least 2 were evaluated): `[ERROR] CHARACTER_MOTION_STATIC`, QC verdict `FAIL`, exit code 1.
+- Deliberate stills (above) are excluded. B-roll and shots without main characters are ignored.
+- Configure with `"qc": { "characterMotion": { "warnShare": 0.3, "failShare": 0.6, "minShotSec": 2.0 } }` in `project.json`, or `node kit.mjs qc <dir> --motion-warn 0.3 --motion-fail 0.6`.
+- The result is in `out/qc_report.json` under `characterMotion` and on the `Character motion:` line of `out/qc_report.txt`.
+- `node kit.mjs audit <dir>` reads the QC report, so a character-motion FAIL makes the audit FAIL, and `node kit.mjs render <dir>` refuses unless `--force` is passed.

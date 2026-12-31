@@ -100,6 +100,31 @@ async function runQC() {
     const p = path.join(root, decodeURIComponent(q.url.split('?')[0]));
     if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { s.writeHead(404); return s.end(); }
     s.writeHead(200, { 'Content-Type': MIME[path.extname(p).slice(1).toLowerCase()] || 'application/octet-stream' });
+    // LY-170: projects keep their own copy of web/rig.js. If that copy predates the character-motion
+    // telemetry, add the same read-only telemetry on the fly (only while QC serves the page).
+    if (path.basename(p) === 'rig.js') {
+      let src = fs.readFileSync(p, 'utf8');
+      const push = 'scale: s, camZ: CAM.z });';
+      if (!src.includes('wx: +(+x)') && src.includes(push) && src.includes('function armTarget(') && src.includes('export function actor(')) {
+        src = src.replace(push, `scale: s, camZ: CAM.z,
+      wx: +(+x).toFixed(1), wy: +(+y).toFixed(1), view: +(+(o.view ?? o.dir ?? 0)).toFixed(3),
+      walk: o.walk == null ? null : +(+o.walk).toFixed(3),
+      expr: typeof o.expr === 'function' ? 'fn' : String(o.expr || 'neutral'),
+      armL: __qcArmKey(o.armL), armR: __qcArmKey(o.armR), headTilt: +(+(o.headTilt || 0)).toFixed(3),
+      tilt: +(+(o.tilt || 0)).toFixed(3), bend: +(+(o.bend || 0)).toFixed(3), jump: +(+(o.jump || 0)).toFixed(1),
+      sit: o.sit ? 1 : 0, item: (o.item || o.itemL) ? 1 : 0 });`);
+        src = src.replace('export function actor(', `function __qcArmKey(spec) {
+  try {
+    if (Array.isArray(spec) && typeof spec[0] === 'number') return 'xy' + spec.map(v => Math.round(v * 20)).join(',');
+    const a = armTarget(spec, NOW, 40);
+    return Array.isArray(a.key) ? 'xy' + a.key.map(v => Math.round(v * 20)).join(',') : String(a.key);
+  } catch { return 'down'; }
+}
+export function actor(`);
+      }
+      s.end(src);
+      return;
+    }
     fs.createReadStream(p).pipe(s);
   }).listen(0, '127.0.0.1');
   await new Promise(r => srv.on('listening', r));
@@ -499,6 +524,194 @@ async function runQC() {
       console.error('QC uniqueness check failed: ' + (err && err.stack ? err.stack : err));
     }
 
+    // 8. Character motion check (LY-170)
+    // Measures how much the characters themselves move inside each character shot: world position,
+    // walk cycle, arm poses, expression, head tilt, facing. Mouth flaps, blinking and the rig's built-in
+    // breathing/weight sway are ignored. A character shot is STATIC when nothing but the mouth moves.
+    // Thresholds (share of static character shots): WARN above warnShare (default 0.30), FAIL above
+    // failShare (default 0.60). Configure in project.json:
+    //   "qc": { "characterMotion": { "warnShare": 0.3, "failShare": 0.6, "minShotSec": 2.0 } }
+    // or on the CLI: node kit.mjs qc <dir> --motion-warn 0.3 --motion-fail 0.6
+    // Deliberate stills are excluded: stillShot() in the shot, project.json "scenes": [{"shot": N, "motion": "none"}]
+    // or {"static": true}, or "staticShots": [N].
+    let characterMotionSummary = null;
+    {
+      const argv = process.argv.slice(2);
+      const cliOpt = (k) => { const i = argv.indexOf('--' + k); return i < 0 ? null : argv[i + 1]; };
+      let cfg = {};
+      try { cfg = JSON.parse(fs.readFileSync(path.join(P, 'project.json'), 'utf8').replace(/^\uFEFF/, '')); } catch {}
+      const cm = (cfg.qc && cfg.qc.characterMotion) || {};
+      const num = (v, d) => (v != null && Number.isFinite(Number(v)) ? Number(v) : d);
+      const warnShare = num(cliOpt('motion-warn'), num(cm.warnShare, 0.30));
+      const failShare = num(cliOpt('motion-fail'), num(cm.failShare, 0.60));
+      const minShotSec = num(cm.minShotSec, 2.0);
+      const optOut = new Set((Array.isArray(cfg.staticShots) ? cfg.staticShots : []).map(Number));
+      const sceneRules = Array.isArray(cfg.scenes) ? cfg.scenes : [];
+      for (const r of sceneRules) {
+        if (!r || typeof r !== 'object' || !(r.motion === 'none' || r.static === true)) continue;
+        if (r.shot != null) optOut.add(Number(r.shot));
+        else if (r.t != null) {
+          const hit = shots.find(s => Math.abs(s.t0 - Number(r.t)) < 0.35);
+          if (hit) optOut.add(hit.idx);
+        }
+      }
+
+      const motionSamples = [];
+      for (const s of shots) {
+        const sd = s.t1 - s.t0;
+        // Sampling about every 0.3 s; authored arm keyframes are also read directly from the telemetry.
+        // The first ~0.3 s can still show the previous shot during a transition; those frames are dropped below.
+        const n = Math.max(4, Math.min(24, Math.ceil(sd / 0.3) + 1));
+        for (let k = 0; k < n; k++) {
+          const t = s.t0 + 0.04 + (sd - 0.14) * (k / (n - 1));
+          motionSamples.push({ shot: s.idx, t, frame: Math.max(0, Math.min(maxFrame, Math.round(t * 30))) });
+        }
+      }
+      const perShot = new Map();
+      for (const ms of motionSamples) {
+        const data = await pg.evaluate((f) => {
+          if (window.__QC) window.__QC.still = false;
+          window.renderFrame(f);
+          const cv = document.getElementById('c');
+          if (!window.__qcMo) {
+            window.__qcMo = document.createElement('canvas');
+            window.__qcMo.width = 1920; window.__qcMo.height = 1080;
+            window.__qcMoG = window.__qcMo.getContext('2d', { willReadFrequently: true });
+          }
+          const qc = window.__QC || { actors: [] };
+          const cam = qc.cam ? { ...qc.cam } : { x: 0, y: 0, z: 1 };
+          const actors = (qc.actors || []).filter(a => !a.isExtra).map(a => {
+            const out = { ...a };
+            // Fallback for projects whose rig copy predates the motion telemetry: compare pixels inside
+            // the character box, resampled to a fixed 28x56 grid so camera pans/zooms do not count.
+            if (a.wx === undefined) {
+              const w = a.x1 - a.x0, h = a.y1 - a.y0;
+              if (w > 4 && h > 4) {
+                window.__qcMoG.drawImage(cv, 0, 0);
+                const GW = 28, GH = 56, grid = [];
+                const sx0 = Math.max(0, a.x0), sy0 = Math.max(0, a.y0);
+                const img = window.__qcMoG.getImageData(Math.floor(sx0), Math.floor(sy0), Math.max(1, Math.min(1920 - Math.floor(sx0), Math.ceil(a.x1 - sx0))), Math.max(1, Math.min(1080 - Math.floor(sy0), Math.ceil(a.y1 - sy0))));
+                for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
+                  const px = Math.min(img.width - 1, Math.floor((gx + 0.5) / GW * img.width));
+                  const py = Math.min(img.height - 1, Math.floor((gy + 0.5) / GH * img.height));
+                  const idx = (py * img.width + px) * 4;
+                  grid.push(Math.round(0.299 * img.data[idx] + 0.587 * img.data[idx + 1] + 0.114 * img.data[idx + 2]));
+                }
+                out.grid = grid;
+              }
+              const z = cam.z || 1;
+              out.wx = +(((a.x0 + a.x1) / 2 - 960) / z + cam.x).toFixed(1);
+              out.wy = +((a.y1 - 540) / z + cam.y).toFixed(1);
+              out.fallback = true;
+            }
+            return out;
+          });
+          return { actors, broll: !!qc.broll, still: !!qc.still, cam };
+        }, ms.frame);
+        if (!perShot.has(ms.shot)) perShot.set(ms.shot, []);
+        perShot.get(ms.shot).push({ ...ms, ...data });
+      }
+
+      const results = [];
+      for (const s of shots) {
+        const frAll = perShot.get(s.idx) || [];
+        // Drop frames still showing the previous shot through an incoming transition (longest transition 0.55 s, previous shot
+        // visible for its first half), so its actors are not mixed into this shot.
+        const fr = frAll.filter(f => f.t >= s.t0 + Math.min(0.3, (s.t1 - s.t0) * 0.2));
+        if (!fr.length) continue;
+        const isBroll = fr.some(f => f.broll);
+        const withActors = fr.filter(f => f.actors.length > 0);
+        if (isBroll || withActors.length < 2) continue;
+        const dur = s.t1 - s.t0;
+        const still = fr.some(f => f.still) || optOut.has(s.idx);
+        // Track each character by name + left-to-right rank among same-named actors.
+        const tracks = new Map();
+        for (const f of fr) {
+          const sorted = [...f.actors].sort((a, b) => a.wx - b.wx);
+          const seen = {};
+          for (const a of sorted) {
+            const nm = a.name || 'actor';
+            seen[nm] = (seen[nm] || 0) + 1;
+            const key = nm + '#' + seen[nm];
+            if (!tracks.has(key)) tracks.set(key, []);
+            tracks.get(key).push(a);
+          }
+        }
+        const reasons = new Set();
+        let usedFallback = false;
+        const counts = fr.map(f => f.actors.length);
+        if (Math.max(...counts) !== Math.min(...counts)) reasons.add('characters enter/leave');
+        for (const [, tr] of tracks) {
+          if (tr.length < 2) continue;
+          const a0 = tr[0];
+          const maxDx = Math.max(...tr.map(a => Math.abs(a.wx - a0.wx)));
+          if (maxDx > 18) reasons.add('walk/position');
+          if (tr.some(a => a.walk != null)) reasons.add('walk cycle');
+          if (a0.fallback) {
+            usedFallback = true;
+            const grids = tr.filter(a => a.grid).map(a => a.grid);
+            if (grids.length >= 2) {
+              const g0 = grids[0];
+              let changedFrames = 0;
+              for (const g of grids.slice(1)) {
+                let diff = 0, cnt = 0;
+                for (let k = 0; k < g0.length; k++) {
+                  const row = Math.floor(k / 28);
+                  // skip the mouth band (rows ~16-22 of 56) so lip sync alone never counts as motion
+                  if (row >= 15 && row <= 23) continue;
+                  cnt++;
+                  if (Math.abs(g[k] - g0[k]) > 28) diff++;
+                }
+                if (cnt && diff / cnt > 0.035) changedFrames++;
+              }
+              if (changedFrames > 0) reasons.add('pose pixels changed');
+            }
+            continue;
+          }
+          if (new Set(tr.map(a => a.armL)).size > 1 || new Set(tr.map(a => a.armR)).size > 1) reasons.add('arm pose');
+          // Authored arm keyframes that change pose inside this shot count even if a sample lands between them.
+          for (const seq of tr.flatMap(a => [a.armSeqL, a.armSeqR])) {
+            if (!Array.isArray(seq) || seq.length < 2) continue;
+            const inside = seq.filter(([kt], j) => j > 0 && kt > s.t0 + 0.05 && kt < s.t1 - 0.05);
+            if (inside.length && new Set(seq.map(k => k[1])).size > 1) reasons.add('arm pose');
+          }
+          if (tr.some(a => a.yawn != null && a.yawn >= s.t0 - 0.3 && a.yawn < s.t1)) reasons.add('yawn');
+          if (new Set(tr.map(a => a.expr)).size > 1) reasons.add('expression');
+          if (Math.max(...tr.map(a => a.headTilt)) - Math.min(...tr.map(a => a.headTilt)) > 0.045) reasons.add('head tilt/nod');
+          if (Math.max(...tr.map(a => a.view)) - Math.min(...tr.map(a => a.view)) > 0.3) reasons.add('turn');
+          if (tr.some(a => Math.abs(a.jump || 0) > 2) || new Set(tr.map(a => a.sit)).size > 1) reasons.add('jump/sit');
+        }
+        const moved = reasons.size > 0;
+        results.push({ shot: s.idx, t0: +s.t0.toFixed(2), dur: +dur.toFixed(2), still, moved, reasons: [...reasons], fallback: usedFallback, evaluated: dur >= minShotSec });
+      }
+      const evaluated = results.filter(r => r.evaluated && !r.still);
+      const staticOnes = evaluated.filter(r => !r.moved);
+      const share = evaluated.length ? staticOnes.length / evaluated.length : 0;
+      let verdict = 'PASS';
+      if (evaluated.length >= 2 && share > failShare) verdict = 'FAIL';
+      else if (evaluated.length >= 1 && share > warnShare) verdict = 'WARN';
+      for (const r of staticOnes) {
+        issues.push({ severity: 'WARN', code: 'STATIC_CHARACTERS', shot: r.shot, frame: frameResults.find(x => x.shot === r.shot && x.pos === 'mid')?.frame ?? null,
+          detail: `shot ${r.shot} (${r.dur.toFixed(1)}s): characters only move their mouths (no walk, arm, expression, head or position change)` });
+      }
+      if (verdict !== 'PASS') {
+        issues.push({ severity: verdict === 'FAIL' ? 'ERROR' : 'WARN', code: verdict === 'FAIL' ? 'CHARACTER_MOTION_STATIC' : 'CHARACTER_MOTION_LOW',
+          shot: null, frame: null,
+          detail: `${staticOnes.length}/${evaluated.length} character shots are static (${(share * 100).toFixed(0)}%; warn >${Math.round(warnShare * 100)}%, fail >${Math.round(failShare * 100)}%). Add character motion: walkTo(), arm keyframes [[t,'pose']], ex([[t,'expr']]), headTilt.` });
+      }
+      characterMotionSummary = {
+        character_shots_evaluated: evaluated.length,
+        static_character_shots: staticOnes.length,
+        static_share: +share.toFixed(3),
+        warn_share: warnShare,
+        fail_share: failShare,
+        min_shot_sec: minShotSec,
+        deliberate_stills: results.filter(r => r.still).map(r => r.shot),
+        verdict,
+        shots: results,
+      };
+    }
+
     const errors = issues.filter(i => i.severity === 'ERROR');
     const warns = issues.filter(i => i.severity === 'WARN');
     const report = {
@@ -508,6 +721,7 @@ async function runQC() {
       sampled_frames: samples.length,
       summary: { errors: errors.length, warnings: warns.length, status: errors.length === 0 ? (warns.length === 0 ? 'PASS' : 'PASS_WITH_WARNINGS') : 'FAIL' },
       broll: brollSummary,
+      characterMotion: characterMotionSummary,
       audio: audioInfo,
       scriptLint: scriptLintSummary,
       uniqueness: uniquenessSummary,
@@ -521,6 +735,7 @@ async function runQC() {
     const lines = [
       `QC Report: ${path.basename(P)} (${dur.toFixed(2)}s, ${shots.length} shots, ${samples.length} sampled frames)`,
       `Status: ${report.summary.status} (errors=${errors.length}, warnings=${warns.length})`,
+      `Character motion: ${characterMotionSummary ? characterMotionSummary.verdict + ' (' + characterMotionSummary.static_character_shots + '/' + characterMotionSummary.character_shots_evaluated + ' character shots static)' : 'n/a'}`,
       `B-roll: ${brollShots}/${shots.length} (${(brollRatio * 100).toFixed(1)}%), max consecutive character shots: ${maxRun}`,
       `Sheet: ${sheetPath}`,
       '',

@@ -30,8 +30,8 @@ mus(0, 3); mus(T(12), 2); mus(T(27), 2); mus(T(50), 3); mus(T(69), 2); mus(T(113
   cshot(a, establishingCrane(-120, 170, { z0: 0.84, z1: 1.04, dx: 110, dof: 1.5, tr: 'fade' }), ({ dof }) => {
     WW2.armyCamp({ tod: 'dawn', dof });
     WW2.jeep(520, 155, 0.92, -1);
-    SQUAD.slice(0, 3).forEach((sp, i) => actor(sp, -540 + i * 210, 145 + (i % 2) * 18, { view: 0.4, expr: 'tired', armL: 'cross', armR: 'cross' }));
-    actor(HERO, -80, 175, { view: 0.25, expr: 'worried', armL: 'cross', armR: 'cross' });
+    SQUAD.slice(0, 3).forEach((sp, i) => actor(sp, -540 + i * 210, 145 + (i % 2) * 18, { view: 0.4, expr: 'tired', armL: 'cross', armR: 'cross', headTilt: Math.sin(U * 1.3 + i * 1.9) * 0.035 }));
+    actor(HERO, -80, 175, { view: 0.25, expr: ex([[a, 'worried'], [a + 2.2, 'tired']]), armL: 'cross', armR: 'cross', headTilt: -0.04 + Math.sin((U - a) * 1.5) * 0.04 });
   });
 }
 
@@ -55,9 +55,9 @@ mus(0, 3); mus(T(12), 2); mus(T(27), 2); mus(T(50), 3); mus(T(69), 2); mus(T(113
 { const a = T(50);
   cshot(a, whipArrive(0, 175, { span: 480, z: 1.06, dof: 2.0 }), ({ dof }) => {
     WW2.mapRoom({ tod: 'night', dof });
-    actor(OFFICERS[0], -360, 165, { view: 0.6, expr: 'determined', armR: 'point' });
-    actor(OFFICERS[1], 40, 170, { view: -0.3, expr: 'think', armR: 'think' });
-    actor(OFFICERS[2], 370, 165, { view: -0.65, expr: 'neutral', armL: 'hip' });
+    actor(OFFICERS[0], -360, 165, { view: 0.6, expr: 'determined', armR: [[a, 'point'], [a + 1.5, 'show'], [a + 2.6, 'point']] });
+    actor(OFFICERS[1], 40, 170, { view: -0.3, expr: ex([[a, 'think'], [a + 1.8, 'determined']]), armR: 'think', headTilt: 0.05 + Math.sin((U - a) * 1.4) * 0.03 });
+    actor(OFFICERS[2], 370, 165, { view: -0.65, expr: ex([[a, 'neutral'], [a + 2.1, 'think']]), armL: 'hip', headTilt: Math.sin((U - a) * 1.2 + 1) * 0.035 });
   });
 }
 
@@ -125,7 +125,7 @@ mus(0, 3); mus(T(12), 2); mus(T(27), 2); mus(T(50), 3); mus(T(69), 2); mus(T(113
 { const a = T(99);
   cshot(a, punchInCloseup(-140, 175, { tr: 'cut', punchAt: T(104), punchAmt: 0.09 }), ({ dof }) => {
     WW2.beachLanding({ tod: 'morning', dof, craftX: -620, rampOpen: true });
-    actor(HERO, -140, 175, { view: 0.5, expr: 'determined', armR: 'point', headTilt: -0.05 });
+    actor(HERO, -140, 175, { view: 0.5, expr: ex([[a, 'determined'], [a + 1.4, 'worried']]), armR: [[a, 'relax'], [a + 0.5, 'point']], headTilt: -0.05 + Math.sin((U - a) * 1.6) * 0.03 });
   });
 }
 
@@ -177,7 +177,7 @@ mus(0, 3); mus(T(12), 2); mus(T(27), 2); mus(T(50), 3); mus(T(69), 2); mus(T(113
     WW2.sandbags(-180, 178, 3, 4, 0.95);
     WW2.sandbags(280, 178, 3, 4, 0.95);
     TOMMIES.forEach((sp, i) => actor(sp, -360 + i * 240, 165 + (i % 2) * 14, {
-      view: 0.5, expr: ['determined', 'neutral', 'determined', 'worried'][i], armL: 'hold', armR: i === 1 ? 'point' : 'hold'
+      view: 0.5, expr: i === 3 ? ex([[a, 'worried'], [a + 1.5, 'determined']]) : ['determined', 'neutral', 'determined', 'worried'][i], armL: 'hold', armR: i === 1 ? [[a, 'hold'], [a + 0.7, 'point'], [a + 1.9, 'hold']] : 'hold', headTilt: Math.sin((U - a) * 1.3 + i * 1.4) * 0.035
     }));
   });
 }
@@ -227,7 +227,7 @@ mus(0, 3); mus(T(12), 2); mus(T(27), 2); mus(T(50), 3); mus(T(69), 2); mus(T(113
     WW2.armyCamp({ tod: 'dusk', dof });
     WW2.rationTin(95, 178, 1.25);
     WW2.helmet(-190, 178, 0.95, 'm1');
-    actor(HERO, -40, 175, { view: 0.35, expr: 'happy', armL: 'relax', armR: 'show' });
+    actor(HERO, -40, 175, { view: 0.35, expr: ex([[a, 'happy'], [a + 1.2, 'grin']]), armL: 'relax', armR: [[a, 'show'], [a + 1.0, 'hold'], [a + 1.8, 'show']], headTilt: Math.sin((U - a) * 1.8) * 0.04 });
   });
 }
 

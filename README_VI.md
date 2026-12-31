@@ -415,3 +415,24 @@ Cảnh mở đầu xoay bản đồ Trái Đất nay mặc định kéo dài **8
 
 ### Xoay vòng cảnh hành động theo từng kênh
 Lịch sử kênh lưu các cảnh hành động, gồm cả cảnh xen (`BROLL.action`) và khoảng lặng (`BROLL.silenceBeat`). Khi chạy `plan --channel "<Tên kênh>"`, các cảnh tự chọn và gợi ý khoảng lặng sẽ ưu tiên cảnh hành động phù hợp lâu chưa dùng nhất trên kênh đó. Cảnh chỉ định rõ bằng `[silence: 5 visual=gallop]` được giữ nguyên. Thời gian chờ 180 giây giữa hai lần dùng cùng một cảnh trong một video vẫn được áp dụng trước.
+
+## Chuyển động nhân vật (tự sinh chuyển động cơ bản + kiểm tra QC)
+
+Trước đây `kit.mjs plan` chỉ đặt mỗi nhân vật đứng yên một tư thế, còn QC chỉ đo chuyển động camera, nên video có nhân vật đứng như tượng vẫn báo đạt. Nay:
+
+- **`plan` tự thêm chuyển động cơ bản** cho mọi cảnh có nhân vật: đi bộ vào khung hình hoặc đi tới gần người khác, lính gác đi tuần khi lời thoại nhắc tới lính gác/tuần tra, cử chỉ tay theo lời thoại (chỉ tay, mở lòng bàn tay, nhún vai...), đổi biểu cảm theo sắc thái câu, nghiêng đầu và gật đầu nhẹ. Chuyển động được chọn theo seed và thay đổi giữa các cảnh liên tiếp. Cảnh B-roll, quả địa cầu và khoảng lặng không bị thêm chuyển động nhân vật.
+- **Muse vẫn phải tự đạo diễn các nhịp chuyển động quan trọng** theo nhận định của mình, thay lời gọi `MOTION.hero(...)` / `MOTION.cast(...)` bằng API thủ công, ví dụ:
+  ```javascript
+  const w = walkTo(HERO, -540, -140, a, { speed: 170, endView: 0.5 });
+  actor(HERO, w.x, 175, { walk: w.walk, view: w.view, expr: 'neutral' });
+
+  actor(HERO, -170, 165, {
+    view: 0.35,
+    expr: ex([[a, 'neutral'], [a + 1.4, 'wow']]),
+    armR: [[a, 'relax'], [a + 1.4, 'point'], [a + 3.0, 'shrug']],
+    headTilt: -0.06,
+  });
+  ```
+  Chỉnh tay luôn được ưu tiên.
+- **Cảnh đứng yên có chủ ý:** `"motion": "none"` trong `project.json` hoặc `node kit.mjs plan <dir> --motion none` cho cả video; theo từng cảnh: `"scenes": [{ "shot": 4, "motion": "none" }]`, `{ "shot": 4, "static": true }`, `{ "t": 12.5, "static": true }` hoặc `"staticShots": [4]`; trong code gọi `stillShot();` trong cảnh đó. Số thứ tự cảnh tính theo thứ tự render, giống số `S01, S02...` mà QC in ra.
+- **QC kiểm tra chuyển động nhân vật:** cảnh có nhân vật (từ 2 giây) bị coi là đứng yên nếu nhân vật chỉ mấp máy miệng. Trên 30% số cảnh nhân vật bị đứng yên thì CẢNH BÁO (`CHARACTER_MOTION_LOW`); trên 60% thì QC **FAIL** (`CHARACTER_MOTION_STATIC`, mã thoát 1). Chỉnh ngưỡng bằng `"qc": { "characterMotion": { "warnShare": 0.3, "failShare": 0.6 } }` hoặc `--motion-warn` / `--motion-fail`. `audit` đọc kết quả QC, nên khi FAIL thì `render` từ chối chạy trừ khi có `--force`.

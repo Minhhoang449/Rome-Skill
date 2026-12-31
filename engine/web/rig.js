@@ -449,6 +449,19 @@ function shoe(sh, x, y, k, v, tilt, G, far) {
 /** place a character in the depth-sorted stage (z = feet y + zb).
  *  o.ghost 0..1 = translucent with a cyan edge glow (the reference's invisible look)
  *  o.vanish { kind: 'ghost'|'poof'|'sand'|'shrink'|'flicker'|'beam', t0, dur, rev } = character disappears (rev: appears) */
+/** QC helper: current arm pose key (or rounded hand position for custom targets) for motion telemetry */
+function qcArmKey(spec) {
+  try {
+    if (Array.isArray(spec) && typeof spec[0] === 'number') return 'xy' + spec.map(v => Math.round(v * 20)).join(',');
+    const a = armTarget(spec, NOW, 40);
+    return Array.isArray(a.key) ? 'xy' + a.key.map(v => Math.round(v * 20)).join(',') : String(a.key);
+  } catch { return 'down'; }
+}
+/** QC helper: keyframe poses with their times, so QC sees authored arm moves even between samples */
+function qcArmSeq(spec) {
+  if (!Array.isArray(spec) || !Array.isArray(spec[0])) return null;
+  try { return spec.map(k => [+(+k[0]).toFixed(2), Array.isArray(k[1]) ? 'xy' : String(k[1])]); } catch { return null; }
+}
 export function actor(sp, x, y, o = {}) { put(y + (o.zb || 0), () => {
   const s = o.s || 1;
   if (typeof window !== 'undefined' && window.__QC_ON && (o.alpha == null || o.alpha > 0.2)) {
@@ -460,7 +473,14 @@ export function actor(sp, x, y, o = {}) { put(y + (o.zb || 0), () => {
     const [hr, hb] = toScreen(x + Rq * 0.95 * s, headBotY);
     const [bx0, by0] = toScreen(x - Rq * 1.15 * s, headTopY);
     const [bx1, by1] = toScreen(x + Rq * 1.15 * s, y - jumpQ);
-    QC.actors.push({ name: sp.name || 'actor', isExtra: !!(sp.name && /^extra/i.test(sp.name)) || s < 0.72, x0: Math.min(bx0, bx1), y0: Math.min(by0, by1), x1: Math.max(bx0, bx1), y1: Math.max(by0, by1), headLeft: Math.min(hl, hr), headRight: Math.max(hl, hr), headTop: Math.min(ht, hb), headBot: Math.max(ht, hb), scale: s, camZ: CAM.z });
+    QC.actors.push({ name: sp.name || 'actor', isExtra: !!(sp.name && /^extra/i.test(sp.name)) || s < 0.72, x0: Math.min(bx0, bx1), y0: Math.min(by0, by1), x1: Math.max(bx0, bx1), y1: Math.max(by0, by1), headLeft: Math.min(hl, hr), headRight: Math.max(hl, hr), headTop: Math.min(ht, hb), headBot: Math.max(ht, hb), scale: s, camZ: CAM.z,
+      // LY-170 character-motion telemetry: world position + pose, so QC can tell a moving character from a statue.
+      wx: +(+x).toFixed(1), wy: +(+y).toFixed(1), view: +(+(o.view ?? o.dir ?? 0)).toFixed(3),
+      walk: o.walk == null ? null : +(+o.walk).toFixed(3),
+      expr: typeof o.expr === 'function' ? (() => { try { return String(o.expr()); } catch { return 'fn'; } })() : String(o.expr || 'neutral'),
+      armL: qcArmKey(o.armL), armR: qcArmKey(o.armR), armSeqL: qcArmSeq(o.armL), armSeqR: qcArmSeq(o.armR), yawn: o.yawn ?? null, headTilt: +(+(o.headTilt || 0)).toFixed(3),
+      tilt: +(+(o.tilt || 0)).toFixed(3), bend: +(+(o.bend || 0)).toFixed(3), jump: +(+(o.jump || 0)).toFixed(1),
+      sit: o.sit ? 1 : 0, item: (o.item || o.itemL) ? 1 : 0 });
   }
   g.translate(x, y); g.scale(s * (o.flip ? -1 : 1), s);
   const V = o.vanish; let k = 0; if (V) { k = clamp((NOW - V.t0) / (V.dur || 0.6)); if (V.rev) k = 1 - k; }

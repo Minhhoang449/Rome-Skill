@@ -15,8 +15,8 @@ mus(0, 3); mus(T(18), 2); mus(T(42), 3); mus(T(61), 2); mus(T(95), 4); mus(T(140
     gizaRamp({ tod: 'day', dof });
     limestoneSledge(340, 175, 1.05, false);
     put(180, () => { line([[-420, -45], [220, 15]], 14, '#6e4e26'); line([[-420, -45], [220, 15]], 9, '#d4ad64'); });
-    actor(CREW[0], -360, 165, { view: 0.7, expr: 'angry', armL: 'hold', armR: 'hold', headTilt: -0.1 });
-    actor(HERO, -160, 175, { view: 0.75, expr: 'angry', armL: 'hold', armR: 'hold', headTilt: -0.12 });
+    actor(CREW[0], -360, 165, { view: 0.7, expr: 'angry', armL: 'hold', armR: 'hold', headTilt: -0.1 + Math.sin(U * 5.2) * 0.03, bend: Math.max(0, Math.sin(U * 3.1)) * 0.05 });
+    actor(HERO, -160, 175, { view: 0.75, expr: ex([[0, 'angry'], [1.1, 'determined']]), armL: 'hold', armR: 'hold', headTilt: -0.12 + Math.sin(U * 5.2 + 1) * 0.03, bend: Math.max(0, Math.sin(U * 3.1 + 0.4)) * 0.06 });
   });
 }
 
@@ -211,7 +211,7 @@ mus(0, 3); mus(T(18), 2); mus(T(42), 3); mus(T(61), 2); mus(T(95), 4); mus(T(140
   cshot(a, dollyPushBlurCrowd(320, 175, { z0: 1.22, z1: 1.55, dx: -30, y0: -130, y1: -150, dof0: 4.0, dof1: 8.0, punchAt: T(120), punchAmt: 0.08 }), ({ dof }) => {
     gizaRamp({ tod: 'day', dof });
     limestoneSledge(-60, 185, 1.08, true);
-    actor(WATERER, 450, 175, { view: -0.6, expr: 'happy', armL: 'show' });
+    actor(WATERER, 450, 175, { view: -0.6, expr: ex([[a, 'happy'], [a + 1.3, 'grin']]), armL: 'show', armR: [[a, 'relax'], [a + 0.5, 'hold'], [a + 1.6, 'hold']], headTilt: 0.04 + Math.sin((U - a) * 2.2) * 0.04, bend: 0.06 + Math.sin((U - a) * 1.8) * 0.03 });
     put(190, () => {
       g.save(); g.translate(362, -28); g.rotate(-0.85);
       ell(0, 0, 26, 38, '#c47448'); rr(-14, -44, 28, 15, 4, '#a85a34');
@@ -228,8 +228,8 @@ mus(0, 3); mus(T(18), 2); mus(T(42), 3); mus(T(61), 2); mus(T(95), 4); mus(T(140
   cshot(a, parallaxTrack(60, 320, 180, { z: 1.28, dof: 3.0 }), ({ dof }) => {
     gizaRamp({ tod: 'day', dof });
     limestoneSledge(160, 180, 1.1, true);
-    actor(WATERER, 500, 175, { view: -0.5, expr: 'grin', armR: 'show' });
-    actor(HERO, -240, 175, { view: 0.6, expr: 'wow' });
+    actor(WATERER, 500, 175, { view: -0.5, expr: 'grin', armR: 'show', headTilt: Math.sin((U - a) * 1.6) * 0.035 });
+    actor(HERO, -240, 175, { view: 0.6, expr: ex([[a, 'wow'], [a + 1.6, 'happy']]), armR: [[a, 'relax'], [a + 0.6, 'point'], [a + 2.3, 'open']], headTilt: -0.03 + Math.sin((U - a) * 1.4) * 0.03 });
   });
 }
 
@@ -257,10 +257,10 @@ mus(0, 3); mus(T(18), 2); mus(T(42), 3); mus(T(61), 2); mus(T(95), 4); mus(T(140
 { const a = T(150);
   cshot(a, establishingCrane(-110, 175, { z0: 1.02, z1: 1.24, y0: -340, y1: -300, dx: 120, dof: 2.0, tr: 'leak' }), ({ dof }) => {
     gizaBakery({ tod: 'sunset', dof });
-    actor(BAKER, -540, 155, { view: 0.5, expr: 'happy', armR: 'show' });
-    actor(CREW[0], -280, 170, { view: 0.4, expr: 'joy', armL: 'cheer' });
-    actor(CREW[1], 240, 170, { view: -0.4, expr: 'laugh', armR: 'cheer' });
-    actor(HERO, -40, 175, { view: 0.2, expr: 'happy', armR: 'show' });
+    actor(BAKER, -540, 155, { view: 0.5, expr: 'happy', armR: 'show', headTilt: Math.sin((U - a) * 1.5) * 0.03 });
+    actor(CREW[0], -280, 170, { view: 0.4, expr: 'joy', armL: [[a, 'relax'], [a + 0.5, 'cheer'], [a + 1.3, 'relax'], [a + 2.0, 'cheer']] });
+    actor(CREW[1], 240, 170, { view: -0.4, expr: 'laugh', armR: [[a, 'cheer'], [a + 0.9, 'relax'], [a + 1.6, 'cheer'], [a + 2.5, 'relax']] });
+    actor(HERO, -40, 175, { view: 0.2, expr: ex([[a, 'happy'], [a + 1.8, 'joy']]), armR: [[a, 'relax'], [a + 0.8, 'show'], [a + 2.4, 'cheer']], headTilt: Math.sin((U - a) * 1.7) * 0.03 });
   });
 }
 
