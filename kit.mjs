@@ -121,6 +121,7 @@ async function sheetFrom(files, dest) {
 }
 async function preview() {
   build();
+  run(process.execPath, [path.join(ENGINE, 'tools', 'export_sound.mjs'), P]);
   const info = await shotTimes();
   if (renderOverride() !== null) info.total = Math.round(renderOverride() * 30);
   const dir = path.join(P, 'out', 'preview');
@@ -298,6 +299,7 @@ else if (cmd === 'plan') {
     if (v !== null) pArgs.push('--' + flag, v);
   }
   run(process.execPath, pArgs); build();
+  run(process.execPath, [path.join(ENGINE, 'tools', 'export_sound.mjs'), P]);
 }
 else if (cmd === 'lint-script') {
   const sArgs = [path.join(ENGINE, 'tools', 'script_lint.mjs'), P];

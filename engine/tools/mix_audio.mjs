@@ -64,6 +64,32 @@ function buildDuckGain(voiceBuf, nSamples, duckDb) {
   return gain;
 }
 
+function loadSoundDecl() {
+  const declPath = path.join(P, 'out', 'sound_decl.json');
+  if (!fs.existsSync(declPath) && fs.existsSync(path.join(P, 'web', 'index.html'))) {
+    const exporter = path.join(TOOLS, 'export_sound.mjs');
+    if (fs.existsSync(exporter)) {
+      const r = spawnSync(process.execPath, [exporter, P], { encoding: 'utf8', windowsHide: true });
+      if (r.status !== 0) console.warn('Could not export scene sound declarations: ' + (r.stderr || r.stdout || r.status));
+    }
+  }
+  if (!fs.existsSync(declPath)) return null;
+  try { return JSON.parse(fs.readFileSync(declPath, 'utf8').replace(/^\uFEFF/, '')); }
+  catch (err) { console.warn('Ignoring unreadable out/sound_decl.json: ' + err.message); return null; }
+}
+const soundDecl = loadSoundDecl();
+function musicEnergyAt(t) {
+  const cues = soundDecl && Array.isArray(soundDecl.music) ? soundDecl.music.slice().sort((a, b) => (Number(a[0]) || 0) - (Number(b[0]) || 0)) : [];
+  if (!cues.length) return 1;
+  let energy = Number(cues[0][1]);
+  for (const c of cues) {
+    if ((Number(c[0]) || 0) <= t) energy = Number(c[1]);
+    else break;
+  }
+  if (!Number.isFinite(energy)) return 1;
+  return Math.max(0, Math.min(1.4, energy / 3));
+}
+
 if (cfg.music !== false) {
   const baseG = lin(cfg.musicDb ?? -16);
   const duckG = buildDuckGain(voice, N, cfg.duckDb ?? -9);
@@ -119,15 +145,25 @@ if (cfg.music !== false) {
       }
     }
     for (let i = 0; i < N; i++) {
-      const g = baseG * duckG[i] * silGain[i];
+      const g = baseG * duckG[i] * silGain[i] * musicEnergyAt(i / SR);
       out[2 * i] += bed[2 * i] * g;
       out[2 * i + 1] += bed[2 * i + 1] * g;
     }
   }
 }
 
+const sceneSfx = [];
+if (soundDecl && Array.isArray(soundDecl.sfx)) {
+  for (const cue of soundDecl.sfx) {
+    if (!Array.isArray(cue) || cue.length < 2) continue;
+    const vol = Number(cue[2] ?? 1);
+    const db = -12 + 20 * Math.log10(Math.max(0.001, Number.isFinite(vol) ? vol : 1));
+    sceneSfx.push({ t: Number(cue[0]), name: String(cue[1]), db });
+  }
+}
+
 const cache = new Map();
-for (const cue of cfg.sfx || []) {
+for (const cue of [...(cfg.sfx || []), ...sceneSfx]) {
   let t = cue.t;
   if (cue.word !== undefined) {
     if (!words[cue.word]) throw new Error('sound.json refers to missing word index ' + cue.word);
@@ -137,15 +173,37 @@ for (const cue of cfg.sfx || []) {
   const key = cue.file ? 'file:' + cue.file : 'name:' + cue.name;
   if (!cache.has(key)) {
     let clip;
-    if (cue.file) {
-      const d = decode(path.resolve(P, cue.file)), n = Math.floor(d.length / 2);
+    const namedFile = !cue.file && cue.name ? findSfx(cue.name) : null;
+    if (cue.file || namedFile) {
+      const src = cue.file ? path.resolve(P, cue.file) : namedFile;
+      const d = decode(src), n = Math.floor(d.length / 2);
       clip = A.make(n); for (let i = 0; i < n; i++) { clip.L[i] = d[2 * i]; clip.R[i] = d[2 * i + 1]; }
-    } else clip = synth(cue.name);
+    } else {
+      if (cue.name) console.warn('SFX "' + cue.name + '" has no assets/sfx file; falling back to synth.');
+      clip = synth(cue.name);
+    }
     cache.set(key, clip);
   }
   const c = cache.get(key); if (!c) continue;
-  const st = Math.max(0, Math.round(t * SR)), g = lin(cue.db ?? -12);
+  const st = Math.max(0, Math.round(t * SR)), g = lin(cue.gainDb ?? cue.db ?? -12);
   for (let i = 0; i < c.L.length && st + i < N; i++) { out[2 * (st + i)] += c.L[i] * g; out[2 * (st + i) + 1] += c.R[i] * g; }
+}
+
+if (soundDecl && Array.isArray(soundDecl.amb) && soundDecl.amb.length) {
+  const cues = soundDecl.amb.map(c => ({ t: Number(c[0]) || 0, kind: String(c[1] || 'none'), db: Number(c[2] ?? -26) })).sort((a, b) => a.t - b.t);
+  for (let i = 0; i < cues.length; i++) {
+    if (cues[i].kind === 'none') continue;
+    const start = Math.max(0, Math.round(cues[i].t * SR));
+    const end = Math.min(N, Math.round((i + 1 < cues.length ? cues[i + 1].t : DUR) * SR));
+    const g = lin(Number.isFinite(cues[i].db) ? cues[i].db : -26);
+    let seed = 17 + cues[i].kind.length * 13;
+    for (let s = start; s < end; s++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const n = ((seed / 4294967296) * 2 - 1) * g;
+      out[2 * s] += n;
+      out[2 * s + 1] += n * 0.92;
+    }
+  }
 }
 
 fs.mkdirSync(path.join(P, 'out'), { recursive: true });
