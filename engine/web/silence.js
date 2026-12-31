@@ -29,7 +29,7 @@ export function visualForSfx(sfx = []) {
   return 'wind';
 }
 
-function bomberPlane(x, y, s, col, phase, alpha = 1) {
+export function bomberPlane(x, y, s, col, phase, alpha = 1) {
   g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha *= alpha;
   const dark = shade(col, -0.25), lite = shade(col, 0.18);
   // far wing (behind fuselage)

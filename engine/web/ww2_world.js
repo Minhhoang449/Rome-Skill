@@ -1,3 +1,4 @@
+import { periodDetail } from './period_details.js';
 // Era-accurate, neutral WW2 setting library (no partisan framing, no Nazi symbols, no gore).
 // Same flat 2D round-head style and 5-layer parallax architecture as SET.rome.
 import {
@@ -344,6 +345,7 @@ function skyPlate(tod) {
 
 /** 1. Frontline trench / foxhole */
 export function trench(o = {}) {
+  periodDetail('camp', U);
   const tod = o.tod || 'dawn', P0 = pal(tod);
   ST.tint = P0.tint; dof(o.dof || 0);
   skyPlate(tod);
@@ -380,6 +382,7 @@ export function trench(o = {}) {
 
 /** 2. Bombed European village street */
 export function bombedVillage(o = {}) {
+  periodDetail('field', U);
   const tod = o.tod || 'overcast', P0 = pal(tod);
   ST.tint = P0.tint; dof(o.dof || 0);
   skyPlate(tod);
@@ -432,6 +435,7 @@ export function bombedVillage(o = {}) {
 
 /** 3. Beach landing with landing craft */
 export function beachLanding(o = {}) {
+  periodDetail('camp', U);
   const tod = o.tod || 'dawn', P0 = pal(tod);
   ST.tint = P0.tint; dof(o.dof || 0);
   skyPlate(tod);
@@ -474,6 +478,7 @@ export function beachLanding(o = {}) {
 
 /** 4. Army camp tents / mess */
 export function armyCamp(o = {}) {
+  periodDetail('field', U);
   const tod = o.tod || 'morning', P0 = pal(tod);
   ST.tint = P0.tint; dof(o.dof || 0);
   skyPlate(tod);
@@ -512,6 +517,7 @@ export function armyCamp(o = {}) {
 
 /** 5. Home front (1940s kitchen with radio) */
 export function homeFront(o = {}) {
+  periodDetail('kitchen', U);
   const tod = o.tod || 'dusk';
   ST.tint = tod === 'night' ? '#414a64' : null;
   dof(o.dof || 0);
@@ -575,6 +581,7 @@ export function homeFront(o = {}) {
 
 /** 6. Headquarters map room */
 export function mapRoom(o = {}) {
+  periodDetail('camp', U);
   const tod = o.tod || 'night';
   ST.tint = tod === 'night' ? '#6d7791' : null;
   dof(o.dof || 0);

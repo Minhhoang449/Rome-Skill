@@ -536,7 +536,26 @@ Every shot accepts `{ tod, weather, motion, dof, location, sub }` (`weather`: `r
 - **Medieval:** `BROLL.medieval.castleFog`, `BROLL.medieval.torchWall`, `BROLL.medieval.marketDistance`, `BROLL.medieval.rainyFields`.
 - **Viking / Japan / Wild West:** `BROLL.viking.{longshipsFjord,snowyMountains,meadHallFire}`, `BROLL.japan.{toriiMist,pagodaBlossoms,bambooWind}`, `BROLL.wildwest.{canyonHorizon,dustyMainStreet,desertSunset}`.
 
+### History scenes and Ancient Greece
+
+Create a Greek starter with `node kit.mjs new "my-athens" --era greece`. For existing stories, `node kit.mjs plan "my-athens" --era greece` rewrites the shot list. Keep manual edits separately. The starter uses synthetic timing and has no recording.
+
+Each scene below can be an empty cutaway or a set. Use `BROLL.greece.olympus({ dof })` for the former and `ERA.history('olympus', { dof, x: 325 })` with an actor at x = −170 for the latter. Use the named preset `horizonHold(0, -60)` for wide shots. The Greek costume is `ERA.GREECE.citizen(seed, tunicColor)`. The catalogue in `engine/web/history_catalog.js` lists English keyword patterns. Myth scenes require matching keywords or a direct call.
+
+| Topic | Scene IDs by era |
+|---|---|
+| Odd jobs and laws | medieval.pillory, rome.fullery, greece.court |
+| Military mishaps and legends | ww2.mudJeep, medieval.siegeFail, greece.woodenHorse |
+| Survival | egypt.desertWell, viking.winterCamp, japan.floodBridge |
+| Mythology | greece.olympus, greece.labyrinth, egypt.duat, viking.bifrost |
+| Daily work | rome.bakery, greece.pottery, egypt.brewery |
+| Royal life and early technology | medieval.royalBath, medieval.throne, medieval.icehouse |
+
+Use myth and comedy imagery as illustrations. Check any claim about a real event, law or historical practice separately. Older projects contain engine copies. Start a fresh project and migrate the story files to pick up the new modules and the extra details on existing sets. Preserve custom project assets.
+
 ### Example B-roll shots
+For a WW2 night raid, use `BROLL.ww2.nightRaid({ dof })` inside a `horizonHold(0, -60)` shot. Bombers cross above a clock tower, sweeping searchlights, flak and rooftop fires. The planner recognizes “night raid” and “night bombing”. For a quieter blackout skyline, use `BROLL.ww2.searchlightsSky`.
+
 ```js
 // Empty muddy trench lateral track
 cshot(T(75), slowLateralTrack(-420, 420, -30), ({ dof }) => {

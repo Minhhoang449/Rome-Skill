@@ -74,7 +74,36 @@ tar -xzf "D:\Video\comedy-update.tar.gz"
 - **6. Thư viện nhạc nền 7 tâm trạng + tự giảm âm lượng (auto-ducking):** Có sẵn 7 mood tự tổng hợp bằng code (không bản quyền): `epic`, `tense`, `sad`, `comedic`, `mysterious`, `triumphant`, `ambient`. Chỉnh theo từng đoạn trong `sound.json` (`music.sections`), tự hạ nhạc khi có giọng đọc (`duckDb: -9`). Muốn dùng nhạc riêng của anh, chỉ cần chép file WAV/MP3 vào thư mục dự án (ví dụ `music/nhac.mp3`) rồi đặt `"music": "music/nhac.mp3"` trong `sound.json`.
 
 
+## Hy Lạp cổ và 19 cảnh cho sáu nhóm chủ đề
+
+Tạo dự án thử bằng `node kit.mjs new ".cache/athens-demo" --era greece`. Dự án có kịch bản và thời gian mẫu. Dùng `--silent` nếu chưa có lời thoại. Khi lập kế hoạch lại, nhớ giữ bản sao phần đã sửa tay trong `src/10_film.js`.
+
+| Nhóm | Tên cảnh | Một số từ khóa tiếng Anh |
+|---|---|---|
+| Nghề khó, luật lạ | medieval.pillory, rome.fullery, greece.court | pillory, laundry, jury |
+| Sự cố quân sự và truyền thuyết | ww2.mudJeep, medieval.siegeFail, greece.woodenHorse | stuck jeep, broken catapult, trojan horse |
+| Sinh tồn | egypt.desertWell, viking.winterCamp, japan.floodBridge | oasis, frostbite, flood |
+| Thần thoại | greece.olympus, greece.labyrinth, egypt.duat, viking.bifrost | Zeus, Ariadne, Anubis, Asgard |
+| Đời sống | rome.bakery, greece.pottery, egypt.brewery | bread, kiln, beer |
+| Hoàng gia và đời sống trước công nghệ hiện đại | medieval.royalBath, medieval.throne, medieval.icehouse | hygiene, coronation, before refrigeration |
+
+Ví dụ dùng cùng một bối cảnh trong hai cú máy liên tiếp
+
+```js
+cshot(0, horizonHold(0, -60), ({ dof }) => {
+  BROLL.greece.olympus({ dof });
+});
+cshot(2, reactionPunch(-170, 165), ({ dof }) => {
+  ERA.history('olympus', { dof, x: 325 });
+  actor(ERA.GREECE.citizen(1), -170, 165, { expr: 'wow' });
+});
+```
+
+Xem bộ từ khóa trong `engine/web/history_catalog.js`. Cảnh hài và thần thoại là minh họa sáng tạo. Kiểm chứng riêng các chi tiết trước khi đưa vào video giải oan lịch sử. Các dự án tạo trước đây giữ bản sao engine riêng. Để dùng cảnh mới và chi tiết bổ sung ở cảnh cũ, tạo dự án mới rồi chuyển kịch bản, âm thanh và phần tùy chỉnh sang.
+
 ## Nhịp phim tài liệu (B-roll & cảnh môi trường)
+
+Cảnh WW2 không nhân vật `BROLL.ww2.nightRaid({ dof })` dùng với `horizonHold(0, -60)`. Máy bay bay qua tháp đồng hồ giữa đèn pha, pháo phòng không và những mái nhà bốc cháy. Bộ lập cảnh nhận cụm “night raid” hoặc “night bombing”. Cảnh `searchlightsSky` cũng có thêm mái nhà và ống khói.
 
 Với video lịch sử dài 15–30 phút, nếu cảnh nào cũng quay nhân vật đứng giữa khung thì người xem rất nhanh chán. Bộ kit nay có hệ thống **B-roll / cảnh môi trường không nhân vật** để xen kẽ như phim tài liệu POV:
 

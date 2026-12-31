@@ -1,3 +1,4 @@
+import { periodDetail } from './period_details.js';
 // Multi-Era 2D World Library for Alix2D What-If Kit
 // Eras: medieval (Medieval Europe), viking (Viking Age), japan (Feudal Japan), wildwest (American Wild West).
 // Flat 2D round-head style with 5-layer parallax architecture matching SET.rome and ww2_world.js.
@@ -8,6 +9,7 @@ import {
   back, put, front, glowL, dof, rays,
 } from './core.js';
 import * as C from './rig.js';
+import { historySet } from './history_scenes.js';
 
 let U = 0;
 export const setEraU = (t) => (U = t);
@@ -47,6 +49,11 @@ function drawSkyAndGround(tod, groundTop, groundBot, o = {}) {
   }, { par: 0.2 });
   back(() => {
     vrect(-2600, 20, 5200, 800, groundTop, groundBot);
+    for(let i=0;i<64;i++){
+      const x=hsh(i+41)*3500-1750, y=52+hsh(i*13)*416;
+      ell(x,y,14+hsh(i)*55,3,rgba(shade(groundBot,-0.42),0.25));
+      ell(x+9,y+4,12+hsh(i)*44,2,rgba('#fff4ce',0.17));
+    }
     line([[-2600, 24], [2600, 24]], 4, rgba(shade(groundTop, -0.35), 0.35));
   }, { par: 1.0 });
 }
@@ -151,6 +158,7 @@ export const MEDIEVAL = {
 
   // Sets (4)
   castleCourtyard(o = {}) {
+    periodDetail('guard', U);
     const tod = o.tod || 'morning';
     drawSkyAndGround(tod, '#9e9684', '#7e7666', o);
     back(() => {
@@ -160,6 +168,11 @@ export const MEDIEVAL = {
     back(() => {
       // Stone curtain wall + towers + battlements
       rr(-1800, -560, 3600, 590, 4, '#8c8882');
+      for(let i=0;i<9;i++){
+        const y=-539+i*64;
+        line([[-1800,y],[1800,y]],3,'#736f6d');
+        for(let x=-1600+(i%2)*65;x<1600;x+=130) rr(x,y,3,64,1,'#736f6d');
+      }
       for (let x = -1760; x <= 1720; x += 130) rr(x, -620, 76, 66, 2, '#8c8882');
       // Towers
       for (const tx of [-1020, 960]) {
@@ -179,6 +192,7 @@ export const MEDIEVAL = {
     }, { par: 0.78 });
   },
   tavern(o = {}) {
+    periodDetail('market', U);
     const tod = o.tod || 'dusk';
     if (o.dof) dof(o.dof);
     back(() => {
@@ -198,6 +212,7 @@ export const MEDIEVAL = {
     }, { par: 0.9 });
   },
   villageSquare(o = {}) {
+    periodDetail('wheat', U);
     const tod = o.tod || 'day';
     drawSkyAndGround(tod, '#b29d7a', '#8c7858', o);
     back(() => {
@@ -217,6 +232,7 @@ export const MEDIEVAL = {
     }, { par: 0.8 });
   },
   battlefieldCamp(o = {}) {
+    periodDetail('guard', U);
     const tod = o.tod || 'overcast';
     drawSkyAndGround(tod, '#7f8060', '#5e6048', o);
     back(() => {
@@ -335,6 +351,7 @@ export const VIKING = {
 
   // Sets (3)
   fjordShore(o = {}) {
+    periodDetail('snow', U);
     const tod = o.tod || 'morning';
     drawSkyAndGround(tod, '#7f8474', '#5c6054', o);
     back(() => {
@@ -358,6 +375,7 @@ export const VIKING = {
     }, { par: 0.82 });
   },
   longhouse(o = {}) {
+    periodDetail('guard', U);
     const tod = o.tod || 'night';
     if (o.dof) dof(o.dof);
     back(() => {
@@ -378,6 +396,7 @@ export const VIKING = {
     }, { par: 0.88 });
   },
   raidBeach(o = {}) {
+    periodDetail('snow', U);
     const tod = o.tod || 'dawn';
     drawSkyAndGround(tod, '#b6a88a', '#8c7e62', o);
     back(() => {
@@ -490,6 +509,7 @@ export const JAPAN = {
 
   // Sets (4)
   castleGate(o = {}) {
+    periodDetail('shrine', U);
     const tod = o.tod || 'morning';
     drawSkyAndGround(tod, '#b6aa94', '#8e826e', o);
     back(() => {
@@ -515,6 +535,7 @@ export const JAPAN = {
     }, { par: 0.78 });
   },
   tatamiHall(o = {}) {
+    periodDetail('shrine', U);
     const tod = o.tod || 'day';
     if (o.dof) dof(o.dof);
     back(() => {
@@ -532,6 +553,7 @@ export const JAPAN = {
     }, { par: 0.9 });
   },
   bambooPath(o = {}) {
+    periodDetail('shrine', U);
     const tod = o.tod || 'morning';
     drawSkyAndGround(tod, '#9e9678', '#78725a', o);
     back(() => {
@@ -545,6 +567,7 @@ export const JAPAN = {
     }, { par: 0.72 });
   },
   villageBridge(o = {}) {
+    periodDetail('shrine', U);
     const tod = o.tod || 'dusk';
     drawSkyAndGround(tod, '#8a7a62', '#685a46', o);
     back(() => {
@@ -654,6 +677,7 @@ export const WILDWEST = {
 
   // Sets (4)
   dustyMainStreet(o = {}) {
+    periodDetail('prairie', U);
     const tod = o.tod || 'day';
     drawSkyAndGround(tod, '#c9a678', '#a68256', o);
     back(() => {
@@ -676,6 +700,7 @@ export const WILDWEST = {
     }, { par: 0.8 });
   },
   saloonInterior(o = {}) {
+    periodDetail('market', U);
     const tod = o.tod || 'dusk';
     if (o.dof) dof(o.dof);
     back(() => {
@@ -693,6 +718,7 @@ export const WILDWEST = {
     }, { par: 0.9 });
   },
   canyonTrail(o = {}) {
+    periodDetail('prairie', U);
     const tod = o.tod || 'dusk';
     drawSkyAndGround(tod, '#c68e5e', '#9c6842', o);
     back(() => {
@@ -702,6 +728,7 @@ export const WILDWEST = {
     }, { par: 0.62 });
   },
   railroadDepot(o = {}) {
+    periodDetail('camp', U);
     const tod = o.tod || 'morning';
     drawSkyAndGround(tod, '#bfa27a', '#967a56', o);
     back(() => {
@@ -720,4 +747,13 @@ export const WILDWEST = {
   },
 };
 
-export const ERAS = { medieval: MEDIEVAL, viking: VIKING, japan: JAPAN, wildwest: WILDWEST };
+export const history = (id, o = {}) => historySet(id, U, { x: 325, actors: true, ...o });
+export const GREECE = {
+  citizen(seed = 1, color = '#f5dcab') {
+    return { ...C.extra(seed + 71), age: 'adult',
+      top: { kind: 'tunic', col: color, belt: '#995632' },
+      legs: { kind: 'bare' }, shoes: { kind: 'sandal', col: '#71412e' },
+      acc: ['headband'], band: '#b58632' };
+  },
+};
+export const ERAS = { medieval: MEDIEVAL, viking: VIKING, japan: JAPAN, wildwest: WILDWEST, greece: GREECE };

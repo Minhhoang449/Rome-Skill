@@ -1,5 +1,5 @@
 // Auto Shot List Planner for Alix2D What-If Kit.
-// Usage: node engine/tools/plan_film.mjs <projectDir> [--era medieval|viking|japan|wildwest|ww2|rome|egypt] [--out src/10_film.js]
+// Usage: node engine/tools/plan_film.mjs <projectDir> [--era medieval|viking|japan|wildwest|ww2|rome|egypt|greece] [--out src/10_film.js]
 // Or via: node kit.mjs plan <projectDir> [--era <name>]
 import fs from 'fs';
 import { spawnSync as plannerSpawnSync } from 'child_process';
@@ -7,6 +7,7 @@ function execFileSyncSafe(cmd, args) { const r = plannerSpawnSync(cmd, args, { m
 
 import path from 'path';
 import { ERA_CATALOG, PLACES } from './era_catalog.mjs';
+import { historyScenes } from '../web/history_catalog.js';
 
 const args = process.argv.slice(2);
 const P = path.resolve(args[0] || '.');
@@ -182,11 +183,14 @@ function pickSet(text, prevId, beatIdx) {
   let best = null, bestSc = 0;
   for (const s of era.sets) {
     let sc = 0;
+    if (s.specific && s.re.test(low)) return s;
+    if (s.specific) continue;
     for (const kw of s.kw) if (low.includes(kw)) sc += 2;
     if (s.id === prevId && sc === 0) sc -= 0.5;
     if (sc > bestSc) { bestSc = sc; best = s; }
   }
-  if (!best) best = era.sets[beatIdx % era.sets.length];
+  const defaults = era.sets.filter(s => !s.specific || s.id === era.defaultSet);
+  if (!best) best = defaults[beatIdx % defaults.length];
   return best;
 }
 
@@ -276,6 +280,8 @@ lines.push('');
 // 4b. Documentary B-roll keyword + era selector (targets 35-50% environment shots, never >2-3 char shots in a row)
 const BROLL_RULES = {
   ww2: [
+    // Searchlights, flak and bombers over a burning city at night.
+    { re: /\b(night(?:time)? (?:air )?raids?|night bombing|blitz over|air raids? (?:at night|over the city)|bombers? over the city|city under bombardment)\b/, preset: 'horizonHold', call: (tod, weather, dof) => `BROLL.ww2.nightRaid({ dof: ${dof} })` },
     { re: /\b(plane|bomber|fighter|air|overhead|sky|fly|wing|squadron)\b/, preset: 'flyover', call: (tod, weather, dof) => `BROLL.ww2.planesFormation({ tod: '${tod}', count: 7, flak: true, dof: ${dof} })` },
     { re: /\b(ship|boat|sea|ocean|surf|water|beach|ramp|shore|fleet|convoy|tide|landing)\b/, preset: 'horizonHold', call: (tod, weather, dof) => `BROLL.ww2.shipsAtSea({ tod: '${tod}', weather: '${weather}', landingCraft: true, dof: ${dof} })` },
     { re: /\b(trench|mud|wire|barbed|sandbag|trap|obstacle|frontline|dugout)\b/, preset: 'slowLateralTrack', call: (tod, weather, dof) => `BROLL.ww2.trenchTrack({ tod: '${tod}', weather: '${weather}', dof: ${dof} })` },
@@ -325,6 +331,13 @@ const BROLL_RULES = {
   ],
 };
 
+for (const { era, id, re } of [...historyScenes].reverse()) {
+  (BROLL_RULES[era] ??= []).unshift({
+    re, preset: 'horizonHold', specific: true,
+    call: (_, weather, dof) => `BROLL.${era}.${id}({ dof: ${dof} })`,
+  });
+}
+
 const GENERIC_BROLL = [
   { re: /\b(sky|dawn|dusk|sunset|sunrise|cloud|hours|day|night)\b/, preset: 'skyTilt', call: (tod, w, dof) => `BROLL.skyPass({ tod: '${tod}', weather: '${w}', dof: ${dof} })` },
   { re: /\b(watch|clock|time|hour|minute|wait)\b/, preset: 'insertPush', call: (tod, w, dof) => `BROLL.objectInsert({ object: 'watch', surface: 'wood', tod: '${tod}', dof: ${dof} })` },
@@ -347,7 +360,7 @@ function pickBrollRule(text, eraName, fallbackIdx) {
   const eraRules = BROLL_RULES[eraName] || [];
   for (const r of eraRules) if (r.re.test(low)) return { rule: r, matched: true };
   for (const r of GENERIC_BROLL) if (r.re.test(low)) return { rule: r, matched: true };
-  const pool = [...eraRules, ...GENERIC_BROLL];
+  const pool = [...eraRules.filter(r => !r.specific), ...GENERIC_BROLL];
   return { rule: pool[fallbackIdx % pool.length], matched: false };
 }
 

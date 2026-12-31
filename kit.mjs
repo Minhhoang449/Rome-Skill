@@ -1,5 +1,5 @@
 // Cross-platform helper (Windows PowerShell, Linux, macOS). Run from anywhere.
-// node kit.mjs new <project> [--egypt | --rome | --ww2 | --comedy | --era medieval|viking|japan|wildwest]
+// node kit.mjs new <project> [--egypt | --rome | --ww2 | --comedy | --era medieval|viking|japan|wildwest|greece|ww2|rome|egypt]
 // node kit.mjs plan <project> [--era <name>]   auto shot list from script.txt + voice/words.json
 // node kit.mjs qc <project>                    auto QC checks + annotated contact sheet
 // node kit.mjs link <project>               point an existing project at this kit after moving it

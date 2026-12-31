@@ -1,5 +1,7 @@
 // Shared era catalog for kit.mjs (--era) and plan_film.mjs (auto shot planner).
+import { historyScenes } from '../web/history_catalog.js';
 export const PLACES = [
+  { re: /\b(athens|ancient greece|greek)\b/i, lat: 37.98, lon: 23.73, label: 'GREECE', zoom: 4.5, era: 'greece' },
   { re: /\b(normandy|omaha|utah|d-day|english channel)\b/i, lat: 49.37, lon: -0.88, label: 'NORMANDY', zoom: 4.5, era: 'ww2' },
   { re: /\b(giza|egypt|nile|cairo|pyramid)\b/i, lat: 29.98, lon: 31.13, label: 'GIZA', zoom: 4.5, era: 'egypt' },
   { re: /\b(rome|roman|italy|colosseum|forum)\b/i, lat: 41.90, lon: 12.50, label: 'ROME', zoom: 4.5, era: 'rome' },
@@ -125,6 +127,21 @@ export const ERA_CATALOG = {
     ],
     sampleScript: 'What if you arrived as the new sheriff on the American Western Frontier? At high noon, the dusty main street falls completely silent. Inside the saloon, everyone stares at the wanted poster on the wall. Out at the railroad depot, the afternoon express is already late.',
   },
+  greece: {
+    name: 'Ancient Greece', mood: 'mysterious', grade: 'golden', defaultSet: 'pottery',
+    keywords: ['greek', 'greece', 'athens', 'olympus', 'zeus', 'trojan', 'labyrinth', 'minotaur', 'ariadne'],
+    globe: { lat: 37.98, lon: 23.73, label: 'GREECE' },
+    sets: [],
+    costumes: {
+      hero: 'ERA.GREECE.citizen(1)',
+      cast: [
+        { role: 'potter', expr: 'ERA.GREECE.citizen(3, "#b96942")', kw: ['potter', 'kiln'] },
+        { role: 'juror', expr: 'ERA.GREECE.citizen(8, "#47948f")', kw: ['court', 'jury'] },
+      ],
+    },
+    props: [],
+    sampleScript: 'Your hands are covered in wet clay. You wake up in ancient Greece. The potter wants his amphora back before sunset. A crack runs right through the painted rim. Outside the court, a jury is waiting. Can you explain what happened to the missing vessel?',
+  },
   ww2: {
     name: 'World War II',
     mood: 'tense',
@@ -195,3 +212,10 @@ export const ERA_CATALOG = {
     sampleScript: 'What if you helped build the Great Pyramid of Giza in Ancient Egypt? Under the desert sun, teams haul limestone blocks toward the rising monument.',
   },
 };
+
+for (const { era, id, kw, description, re } of historyScenes) {
+  ERA_CATALOG[era].sets.push({
+    id, kw, description, re, specific: true,
+    call: (_, dof) => `ERA.history('${id}', { dof: ${dof} })`,
+  });
+}

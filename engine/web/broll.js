@@ -1,3 +1,4 @@
+import { periodDetail } from './period_details.js';
 // Documentary B-roll & Environment Shot Library for Alix2D What-If Kit.
 // Pure flat 2D parallax environments, weather passes, map inserts, and macro object inserts
 // designed to read strongly with NO characters (or only tiny incidental distant figures).
@@ -8,6 +9,9 @@ import {
   back, put, front, light, glowL, ui, dof, rays, markBroll,
 } from './core.js';
 import * as MAP from './maps.js';
+import { bomberPlane } from './silence.js';
+import { historySet } from './history_scenes.js';
+import { historyScenes } from './history_catalog.js';
 export { sceneSign, sceneCrate, drawPlaque } from './signage.js';
 
 let U = 0;
@@ -664,6 +668,7 @@ function drawBarbedWireStrip(x0, y, len = 460) {
 /** WW2: Empty muddy trench lateral track with sandbags, duckboards, barbed wire, smoke/rain. */
 function ww2TrenchTrack(o = {}) {
   markBroll('ww2.trenchTrack');
+  periodDetail('camp', U);
   const tod = o.tod || 'overcast';
   const c = drawSky(tod, o);
   drawClouds(tod, 20, 10, 51);
@@ -722,6 +727,7 @@ function ww2TrenchTrack(o = {}) {
 /** WW2: Generic twin-engine planes in V-formation across clouds (NO national insignia). */
 function ww2PlanesFormation(o = {}) {
   markBroll('ww2.planesFormation');
+  periodDetail('sky', U);
   const tod = o.tod || 'dawn';
   drawSky(tod, o);
   drawClouds(tod, 44, 14, 63, -680, 180);
@@ -750,7 +756,7 @@ function ww2PlanesFormation(o = {}) {
   };
 
   put(80, () => {
-    const localT = o.t0 != null ? (U - o.t0) : (U % 6);
+    const localT = shotTiming(o).elapsed;
     const baseShift = -160 + localT * (speed * 0.85);
     for (let i = 0; i < count; i++) {
       const rank = Math.ceil(i / 2);
@@ -788,6 +794,7 @@ function ww2PlanesFormation(o = {}) {
 /** WW2: Ships and landing craft pitching across dark rolling sea waves. */
 function ww2ShipsAtSea(o = {}) {
   markBroll('ww2.shipsAtSea');
+  periodDetail('coast', U);
   const tod = o.tod || 'dawn';
   const c = drawSky(tod, o);
   drawClouds(tod, 22, 9, 77);
@@ -802,7 +809,7 @@ function ww2ShipsAtSea(o = {}) {
     rr(-2600, -10, 5200, 900, 0, seaFar);
     const ships = [-1150, -580, 120, 680, 1240];
     ships.forEach((sx, i) => {
-      const x = sx + U * (10 + (i % 3) * 4);
+      const x = sx + shotTiming(o).elapsed * (10 + (i % 3) * 4);
       const y = -12 + Math.sin(U * 1.2 + i) * 3;
       const sc = 0.75 + (i % 3) * 0.22;
       poly([[x - 110 * sc, y], [x + 120 * sc, y], [x + 100 * sc, y - 22 * sc], [x - 95 * sc, y - 20 * sc]], '#2e3844');
@@ -828,7 +835,7 @@ function ww2ShipsAtSea(o = {}) {
     if (o.landingCraft !== false) {
       const crafts = o.dense ? [-620, -40, 520] : [-240, 380];
       crafts.forEach((cx0, i) => {
-        const cx = cx0 + U * (38 + i * 8);
+        const cx = cx0 + shotTiming(o).elapsed * (38 + i * 8);
         const pitch = Math.sin(U * 2.4 + i * 1.7) * 0.045;
         const cy = 120 + (i % 2) * 35 + Math.sin(U * 2.4 + i) * 10;
         g.save();
@@ -866,6 +873,7 @@ function ww2ShipsAtSea(o = {}) {
 /** WW2: Distant artillery flashes on a dark horizon ridge with smoke plumes. */
 function ww2ArtilleryHorizon(o = {}) {
   markBroll('ww2.artilleryHorizon');
+  periodDetail('field', U);
   const tod = o.tod || 'night';
   drawSky(tod, { ...o, moon: tod === 'night' });
   drawClouds(tod, 16, 10, 89, -620, -60);
@@ -922,6 +930,7 @@ function ww2ArtilleryHorizon(o = {}) {
 /** WW2: Empty shattered European village street with rubble, smoke, and optional rolling jeep. */
 function ww2RuinedStreet(o = {}) {
   markBroll('ww2.ruinedStreet');
+  periodDetail('field', U);
   const tod = o.tod || 'overcast';
   const c = drawSky(tod, o);
   drawClouds(tod, 18, 9, 95);
@@ -975,7 +984,7 @@ function ww2RuinedStreet(o = {}) {
     }
     ell(-180, 270, 175, 22, rgba('#8a9aa6', 0.35));
     if (o.jeep) {
-      const jx = -520 + ((U * 110) % 1600);
+      const jx = -520 + shotTiming(o).elapsed * 110;
       g.save(); g.translate(jx, 195);
       rr(-76, -42, 152, 34, 6, '#4f5940');
       rr(-32, -68, 72, 28, 4, '#5e694c');
@@ -990,9 +999,25 @@ function ww2RuinedStreet(o = {}) {
   if (o.location) locationCard(o.location, o.sub || '');
 }
 
+// Blackout skyline shared by the two night exteriors.
+function blackoutRow(y, col) {
+  const r = rng(1941);
+  for (let x = -2800; x < 2800;) {
+    const w = 60 + r() * 86, top = y - r() * 95;
+    rr(x, top, w + 2, 820, 0, col);
+    rr(x + 12, top - 28, 12, 32, 0, col);
+    poly([[x - 4, top], [x + w * 0.55, top - 12 - r() * 42], [x + w + 4, top]], col);
+    for (let j = 14; j < w - 8; j += 21) {
+      if (r() < 0.35) rr(x + j, top + 14, 7, 12, 1, '#bb8059');
+    }
+    x += w;
+  }
+}
+
 /** WW2: Sweeping night searchlights across clouds & silhouetted rooftops/sandbags. */
 function ww2SearchlightsSky(o = {}) {
   markBroll('ww2.searchlightsSky');
+  periodDetail('sky', U);
   const tod = o.tod || 'night';
   drawSky(tod, { ...o, moon: true });
   drawClouds(tod, 24, 12, 101, -660, -80);
@@ -1030,16 +1055,159 @@ function ww2SearchlightsSky(o = {}) {
   }
 
   back(() => {
-    rr(-2600, 175, 5200, 680, 0, '#10151f');
-    for (let x = -1800; x <= 1800; x += 280) {
-      rr(x, 100 - (Math.abs(x * 7) % 120), 190, 180, 0, '#151c29');
-    }
+    blackoutRow(105, '#151c29');
   }, { par: 0.72 });
 
   if (o.location) locationCard(o.location, o.sub || '');
 }
 
+// A row of slate roofs, with a few windows catching the firelight.
+function raidRoofs() {
+  const r = rng(52), ink = '#121626';
+  for (let x = -2600; x < 2600;) {
+    const w = 145 + r() * 104, y = 205 + r() * 98, pitch = 38 + r() * 55;
+    rr(x, y, w, 550, 0, r() < 0.5 ? '#493643' : '#333041');
+    rr(x, y, w * 0.26, 550, 0, '#252537');
+    rr(x + 32, y - pitch - 28, 23, 92, 1, ink);
+    rr(x + 28, y - pitch - 32, 31, 9, 1, '#7e5050');
+    const roof = [[x - 6, y], [x + 38, y - pitch], [x + w - 29, y - pitch], [x + w + 5, y]];
+    poly(roof, '#232337');
+    line([...roof, roof[0]], 6, ink);
+    line(roof.slice(0, 3), 4, '#da7951');
+    for (let k = 1; k < 4; k++) {
+      line([[x + 40 - k * 9, y - pitch * (1 - k / 4)], [x + w - 30 + k * 7, y - pitch * (1 - k / 4)]], 3, '#383044');
+    }
+    for (let j = 22; j < w - 24; j += 43) for (let row = 0; row < 3; row++) {
+      const a = x + j, b = y + 23 + row * 62;
+      rr(a - 4, b - 4, 29, 41, 2, ink);
+      if (r() < 0.29) {
+        rr(a, b, 21, 33, 1, '#ffad55');
+        rr(a + 9, b, 3, 33, 0, ink);
+        rr(a, b + 12, 21, 3, 0, ink);
+      }
+      rr(a - 6, b + 36, 33, 4, 0, '#825052');
+    }
+    x += w;
+  }
+}
+
+function raidFire(x, y, s, t) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  for (let i = 8; i >= 0; i--) {
+    const p = (t * 0.23 + i / 9) % 1;
+    const size = 46 + p * 70;
+    ell(230 * p * p + 25 * Math.sin(p * 12 + t), -65 - p * 356, size, size * 0.85,
+      rgba('#2b2335', 0.88 * (1 - p * p)));
+  }
+  glow(0, -45, 285, '#ff5620', 0.86);
+  for (const [scale, color] of [[1,'#fa4921'],[0.77,'#ff9124'],[0.48,'#ffe580']]) {
+    g.save(); g.scale(scale, scale);
+    for (let i = -3; i <= 3; i++) {
+      const a = i * 32, h = 191 - Math.abs(i) * 32 + 34 * Math.sin(t * 6 + i * 4 + scale);
+      const tip = a + 23 + 23 * Math.sin(t * 5 + i * 2);
+      g.beginPath(); g.moveTo(a - 42, 55);
+      g.bezierCurveTo(a - 58, -h * 0.54, tip - 6, -h * 0.51, tip, -h);
+      g.bezierCurveTo(tip + 12, -h * 0.56, a + 62, -h * 0.37, a + 39, 55);
+      g.closePath(); fill(color);
+    }
+    g.restore();
+  }
+  for (let i = 0; i < 9; i++) {
+    const p = (t * 0.72 + i / 9) % 1;
+    ell(174 * hsh(i + 1) - 88 + 88 * p, -55 - 185 * p, 3, 7, rgba('#ffce68', 1 - p), 0.5);
+  }
+  g.restore();
+}
+
+/** WW2: Night raid over a clock tower, seen from the next rooftop. */
+function ww2NightRaid(o = {}) {
+  markBroll('ww2.nightRaid');
+  const { elapsed, p } = shotTiming(o);
+  const t = elapsed * (o.motion ?? 1), ink = '#111728';
+  if (o.dof) dof(o.dof);
+  back(() => {
+    vrect(-3000, -1100, 6000, 880, '#080e24', '#385782');
+    vrect(-3000, -221, 6000, 510, '#385782', '#f27a4e');
+    const r = rng(17);
+    for (let i = 0; i < 110; i++) ell(r() * 3000 - 1500, -r() * 760, 1.6, 1.6, '#adc4d9');
+    glow(595, -420, 205, '#afdeff', 0.5);
+    ell(595, -420, 62, 62, '#f6f2d6');
+    for (const [x, y, s] of [[-810,-420,1], [450,-373,0.7], [-235,-530,0.6], [925,-204,0.8]]) {
+      for (let i = -2; i <= 2; i++) ell(x + t * 14 + i * 88 * s, y, 117 * s, (51 - 17 * Math.abs(i)) * s, '#45577a');
+    }
+  }, { par: 0.2 });
+  back(() => {
+    for (const [x, angle, speed] of [[-790,0.5,1], [-350,0.2,-1], [310,-0.44,0.8], [810,-0.28,-0.9]]) {
+      g.save(); g.translate(x, 120); g.rotate(angle + 0.45 * Math.sin(t * speed + x));
+      const beam = g.createLinearGradient(0, 0, 0, -1150);
+      beam.addColorStop(0, 'rgba(255,250,205,0.78)');
+      beam.addColorStop(1, 'rgba(184,224,255,0)');
+      poly([[-6,0], [-148,-1150], [148,-1150], [6,0]], beam);
+      g.restore();
+    }
+    for (const [x,s] of [[-860,0.85], [-270,1.12], [175,0.68], [585,1.25], [980,0.8]]) raidFire(x, 118, s, t + s);
+    blackoutRow(141, '#393047');
+  }, { par: 0.45 });
+  put(0, () => {
+    // Clock tower with louvres, copper spire and a weather vane.
+    g.save(); g.translate(-550, 0);
+    rr(-62, -94, 124, 510, 0, ink);
+    rr(-53, -85, 86, 405, 0, '#443748');
+    poly([[-78,-94], [-28,-164], [0,-278], [28,-164], [78,-94]], ink);
+    line([[0,-278],[28,-164],[78,-94]], 5, '#f08652');
+    line([[0,-260],[0,-311]], 5, ink);
+    poly([[0,-306],[38,-298],[0,-289]], ink);
+    ell(-8,-31,43,43,ink); ell(-8,-31,36,36,'#ffc679');
+    for (let i = 0; i < 12; i++) {
+      const a = i * TAU / 12;
+      ell(-8 + 29 * Math.cos(a), -31 + 29 * Math.sin(a), 2, 2, ink);
+    }
+    line([[-20,-45],[-8,-31],[14,-42]], 5, ink);
+    for (let i = 0; i < 7; i++) rr(-39, 31 + i * 12, 62, 8, 2, ink);
+    g.restore();
+    const lead = lerp(-490, 810, p);
+    for (const [dx,y,s] of [[-480,-390,0.44],[-330,-140,0.56],[0,-280,0.91]]) {
+      bomberPlane(lead + dx, y + Math.sin(t * 2 + dx) * 8, s, '#283244', t * 43);
+    }
+    for (let i = 0; i < 6; i++) {
+      const age = (t * 0.72 + i / 6) % 1;
+      const x = -720 + i * 282 + 48 * Math.sin(t * 1.4 + i), y = [-357,-210,-428,-126,-245,-153][i];
+      const size = 15 + 52 * age;
+      g.save(); g.translate(x, y - age * 30); g.globalAlpha *= 1 - age * age;
+      ell(0, 0, size, size, '#212132');
+      for (let k = 0; k < 7; k++) {
+        const a = k * TAU / 7;
+        ell(size * Math.cos(a) * 0.68, size * Math.sin(a) * 0.6, size * 0.59, size * 0.59, '#212132');
+      }
+      if (age < 0.24) {
+        glow(0, 0, 115, '#ff8929', 0.95);
+        const pts = Array.from({ length: 16 }, (_, j) => {
+          const a = j * TAU / 16, d = (j % 2 ? 13 : 58) * (1 - age * 4);
+          return [d * Math.cos(a), d * Math.sin(a)];
+        });
+        poly(pts, '#ffed9e');
+      }
+      g.restore();
+    }
+  }, { par: 0.88 });
+  put(1, () => {
+    raidFire(-45, 235, 1.1, t);
+    raidFire(760, 246, 0.92, t + 1);
+    raidRoofs();
+  }, { par: 1 });
+  front(() => {
+    poly([[-3000,360],[-745,275],[-290,433],[325,362],[1050,218],[3000,300],[3000,950],[-3000,950]], '#0c1020');
+    for (const x of [-795, 674, 785]) {
+      rr(x, 115, 76, 291, 2, ink);
+      rr(x - 9, 103, 94, 29, 2, ink);
+      rr(x - 9, 103, 94, 6, 2, '#cd694d');
+    }
+  }, { par: 1.25, blur: 8 });
+  if (o.location) locationCard(o.location, o.sub || '');
+}
+
 const ww2 = {
+  nightRaid: ww2NightRaid,
   trenchTrack: ww2TrenchTrack,
   planesFormation: ww2PlanesFormation,
   shipsAtSea: ww2ShipsAtSea,
@@ -1055,6 +1223,7 @@ const ww2 = {
 
 function romeAqueductPan(o = {}) {
   markBroll('rome.aqueductPan');
+  periodDetail('wheat', U);
   const tod = o.tod || 'morning';
   const c = drawSky(tod, o);
   drawClouds(tod, 16, 8, 111);
@@ -1071,6 +1240,9 @@ function romeAqueductPan(o = {}) {
     for (let x = -2200; x <= 2200; x += 220) {
       rr(x, -145, 54, 340, 0, '#cfb991');
       rr(x + 4, -145, 14, 340, 0, '#decba5');
+      for (let y = -114; y < 155; y += 37) line([[x,y],[x+53,y]],3,'#a08364');
+      rr(x-9,115,72,37,3,'#b29370');
+      rr(x-9,-150,72,19,2,'#a98e67');
       // Arch top
       poly([[x + 54, -145], [x + 220, -145], [x + 220, -82], [x + 195, -118], [x + 137, -132], [x + 79, -118], [x + 54, -82]], '#c5ae86');
     }
@@ -1092,6 +1264,7 @@ function romeAqueductPan(o = {}) {
 
 function romeForumColumns(o = {}) {
   markBroll('rome.forumColumns');
+  periodDetail('olive', U);
   const tod = o.tod || 'day';
   drawSky(tod, o);
   drawClouds(tod, 14, 7, 118);
@@ -1109,6 +1282,8 @@ function romeForumColumns(o = {}) {
     rr(-2600, 180, 5200, 680, 0, '#cbbba0');
     for (let x = -1600; x <= 1600; x += 380) {
       rr(x - 42, -320, 84, 520, 4, '#ebe3d3');
+      for (let k=-2;k<=2;k++) rr(x+k*15-4,-307,8,473,4,'#cebea5');
+      for (const y of [-306,163]) rr(x-47,y,94,11,2,'#b49e76');
       rr(x - 54, -340, 108, 28, 4, '#d9ccb6');
       rr(x - 52, 178, 104, 28, 4, '#d9ccb6');
       // Fluttering banner
@@ -1123,6 +1298,7 @@ function romeForumColumns(o = {}) {
 
 function romeGalleysAtSea(o = {}) {
   markBroll('rome.galleysAtSea');
+  periodDetail('coast', U);
   const tod = o.tod || 'morning';
   drawSky(tod, o);
   drawClouds(tod, 18, 8, 123);
@@ -1136,7 +1312,7 @@ function romeGalleysAtSea(o = {}) {
   put(110, () => {
     const galleys = [-560, 120, 740];
     galleys.forEach((gx0, i) => {
-      const gx = gx0 + U * (34 + i * 6);
+      const gx = gx0 + shotTiming(o).elapsed * (34 + i * 6);
       const gy = 95 + (i % 2) * 50 + Math.sin(U * 2.1 + i) * 7;
       g.save(); g.translate(gx, gy);
       // Hull + curved prow
@@ -1163,6 +1339,7 @@ function romeGalleysAtSea(o = {}) {
 
 function romeRoad(o = {}) {
   markBroll('rome.romanRoad');
+  periodDetail('olive', U);
   const tod = o.tod || 'dusk';
   drawSky(tod, o);
   drawClouds(tod, 15, 7, 131);
@@ -1202,6 +1379,7 @@ const rome = { aqueductPan: romeAqueductPan, forumColumns: romeForumColumns, gal
 
 function egyptPyramidsDawn(o = {}) {
   markBroll('egypt.pyramidsDawn');
+  periodDetail('lotus', U);
   const tod = o.tod || 'dawn';
   drawSky(tod, { ...o, sunX: 280, sunY: -120 });
   drawClouds(tod, 14, 6, 141);
@@ -1212,6 +1390,12 @@ function egyptPyramidsDawn(o = {}) {
     const pyr = (cx, baseY, w, h, colL, colR) => {
       poly([[cx - w / 2, baseY], [cx, baseY - h], [cx + w * 0.08, baseY]], colL);
       poly([[cx, baseY - h], [cx + w / 2, baseY], [cx + w * 0.08, baseY]], colR);
+      for(let j=2;j<15;j++) {
+        const f=j/15, y=baseY-h+h*f;
+        line([[cx-w*f/2,y],[cx+w*f/2,y]],2,rgba('#733d2a',0.26));
+        const x=cx-w*f*0.38;
+        for(let a=x;a<cx+w*f*0.39;a+=66) line([[a,y],[a,y+h/15]],2,rgba('#733d2a',0.18));
+      }
     };
     pyr(-520, 130, 520, 310, '#c89b62', '#9d7243');
     pyr(80,   140, 680, 410, '#d8aa6d', '#a97b49');
@@ -1230,6 +1414,7 @@ function egyptPyramidsDawn(o = {}) {
 
 function egyptNileBoats(o = {}) {
   markBroll('egypt.nileBoats');
+  periodDetail('river', U);
   const tod = o.tod || 'morning';
   drawSky(tod, o);
   drawClouds(tod, 16, 6, 148);
@@ -1243,13 +1428,16 @@ function egyptNileBoats(o = {}) {
   // Felucca sailboats gliding along the Nile
   put(110, () => {
     [-480, 120, 660].forEach((bx0, i) => {
-      const bx = bx0 + U * (32 + i * 7);
+      const bx = bx0 + shotTiming(o).elapsed * (32 + i * 7);
       const by = 115 + (i % 2) * 45 + Math.sin(U * 1.8 + i) * 5;
       g.save(); g.translate(bx, by);
       poly([[-92, 0], [92, -6], [70, 22], [-72, 22]], '#6b492c');
       // Tall curved lateen sail
       poly([[0, -170], [72, -14], [-18, -14]], '#f5edd6');
       line([[0, -174], [4, 0]], 4, '#4c321d');
+      line([[-75,-3],[0,-166],[83,-7]],3,'#805739');
+      line([[-15,-39],[60,-39]],8,'#bb6137');
+      curve([83,19],[-68,46],[-203,15],5,'#a3d7d8');
       g.restore();
     });
     // Reed banks in lower foreground
@@ -1264,6 +1452,7 @@ function egyptNileBoats(o = {}) {
 
 function egyptTemplePillars(o = {}) {
   markBroll('egypt.templePillars');
+  periodDetail('lotus', U);
   const tod = o.tod || 'day';
   drawSky(tod, o);
   if (o.dof) dof(o.dof);
@@ -1294,6 +1483,7 @@ function egyptTemplePillars(o = {}) {
 
 function egyptDesertDunes(o = {}) {
   markBroll('egypt.desertDunes');
+  periodDetail('alpine', U);
   const tod = o.tod || 'desert';
   drawSky(tod, o);
   if (o.dof) dof(o.dof);
@@ -1317,6 +1507,7 @@ const egypt = { pyramidsDawn: egyptPyramidsDawn, nileBoats: egyptNileBoats, temp
 
 function medievalCastleFog(o = {}) {
   markBroll('medieval.castleFog');
+  periodDetail('wheat', U);
   const tod = o.tod || 'overcast';
   drawSky(tod, o);
   drawClouds(tod, 18, 10, 161);
@@ -1352,6 +1543,7 @@ function medievalCastleFog(o = {}) {
 
 function medievalTorchWall(o = {}) {
   markBroll('medieval.torchWall');
+  periodDetail('guard', U);
   const tod = o.tod || 'night';
   drawSky(tod, { ...o, moon: true });
   drawClouds(tod, 16, 8, 169);
@@ -1387,6 +1579,7 @@ function medievalTorchWall(o = {}) {
 
 function medievalMarketDistance(o = {}) {
   markBroll('medieval.marketDistance');
+  periodDetail('market', U);
   const tod = o.tod || 'morning';
   drawSky(tod, o);
   drawClouds(tod, 14, 7, 173);
@@ -1411,7 +1604,15 @@ function medievalMarketDistance(o = {}) {
     for (let i = 0; i < 8; i++) {
       const sx = -1260 + i * 360;
       rr(sx, 72, 220, 96, 4, '#5e442c');
-      poly([[sx - 14, 76], [sx + 234, 76], [sx + 214, 24], [sx + 6, 24]], cols[i % cols.length]);
+      for(const dx of [8,204]) rr(sx+dx,-47,11,144,1,'#503626');
+      for(let k=0;k<13;k++) {
+        const x=sx+13+k*16;
+        ell(x,67+Math.sin(k)*4,10,12,['#e9bd4b','#d85c35','#96a349'][(i+k)%3]);
+        ell(x-3,58,5,2,'#41634b');
+      }
+      for(let k=0;k<6;k++) rr(sx+k*36,94,4,70,0,'#402a20');
+      poly([[sx-14,8],[sx+234,8],[sx+214,-52],[sx+6,-52]],cols[i%cols.length]);
+      for(let j=0;j<8;j++) ell(sx+1+j*31,8,16,15,j%2?'#f2dcaa':cols[i%cols.length]);
     }
   });
 
@@ -1421,6 +1622,7 @@ function medievalMarketDistance(o = {}) {
 
 function medievalRainyFields(o = {}) {
   markBroll('medieval.rainyFields');
+  periodDetail('wheat', U);
   const tod = o.tod || 'overcast';
   drawSky(tod, o);
   drawClouds(tod, 24, 11, 181);
@@ -1460,6 +1662,7 @@ const medieval = { castleFog: medievalCastleFog, torchWall: medievalTorchWall, m
 const viking = {
   longshipsFjord(o = {}) {
     markBroll('viking.longshipsFjord');
+    periodDetail('coast', U);
     const tod = o.tod || 'overcast';
     drawSky(tod, o); drawClouds(tod, 20, 9, 191);
     if (o.dof) dof(o.dof);
@@ -1469,12 +1672,19 @@ const viking = {
     }, { par: 0.35 });
     put(120, () => {
       [-380, 320].forEach((sx0, i) => {
-        const sx = sx0 + U * (36 + i * 8), sy = 135 + i * 32 + Math.sin(U * 2 + i) * 6;
+        const sx = sx0 + shotTiming(o).elapsed * (36 + i * 8), sy = 135 + i * 32 + Math.sin(U * 2 + i) * 6;
         g.save(); g.translate(sx, sy);
         poly([[-135, -18], [135, -18], [160, -72], [120, 22], [-120, 22], [-160, -68]], '#523824');
         line([[0, -18], [0, -170]], 6, '#3b2718');
         poly([[-72, -150], [72, -150], [82, -55], [-62, -55]], '#f0e6d2');
         for (let k = -60; k <= 60; k += 30) rr(k, -150, 14, 95, 0, '#9c3228');
+        line([[-126,-18],[0,-168],[126,-18]],3,'#4c3628');
+        for(let j=-3;j<=3;j++) {
+          const x=j*34;
+          ell(x,-7,17,17,'#332a29'); ell(x,-7,14,14,j%2?'#b54432':'#e7b755');
+          ell(x,-7,5,5,'#424852');
+          line([[x+12,8],[x-8+Math.sin(U*3)*15,37]],5,'#906042');
+        }
         g.restore();
       });
     });
@@ -1483,10 +1693,12 @@ const viking = {
   },
   snowyMountains(o = {}) {
     markBroll('viking.snowyMountains');
+    periodDetail('alpine', U);
     landscapePan({ tod: o.tod || 'overcast', farCol: '#6d7f8e', midCol: '#8fa1ad', nearCol: '#cfd9e0', river: false, weather: o.weather || 'snow', ...o });
   },
   meadHallFire(o = {}) {
     markBroll('viking.meadHallFire');
+    periodDetail('guard', U);
     objectInsert({ object: 'sword', surface: 'wood', flicker: true, ...o });
   },
 };
@@ -1494,6 +1706,7 @@ const viking = {
 const japan = {
   toriiMist(o = {}) {
     markBroll('japan.toriiMist');
+    periodDetail('shrine', U);
     const tod = o.tod || 'dawn';
     drawSky(tod, o); drawClouds(tod, 14, 7, 201);
     if (o.dof) dof(o.dof);
@@ -1514,6 +1727,7 @@ const japan = {
   },
   pagodaBlossoms(o = {}) {
     markBroll('japan.pagodaBlossoms');
+    periodDetail('shrine', U);
     const tod = o.tod || 'morning';
     drawSky(tod, o); drawClouds(tod, 14, 7, 207);
     if (o.dof) dof(o.dof);
@@ -1521,12 +1735,17 @@ const japan = {
       // Three-tier wooden pagoda silhouette
       for (let t = 0; t < 3; t++) {
         const w = 320 - t * 68, y = 40 - t * 115;
-        rr(-w * 0.35, y, w * 0.7, 92, 0, '#5a3b2a');
+        rr(-w * 0.35, y, w * 0.7, 126, 0, '#5a3b2a');
+        for(let j=-2;j<=2;j++) {
+          rr(j*w*0.13-8,y+21,16,59,2,'#ffc167');
+          rr(j*w*0.13-1,y+21,3,59,0,'#5a3b2a');
+        }
+        rr(-w*0.42,y+78,w*0.84,11,1,'#b23429');
         poly([[-w * 0.62, y + 12], [0, y - 34], [w * 0.62, y + 12]], '#2c3038');
       }
       line([[0, -230], [0, -320]], 6, '#2c3038');
     }, { par: 0.48 });
-    put(120, () => { rr(-2600, 145, 5200, 720, 0, '#526343'); });
+    put(120, () => { rr(-2600, 114, 5200, 720, 0, '#526343'); });
     // Drifting cherry blossom petals
     front(() => {
       for (let i = 0; i < 42; i++) {
@@ -1539,12 +1758,20 @@ const japan = {
   },
   bambooWind(o = {}) {
     markBroll('japan.bambooWind');
+    periodDetail('shrine', U);
     drawSky(o.tod || 'morning', o);
     if (o.dof) dof(o.dof);
     put(110, () => {
       for (let x = -1600; x <= 1600; x += 130) {
         const sway = Math.sin(U * 1.4 + x * 0.01) * 18;
-        line([[x, 560], [x + sway, -560]], 18 + (Math.abs(x) % 12), '#4e7340');
+        line([[x, 920], [x + sway, -920]], 18 + (Math.abs(x) % 12), '#4e7340');
+        for(let y=-660;y<690;y+=128){
+          const a=x+sway*(920-y)/1840;
+          rr(a-16,y,32,8,4,'#315338');
+          const d=Math.sin(x+y)>0?1:-1;
+          line([[a,y],[a+d*73,y-41]],4,'#315338');
+          for(let j=1;j<=3;j++) ell(a+d*j*26,y-j*13,31,7,'#739746',d*(j%2?0.4:-0.9));
+        }
       }
     });
     weatherOverlay(o.weather || 'fog', 0.6);
@@ -1555,6 +1782,7 @@ const japan = {
 const wildwest = {
   canyonHorizon(o = {}) {
     markBroll('wildwest.canyonHorizon');
+    periodDetail('prairie', U);
     drawSky(o.tod || 'dusk', o); drawClouds(o.tod || 'dusk', 16, 7, 211);
     if (o.dof) dof(o.dof);
     back(() => {
@@ -1575,13 +1803,19 @@ const wildwest = {
   },
   dustyMainStreet(o = {}) {
     markBroll('wildwest.dustyMainStreet');
+    periodDetail('prairie', U);
     drawSky(o.tod || 'day', o); drawClouds(o.tod || 'day', 14, 6, 219);
     if (o.dof) dof(o.dof);
     back(() => {
       for (let x = -1500; x <= 1500; x += 340) {
         rr(x, -120, 280, 300, 0, '#8f6b47');
         rr(x - 10, -155, 300, 42, 0, '#785738');
-        rr(x + 42, 10, 66, 84, 2, '#3b2b1d');
+        for(let j=-97;j<165;j+=24) rr(x,j,280,3,0,'#735237');
+        rr(x + 42, 10, 66, 158, 2, '#3b2b1d');
+        rr(x+151,10,84,87,2,'#382c26'); rr(x+159,18,68,71,2,'#f7b955');
+        rr(x+189,13,7,84,0,'#543c31'); rr(x+155,47,80,7,0,'#543c31');
+        rr(x-12,-17,304,18,2,'#583624');
+        for(const dx of [0,263]) rr(x+dx,0,15,178,2,'#674533');
       }
     }, { par: 0.55 });
     put(120, () => { rr(-2600, 165, 5200, 720, 0, '#b88e5c'); });
@@ -1590,6 +1824,7 @@ const wildwest = {
   },
   desertSunset(o = {}) {
     markBroll('wildwest.desertSunset');
+    periodDetail('alpine', U);
     skyPass({ tod: 'dusk', weather: o.weather || 'dust', ...o });
   },
 };
@@ -1601,7 +1836,16 @@ for (const [lib, object, surface] of [
   lib.insert = (o = {}) => objectInsert({ object, surface, ...o });
 }
 
-export { ww2, rome, egypt, medieval, viking, japan, wildwest };
+const greece = {};
+const libraries = { ww2, rome, egypt, medieval, viking, japan, wildwest, greece };
+for (const { era, id } of historyScenes) {
+  libraries[era][id] = (o = {}) => {
+    markBroll(era + '.' + id);
+    historySet(id, shotTiming(o).elapsed, o);
+    if (o.location) locationCard(o.location, o.sub || '');
+  };
+}
+export { ww2, rome, egypt, medieval, viking, japan, wildwest, greece };
 
 // Documentary silent-beat visuals (see silence.js).
 export { silenceBeat, bomberSilence, firefightSilence, stoneDragSilence, visualForSfx, silenceShakes, SILENCE_VISUALS } from './silence.js';

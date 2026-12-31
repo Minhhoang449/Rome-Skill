@@ -1,3 +1,4 @@
+import { periodDetail } from './period_details.js';
 // What If — environments. Soft flat-shaded illustration: gradient walls, plank/tile floors, windows with a soft
 // outside, contact shadows, warm light pools, blurred foreground occluders. No outlines.
 // Coordinates: wall meets floor at y = 0; floor runs toward camera (y > 0). Stand actors at y = 60..260.
@@ -257,6 +258,7 @@ SET.rome = (o = {}) => { const t = o.tod === 'dawn' ? 'dawn' : o.tod || 'afterno
     text('DOMVS', dx, -1220, 46, '#7a6040', { font: FONT.roman || FONT.serif, sp: 10 });
     rr(-4000, -40, 8000, 40, 0, '#a8927a'); }, { par: 0.9 });
   oilLamp((o.doorX ?? 500) - 300, -820, t === 'dawn'); oilLamp((o.doorX ?? 500) + 270, -820, t === 'dawn');
+  periodDetail('olive', U);
   back(() => { P.rr(-4000, -10, 8000, 1300, 0); vgrad(-10, 900, '#cdb898', '#a89070'); for (let r = 0; r < 26; r++) for (let i = 0; i < 40; i++) { const y = 10 + r * r * 1.6 + r * 18, x = -3000 + i * 150 + (r % 2) * 75, sw = 60 + r * 3; ell(x, y, sw, 10 + r * 0.8, rgba(hsh(i * 7 + r) > 0.5 ? '#bba584' : '#d8c4a2', 0.9)); ell(x, y + 3 + r * 0.3, sw, 3 + r * 0.4, 'rgba(90,70,50,.18)'); } }, { par: 1 });
   amphora(-1150, 40, 1.0); amphora(-1060, 60, 0.85, '#b4643a'); amphora(-1230, 70, 0.9, '#d0804a'); potPlant(1180, 60, 1.1); potPlant(-1600, 80, 1.0);
   if (o.fg !== false) fgPlant(-1, 250, 1.5, '#4a6a3a');
@@ -264,6 +266,7 @@ SET.rome = (o = {}) => { const t = o.tod === 'dawn' ? 'dawn' : o.tod || 'afterno
 
 // Ancient Egypt: desert plateau with the Giza pyramids. Used by the planner for --egypt projects.
 SET.egypt = (o = {}) => {
+  periodDetail('lotus', U);
   const t = o.tod || 'day';
   tint(t === 'dawn' || t === 'dusk' || t === 'sunset' ? t : 'day');
   dof(o.dof || 0);
@@ -275,7 +278,7 @@ SET.egypt = (o = {}) => {
     pyr(260, 120, 1280, 740, '#e0b578', '#ad7f4c');
     pyr(1280, 120, 560, 320, '#c99c63', '#966c3f');
   }, { par: 0.4 });
-  back(() => { P.rr(-4000, 110, 8000, 1500, 0); vgrad(110, 900, '#e3c48e', '#c29a60');
+  back(() => { P.rr(-4000, 83, 8000, 1500, 0); vgrad(83, 900, '#e3c48e', '#c29a60');
     for (let i = 0; i < 30; i++) ell(-2800 + hsh(i * 3.7) * 5600, 160 + hsh(i * 1.9) * 500, 40 + hsh(i) * 80, 6, rgba('#b98d55', 0.25));
   }, { par: 1 });
 };
