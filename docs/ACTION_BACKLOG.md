@@ -77,7 +77,7 @@ Một cảnh có thể dùng cho nhiều kênh. Với thần thoại, cột th�
 
 <a id="action-03"></a>
 
-## 03 · La Mã
+## 03 · ✅ La Mã
 
 | ID | Thời kỳ | Chuyển động | Camera | SFX | Kênh |
 |---|---|---|---|---|---|

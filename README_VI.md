@@ -362,3 +362,4 @@ Planner ưu tiên thẻ đã đặt, chọn cảnh xen trong khoảng 4–8 giâ
 Dùng [silence: 5 visual=desert_axle] hoặc BROLL.action với ID trong docs/ACTION_BACKLOG.md. Chạy node engine/tools/review_batch.mjs --library NN tại gốc kit với Python, Pillow, NumPy và SciPy để tạo 10 MP4 720p và ảnh ghép trong review/action-NN/. Giữ các thư mục này để so sánh hình tích lũy mỗi 5 đợt.
 - 01 · desert_axle, caravan_whiteout, nile_ferry_break, colossus_sled, tomb_threshold, locust_canopy, obelisk_rise, reed_hunt, canal_shaduf, barque_procession
 - 02 · phalanx_pivot, trireme_ram, trojan_gate_jam, stadium_torch, marathon_relay, reef_wreck, agora_ballots, delphi_fissure, harbor_amphora, olive_press
+- 03 · testudo_roof, circus_turn, arena_net, pompeii_awning, rome_firebreak, galley_cadence, alpine_elephants, aqueduct_breach, velarium_snap, triumph_spill

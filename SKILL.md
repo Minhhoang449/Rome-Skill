@@ -835,3 +835,4 @@ The planner reserves tagged action beats first. A repeated ID or alias within 18
 Use [silence: 5 visual=desert_axle] or BROLL.action with a catalog ID. See docs/ACTION_BACKLOG.md. Run node engine/tools/review_batch.mjs --library NN from the kit root with Python, Pillow, NumPy and SciPy for ten 720p previews and a labelled sheet in review/action-NN/. Keep previous review folders for cumulative perceptual hashing every fifth batch.
 - 01 · desert_axle, caravan_whiteout, nile_ferry_break, colossus_sled, tomb_threshold, locust_canopy, obelisk_rise, reed_hunt, canal_shaduf, barque_procession
 - 02 · phalanx_pivot, trireme_ram, trojan_gate_jam, stadium_torch, marathon_relay, reef_wreck, agora_ballots, delphi_fissure, harbor_amphora, olive_press
+- 03 · testudo_roof, circus_turn, arena_net, pompeii_awning, rome_firebreak, galley_cadence, alpine_elephants, aqueduct_breach, velarium_snap, triumph_spill

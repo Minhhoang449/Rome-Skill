@@ -42,5 +42,15 @@
   {"id":"agora_ballots","batch":2,"era":"greece","tod":"day","weather":"none","camera":"push","match":"ostracism|agora ballots","sfx":[["crowd_murmur",0],["coin_drop",1.2]],"preview":2.5,"keys":[]},
   {"id":"delphi_fissure","batch":2,"era":"greece","tod":"dawn","weather":"none","camera":"push","match":"delphi oracle|delphi fissure","sfx":[["wind",0],["torch_ignite",1.2]],"preview":2.5,"keys":[]},
   {"id":"harbor_amphora","batch":2,"era":"greece","tod":"day","weather":"none","camera":"follow","match":"amphora|harbor amphora","sfx":[["rope_creak",0],["splash",1.2],["crowd_murmur",2.4]],"preview":2.5,"keys":[]},
-  {"id":"olive_press","batch":2,"era":"greece","tod":"day","weather":"none","camera":"pan","match":"olive press|olive press","sfx":[["rope_creak",0],["stone_drag",1.2]],"preview":2.5,"keys":[]}
+  {"id":"olive_press","batch":2,"era":"greece","tod":"day","weather":"none","camera":"pan","match":"olive press|olive press","sfx":[["rope_creak",0],["stone_drag",1.2]],"preview":2.5,"keys":[]},
+  {"id":"testudo_roof","batch":3,"era":"rome","tod":"day","weather":"none","camera":"follow","match":"testudo|testudo roof","sfx":[["marching_legion",0],["arrows_volley",1.2],["shield_wall_clash",2.4]],"preview":2.5,"keys":[]},
+  {"id":"circus_turn","batch":3,"era":"rome","tod":"day","weather":"none","camera":"follow","match":"circus maximus|circus turn","sfx":[["chariot",0],["crowd_cheer",1.2]],"preview":2.5,"keys":[]},
+  {"id":"arena_net","batch":3,"era":"rome","tod":"dusk","weather":"none","camera":"pan","match":"gladiator net|arena net","sfx":[["crowd_cheer",0],["sword_clash",1.2]],"preview":2.5,"keys":[]},
+  {"id":"pompeii_awning","batch":3,"era":"rome","tod":"dusk","weather":"none","camera":"push","match":"pompeii market|pompeii awning","sfx":[["explosion_far",0],["rope_creak",1.2],["market_bustle",2.4]],"preview":2.5,"keys":[]},
+  {"id":"rome_firebreak","batch":3,"era":"rome","tod":"night","weather":"none","camera":"pan","match":"roman fire|rome firebreak","sfx":[["fire_crackle",0],["crowd_heave",1.2]],"preview":2.5,"keys":[]},
+  {"id":"galley_cadence","batch":3,"era":"rome","tod":"dawn","weather":"none","camera":"pan","match":"rowing galley|galley cadence","sfx":[["oars",0],["splash",1.2],["war_drums",2.4]],"preview":2.5,"keys":[]},
+  {"id":"alpine_elephants","batch":3,"era":"rome","tod":"dawn","weather":"snow","camera":"pan","match":"hannibal|alpine elephants","sfx":[["wind",0],["heavy_breathing",1.2],["stone_drag",2.4]],"preview":2.5,"keys":[]},
+  {"id":"aqueduct_breach","batch":3,"era":"rome","tod":"day","weather":"none","camera":"push","match":"aqueduct|aqueduct breach","sfx":[["river",0],["splash",1.2],["rope_creak",2.4]],"preview":2.5,"keys":[]},
+  {"id":"velarium_snap","batch":3,"era":"rome","tod":"day","weather":"none","camera":"follow","match":"velarium|velarium snap","sfx":[["rope_creak",0],["wind",1.2],["crowd_murmur",2.4]],"preview":2.5,"keys":[]},
+  {"id":"triumph_spill","batch":3,"era":"rome","tod":"day","weather":"none","camera":"follow","match":"triumphal parade|triumph spill","sfx":[["marching_legion",0],["coin_drop",1.2],["crowd_cheer",2.4]],"preview":2.5,"keys":[]}
 ]
