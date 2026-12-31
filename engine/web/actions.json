@@ -32,5 +32,15 @@
   {"id":"obelisk_rise","batch":1,"era":"egypt","tod":"dawn","weather":"none","camera":"follow","match":"raise the obelisk|obelisk rise","sfx":[["rope_creak",0],["crowd_heave",0.6],["stone_drag",2.2]],"preview":2.5,"keys":[]},
   {"id":"reed_hunt","batch":1,"era":"egypt","tod":"dawn","weather":"fog","camera":"follow","match":"reed hunt|reed hunt","sfx":[["oars",0],["birds_morning",1.2],["splash",2.4]],"preview":2.5,"keys":[]},
   {"id":"canal_shaduf","batch":1,"era":"egypt","tod":"day","weather":"none","camera":"pan","match":"shaduf|canal shaduf","sfx":[["rope_creak",0],["splash",2],["gulp",3]],"preview":2.5,"keys":[]},
-  {"id":"barque_procession","batch":1,"era":"egypt","tod":"dusk","weather":"none","camera":"push","match":"sacred barque|barque procession","sfx":[["oars",0],["crowd_murmur",1.2]],"preview":2.5,"keys":[]}
+  {"id":"barque_procession","batch":1,"era":"egypt","tod":"dusk","weather":"none","camera":"push","match":"sacred barque|barque procession","sfx":[["oars",0],["crowd_murmur",1.2]],"preview":2.5,"keys":[]},
+  {"id":"phalanx_pivot","batch":2,"era":"greece","tod":"dawn","weather":"none","camera":"pan","match":"phalanx flank|phalanx pivot","sfx":[["footsteps_march",0],["shield_wall_clash",2]],"preview":2.5,"keys":[]},
+  {"id":"trireme_ram","batch":2,"era":"greece","tod":"day","weather":"none","camera":"follow","match":"trireme|trireme ram","sfx":[["oars",0],["rope_creak",1],["splash",2.2]],"preview":2.67,"keys":[]},
+  {"id":"trojan_gate_jam","batch":2,"era":"greece","tod":"dusk","weather":"none","camera":"push","match":"trojan horse|trojan gate jam","sfx":[["crowd_heave",0],["rope_creak",1],["wood_creak",2]],"preview":2.5,"keys":[]},
+  {"id":"stadium_torch","batch":2,"era":"greece","tod":"dusk","weather":"none","camera":"follow","match":"torch race|stadium torch","sfx":[["footsteps_march",0],["torch_ignite",1],["crowd_cheer",3]],"preview":2.5,"keys":[]},
+  {"id":"marathon_relay","batch":2,"era":"greece","tod":"dawn","weather":"none","camera":"pan","match":"marathon messenger|marathon relay","sfx":[["heavy_breathing",0],["heartbeat",1.2],["wind",2.4]],"preview":2.5,"keys":[]},
+  {"id":"reef_wreck","batch":2,"era":"greece","tod":"dusk","weather":"storm","camera":"push","match":"merchant shipwreck|reef wreck","sfx":[["sea_waves",0],["rope_creak",1.7],["splash",2.6]],"preview":2.5,"keys":[]},
+  {"id":"agora_ballots","batch":2,"era":"greece","tod":"day","weather":"none","camera":"push","match":"ostracism|agora ballots","sfx":[["crowd_murmur",0],["coin_drop",1.2]],"preview":2.5,"keys":[]},
+  {"id":"delphi_fissure","batch":2,"era":"greece","tod":"dawn","weather":"none","camera":"push","match":"delphi oracle|delphi fissure","sfx":[["wind",0],["torch_ignite",1.2]],"preview":2.5,"keys":[]},
+  {"id":"harbor_amphora","batch":2,"era":"greece","tod":"day","weather":"none","camera":"follow","match":"amphora|harbor amphora","sfx":[["rope_creak",0],["splash",1.2],["crowd_murmur",2.4]],"preview":2.5,"keys":[]},
+  {"id":"olive_press","batch":2,"era":"greece","tod":"day","weather":"none","camera":"pan","match":"olive press|olive press","sfx":[["rope_creak",0],["stone_drag",1.2]],"preview":2.5,"keys":[]}
 ]

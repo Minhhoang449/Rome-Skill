@@ -60,7 +60,7 @@ Một cảnh có thể dùng cho nhiều kênh. Với thần thoại, cột th�
 
 <a id="action-02"></a>
 
-## 02 · Hy Lạp
+## 02 · ✅ Hy Lạp
 
 | ID | Thời kỳ | Chuyển động | Camera | SFX | Kênh |
 |---|---|---|---|---|---|
