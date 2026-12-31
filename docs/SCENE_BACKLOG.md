@@ -1,6 +1,6 @@
 # Kế hoạch mở rộng thư viện cảnh · Đợt 14–23
 
-**Đã duyệt · 4/10 đợt hoàn thành · 40/100 cảnh mới · QC 0 lỗi**
+**Đã duyệt · 5/10 đợt hoàn thành · 50/100 cảnh mới · QC 0 lỗi**
 
 Kế hoạch gồm 100 cảnh mới và 50 cảnh dùng lại từ thư viện 200 cảnh ban đầu. Mỗi cảnh chỉ tính một lần, kể cả khi đổi thời tiết, giờ và góc máy. Khi hoàn tất, thư viện có 300 cảnh. Báo cáo QC và ảnh ghép nằm trong .cache/batch-NN/out. Cảnh Xong đã qua QC hình ảnh. Dự án thử không có lời hoặc bản phối âm thanh.
 
@@ -40,7 +40,7 @@ Một cảnh có thể phục vụ nhiều kênh. Số kênh cho biết nơi có
 | 15 · P1 | Đi lại, giao nhận và vận tải | `wildwest.stageDepot` · `japan.ferryToll` · `viking.repairSail` · `renaissance.customsShed` · `medieval.hostelLoft` · `rome.courierStable` · `greece.aeolusBag` · `egypt.sandBurial` · `ww2.railSwitch` · `france.luggageLift` | 10/10 |
 | 16 · P1 | Vệ sinh, giặt giũ và sức khỏe | `victoria.waterVendor` · `egypt.linenYard` · `france.combTable` · `rome.bathLocker` · `ww1.delousingLine` · `medieval.soapBoiler` · `greece.narcissusPool` · `renaissance.rainCistern` · `japan.wellChain` · `viking.frozenLaundry` | 10/10 |
 | 17 · P2 | Hậu cần, nhầm lẫn và sự cố | `napoleon.messLedger` · `ww2.wrongCrates` · `ww1.trenchJunction` · `greece.oarDeck` · `medieval.gateWinch` · `wildwest.wagonCircle` · `rome.shieldRain` · `viking.looseMooring` · `victoria.wrongClock` · `egypt.cartRut` | 10/10 |
-| 18 · P2 | Thần thoại và nghề thủ công | `greece.heraGarden` · `greece.midasTable` · `greece.sisyphusSlope` · `viking.dwarfWorkshop` · `egypt.reedFields` · `renaissance.maskShop` · `greece.goldenThread` · `greece.medusaShield` · `viking.gjallarhorn` · `egypt.solarEclipse` | 0/10 |
+| 18 · P2 | Thần thoại và nghề thủ công | `greece.heraGarden` · `greece.midasTable` · `greece.sisyphusSlope` · `viking.dwarfWorkshop` · `egypt.reedFields` · `renaissance.maskShop` · `greece.goldenThread` · `greece.medusaShield` · `viking.gjallarhorn` · `egypt.solarEclipse` | 10/10 |
 | 19 · P2 | Nghề lạ và chuyện dở khóc dở cười | `france.tastingRoom` · `medieval.bellowsPit` · `rome.wineTester` · `victoria.knockerRoute` · `japan.paperScreen` · `wildwest.undertakerShop` · `renaissance.lostPigment` · `egypt.reedTrap` · `ww1.ratRun` · `greece.crackedLyre` | 0/10 |
 | 20 · P2 | Thiết bị trước thời điện tử | `renaissance.observatory` · `victoria.dentalPedal` · `napoleon.balloonGround` · `ww1.telephoneExchange` · `ww2.projectionBooth` · `japan.woodblockPrint` · `medieval.candleClock` · `france.mechanicalBird` · `greece.waterOrgan` · `wildwest.windPump` | 0/10 |
 | 21 · P3 | Trú ẩn và thiên tai | `egypt.floodRefuge` · `viking.turfHouse` · `ww2.stationShelter` · `wildwest.dustCellar` · `rome.fireBucket` · `greece.shipwreckCove` · `napoleon.thawingCamp` · `japan.quakeShelf` · `ww1.gasGong` · `medieval.frozenMoat` | 0/10 |
@@ -181,7 +181,7 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 |---|---|---|---|---|---|---|
 | `renaissance.customsShed` | Viên kiểm hóa mở kiện gia vị, đĩa cân chao vì gió biển | NV | 1, 2, 3, 5, 6 | `market_bustle` `sea_waves` | P1 · 15.04 | Xong |
 | `renaissance.rainCistern` | Nước theo máng ngói lọc qua sỏi, tràn sang bể phụ | BR | 2, 3, 5, 6 | `rain` `splash` | P1 · 16.08 | Xong |
-| `renaissance.maskShop` | Nghệ nhân thử mặt nạ sân khấu mô phỏng các vị thần | NV | 1, 4, 5, 6 | `+wood_knock` `+cloth_rustle` | P2 · 18.06 | Đề xuất |
+| `renaissance.maskShop` | Nghệ nhân thử mặt nạ sân khấu mô phỏng các vị thần | NV | 1, 4, 5, 6 | `+wood_knock` `+cloth_rustle` | P2 · 18.06 | Xong |
 | `renaissance.lostPigment` | Lọ màu quý đổ, vệt xanh lan qua tranh thần thoại còn dang dở | BR | 1, 4, 5, 6 | `+glass_clink` `+water_drip` | P2 · 19.07 | Đề xuất |
 | `renaissance.observatory` | Người ngắm sao chỉnh thước trên vòng thiên cầu cạnh cửa mái | NV | 1, 4, 5, 6 | `+metal_latch` `wind` | P2 · 20.01 | Đề xuất |
 | `renaissance.banquetMachine` | Người vận hành bàn tiệc giấu bánh răng làm đĩa thức ăn xoay vòng | NV | 1, 4, 6 | `+clockwork` `+tray_clatter` | P3 · 22.05 | Đề xuất |
@@ -297,11 +297,11 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 |---|---|---|---|---|---|---|
 | `greece.aeolusBag` | Nút túi gió của Aeolus bung, dây buồm căng ngược hướng | BR | 1, 3, 4 | `wind` `rope_creak` | P1 · 15.07 | Xong |
 | `greece.narcissusPool` | Mặt nước phẳng như gương vỡ thành vòng sóng dưới cánh hoa | BR | 1, 3, 4, 5 | `+water_drip` `birds_morning` | P1 · 16.07 | Xong |
-| `greece.heraGarden` | Vườn táo vàng, khách đứng trước cành cây rụt xa mỗi lần với tay | NV | 1, 3, 4, 6 | `birds_morning` `+leaf_rustle` | P2 · 18.01 | Đề xuất |
-| `greece.midasTable` | Bàn tiệc Midas, miếng bánh đổi thành vàng khi vua cầm lên | NV | 1, 3, 4, 6 | `+gold_chime` `gulp` | P2 · 18.02 | Đề xuất |
-| `greece.sisyphusSlope` | Người đẩy tảng đá chạm đỉnh, đá lăn về chân dốc | NV | 1, 3, 4 | `stone_drag` `grunts` | P2 · 18.03 | Đề xuất |
-| `greece.goldenThread` | Con suốt quay giữa ba cuộn chỉ, một sợi căng đến đứt | BR | 1, 3, 4 | `+spindle_spin` `+scissor_snip` | P2 · 18.07 | Đề xuất |
-| `greece.medusaShield` | Trên mặt khiên đồng bóng loáng, bóng rắn lướt qua cột đá | BR | 2, 3, 4 | `sword_draw` `+snake_hiss` | P2 · 18.08 | Đề xuất |
+| `greece.heraGarden` | Vườn táo vàng, khách đứng trước cành cây rụt xa mỗi lần với tay | NV | 1, 3, 4, 6 | `birds_morning` `+leaf_rustle` | P2 · 18.01 | Xong |
+| `greece.midasTable` | Bàn tiệc Midas, miếng bánh đổi thành vàng khi vua cầm lên | NV | 1, 3, 4, 6 | `+gold_chime` `gulp` | P2 · 18.02 | Xong |
+| `greece.sisyphusSlope` | Người đẩy tảng đá chạm đỉnh, đá lăn về chân dốc | NV | 1, 3, 4 | `stone_drag` `grunts` | P2 · 18.03 | Xong |
+| `greece.goldenThread` | Con suốt quay giữa ba cuộn chỉ, một sợi căng đến đứt | BR | 1, 3, 4 | `+spindle_spin` `+scissor_snip` | P2 · 18.07 | Xong |
+| `greece.medusaShield` | Trên mặt khiên đồng bóng loáng, bóng rắn lướt qua cột đá | BR | 2, 3, 4 | `sword_draw` `+snake_hiss` | P2 · 18.08 | Xong |
 | `greece.odysseusBow` | Người dự tiệc thử giương cung trước hàng lỗ rìu thẳng tắp | NV | 1, 2, 4, 6 | `rope_creak` `grunts` | P3 · 23.01 | Đề xuất |
 | `greece.persephoneGate` | Người lữ hành qua cổng hai mùa, mầm cây nhú lên cạnh quả lựu | NV | 3, 4, 6 | `wind` `birds_morning` | P3 · 23.02 | Đề xuất |
 | `greece.achillesArmor` | Mũ giáp phản chiếu ánh lửa, vệt sáng lướt qua khiên Achilles | BR | 2, 4, 6 | `hammer_anvil` `fire_crackle` | P3 · 23.07 | Đề xuất |
@@ -314,8 +314,8 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 
 | Mã cảnh | Hình ảnh và chuyển động chính | Loại | Kênh | Tiếng động | Ưu tiên · đợt | Trạng thái |
 |---|---|---|---|---|---|---|
-| `viking.dwarfWorkshop` | Lò của thợ rèn lùn, người học việc hụt tay khi kéo bễ | NV | 1, 2, 4, 6 | `hammer_anvil` `fire_crackle` | P2 · 18.04 | Đề xuất |
-| `viking.gjallarhorn` | Tù và trên gờ đá rung lên, sương tan dọc thung lũng | BR | 2, 4 | `war_horn` `wind` | P2 · 18.09 | Đề xuất |
+| `viking.dwarfWorkshop` | Lò của thợ rèn lùn, người học việc hụt tay khi kéo bễ | NV | 1, 2, 4, 6 | `hammer_anvil` `fire_crackle` | P2 · 18.04 | Xong |
+| `viking.gjallarhorn` | Tù và trên gờ đá rung lên, sương tan dọc thung lũng | BR | 2, 4 | `war_horn` `wind` | P2 · 18.09 | Xong |
 | `viking.mimirWell` | Hình con mắt hiện trong giếng Mímir, sóng nước làm bóng cây chao đảo | BR | 3, 4, 6 | `+water_drip` `wind` | P3 · 22.10 | Đề xuất |
 | `viking.fenrirChain` | Bàn tay người thợ giữ dải lụa khi bóng sói in lên vách đá | NV | 1, 2, 4 | `chains` `+dog_growl` | P3 · 23.03 | Đề xuất |
 | `viking.fimbulwinter` | Tuyết phủ qua nhiều lớp trên cột mốc, mặt trời mờ dần | BR | 2, 3, 4 | `wind` `+ice_crack` | P3 · 23.09 | Đề xuất |
@@ -325,8 +325,8 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 
 | Mã cảnh | Hình ảnh và chuyển động chính | Loại | Kênh | Tiếng động | Ưu tiên · đợt | Trạng thái |
 |---|---|---|---|---|---|---|
-| `egypt.reedFields` | Người lữ hành trên lối giữa đồng sậy ở cõi Aaru | NV | 3, 4, 5 | `river` `+leaf_rustle` | P2 · 18.05 | Đề xuất |
-| `egypt.solarEclipse` | Đĩa mặt trời khuất sau bóng rắn Apep rồi rực sáng lại | BR | 3, 4, 6 | `thunder` `wind` | P2 · 18.10 | Đề xuất |
+| `egypt.reedFields` | Người lữ hành trên lối giữa đồng sậy ở cõi Aaru | NV | 3, 4, 5 | `river` `+leaf_rustle` | P2 · 18.05 | Xong |
+| `egypt.solarEclipse` | Đĩa mặt trời khuất sau bóng rắn Apep rồi rực sáng lại | BR | 3, 4, 6 | `thunder` `wind` | P2 · 18.10 | Xong |
 | `egypt.osirisChest` | Khách dự tiệc nhìn chiếc rương chạm hình sen đóng sập nắp | NV | 1, 2, 4, 6 | `+wood_snap` `+metal_latch` | P3 · 23.04 | Đề xuất |
 | `egypt.maatFeather` | Lông vũ của Maat bay qua cửa đền, bóng phủ lên dấu ấn hoàng gia | BR | 4, 6 | `wind` `+wing_flap` | P3 · 23.10 | Đề xuất |
 | `egypt.sunBoat` | Thuyền mặt trời trôi giữa cổng đêm, đĩa sáng sau mũi thuyền | BR | 3, 4 | `oars` `fire_crackle` | Dùng ngay · 09 | Có sẵn |
