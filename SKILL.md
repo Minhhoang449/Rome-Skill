@@ -779,3 +779,4 @@ If a very sparse sound is distorted by limiting, lower its recipe `lufs` by 2–
 Use ERA.history with the ID after the dot for actor sets, or BROLL followed by the qualified name for cutaways. Options include tod (dawn, day, dusk, night) and weather (none, rain, snow, fog). See docs/SCENE_BACKLOG.md for roles. Run node engine/tools/review_batch.mjs 01 from the kit root to reproduce a batch review.
 
 - Batch 01 — rome.waterCourt, medieval.tollGate, greece.agora, egypt.grainStore, france.palaceKitchen, ww1.fieldKitchen, victoria.streetDrain, napoleon.wagonAxle, greece.harborCrane, medieval.millGears.
+- Batch 02 — greece.symposium, rome.bathHall, victoria.lodgingHouse, ww2.rationQueue, viking.boatYard, renaissance.printShop, france.washStand, egypt.canalGate, ww1.bootMud, greece.stormCape.

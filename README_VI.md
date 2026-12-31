@@ -306,3 +306,4 @@ Nếu âm thanh thưa, nhiều tiếng ngắn bị méo khi chuẩn hóa, giảm
 Dùng ERA.history với phần tên sau dấu chấm cho bối cảnh nhân vật, hoặc BROLL kèm mã đầy đủ cho cảnh phụ. Mỗi cảnh nhận tod (dawn, day, dusk, night) và weather (none, rain, snow, fog). Xem docs/SCENE_BACKLOG.md để chọn loại. Chạy node engine/tools/review_batch.mjs 01 từ gốc repo để kiểm tra một đợt.
 
 - Đợt 01 — rome.waterCourt, medieval.tollGate, greece.agora, egypt.grainStore, france.palaceKitchen, ww1.fieldKitchen, victoria.streetDrain, napoleon.wagonAxle, greece.harborCrane, medieval.millGears.
+- Đợt 02 — greece.symposium, rome.bathHall, victoria.lodgingHouse, ww2.rationQueue, viking.boatYard, renaissance.printShop, france.washStand, egypt.canalGate, ww1.bootMud, greece.stormCape.

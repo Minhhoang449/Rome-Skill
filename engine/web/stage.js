@@ -87,7 +87,7 @@ export function stage(scene,t,o,art){
       if(kind!=='cave') for(const x of [-787,701]){
         box(x-10,-242,20,81,wood);flame(x,-250,.53,t+x);
       }
-    } else if(kind==='town'||kind==='street'||kind==='market'||kind==='polis'){
+    } else if(kind==='town'||kind==='street'||kind==='market'||kind==='polis'||kind==='villa'){
       for(const x of [-1145,-869,-585,652,935,1213]){
         const h=182+132*hsh(x+seed);
         box(x-130,-h,260,h+76,seed%2?'#d39667':'#dcb88c');
@@ -124,6 +124,17 @@ export function stage(scene,t,o,art){
     for(let i=0;i<74;i++){
       const x=hsh(i+24)*3260-1630,y=49+hsh(i*3)*590;
       ell(x+(water?24*Math.sin(t*2+i):0),y,18+hsh(i)*55,water?4:2,rgba(cream,water?.53:.22));
+    }
+    if(water && o.actors){
+      for(let i=-9;i<=9;i++){
+        const a=i*139;
+        shape([[a,82],[a+139,82],[2*a+278,930],[2*a,930]],i%2?'#b37346':'#985331');
+        for(const x of [17,120]) ell(a+x,99,5,4,ink);
+      }
+      for(const x of [-739,730]){
+        box(x, -92,48,245,wood);
+        for(let i=0;i<4;i++) rr(x-6,-72+i*9,60,7,2,cream);
+      }
     }
   },{par:1});
   front(()=>{
