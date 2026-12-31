@@ -314,3 +314,4 @@ Dùng ERA.history với phần tên sau dấu chấm cho bối cảnh nhân vậ
 - Đợt 07 — wildwest.jail, france.petitionLine, renaissance.bankDesk, victoria.factoryFloor, rome.barracks, greece.cyclopsCave, ww2.decoyTank, viking.ravenPost, napoleon.frozenRoad, japan.waterClock.
 - Đợt 08 — medieval.nightSoil, victoria.chimneySweep, ww1.dugout, france.wigShop, greece.forgeOfGods, egypt.ferryLanding, rome.oilLamp, viking.runestone, renaissance.clockTower, ww2.blackoutStreet.
 - Đợt 09 — napoleon.courierDesk, renaissance.shipyard, wildwest.claimOffice, japan.bathHouse, viking.feastHall, greece.sirenRocks, ww1.noMansLand, egypt.sunBoat, france.fountainPump, victoria.iceDelivery.
+- Đợt 10 — egypt.palaceAudience, greece.theater, rome.bathFurnace, victoria.sewerWalk, ww2.radarHut, viking.worldTree, medieval.siegePantry, wildwest.runawayCart, napoleon.signalFlags, renaissance.lensBench.
