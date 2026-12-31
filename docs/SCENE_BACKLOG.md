@@ -1,8 +1,10 @@
 # Kế hoạch mở rộng thư viện cảnh · Đợt 14–23
 
-**Đã duyệt · 9/10 đợt hoàn thành · 90/100 cảnh mới · QC 0 lỗi**
+**Đã duyệt · 10/10 đợt hoàn thành · 100/100 cảnh mới · QC 0 lỗi**
 
-Kế hoạch gồm 100 cảnh mới và 50 cảnh dùng lại từ thư viện 200 cảnh ban đầu. Mỗi cảnh chỉ tính một lần, kể cả khi đổi thời tiết, giờ và góc máy. Khi hoàn tất, thư viện có 300 cảnh. Báo cáo QC và ảnh ghép nằm trong .cache/batch-NN/out. Cảnh Xong đã qua QC hình ảnh. Dự án thử không có lời hoặc bản phối âm thanh.
+Thư viện hiện có 300 cảnh, gồm 200 cảnh ban đầu và 100 cảnh mới. Danh sách dưới đây cũng gợi ý 50 cảnh dùng lại từ thư viện ban đầu. Mỗi cảnh chỉ tính một lần, kể cả khi đổi thời tiết, giờ và góc máy.
+
+Đã render 1.600 tổ hợp giờ và thời tiết, kiểm tra 300 khung hình QC và 10 đoạn thử 15 khung hình ở 1080p. Mỗi đợt có một cảnh báo `NO_AUDIO_FOUND` do dự án thử không có lời hoặc bản phối âm thanh. Báo cáo QC và ảnh ghép nằm trong `.cache/batch-NN/out`. Chạy `node engine/tools/review_batch.mjs 23` để tạo lại kết quả đợt 23, thay số cuối để kiểm tra đợt khác.
 
 [Tra cứu toàn bộ 200 cảnh và kết quả đợt 01–13](SCENE_BACKLOG_01-13.md) · [Xem 10 đợt sản xuất](#schedule) · [Xem nhóm thần thoại](#myth)
 
@@ -14,7 +16,7 @@ Kế hoạch gồm 100 cảnh mới và 50 cảnh dùng lại từ thư viện 2
 
 ## Cách đọc
 
-| Kênh | Nội dung | Đề xuất | Dùng lại |
+| Kênh | Nội dung | Cảnh mới | Dùng lại |
 |---|---|---:|---:|
 | 1 | Lịch sử hài, nghề tệ và luật dị | 79 | 43 |
 | 2 | Thảm họa quân sự và chuyện chiến tranh khó tin | 48 | 28 |
@@ -26,7 +28,7 @@ Kế hoạch gồm 100 cảnh mới và 50 cảnh dùng lại từ thư viện 2
 Một cảnh có thể phục vụ nhiều kênh. Số kênh cho biết nơi có thể dùng hình ảnh. Khi làm tập giải oan lịch sử, cần kiểm chứng lời kể riêng, nhất là các trò đùa, phong tục và truyền thuyết.
 
 - **NV** là bối cảnh có vị trí cho nhân vật đứng hoặc tương tác. **BR** là cảnh phụ không có nhân vật. Việc chia loại áp dụng cho từng cảnh, không ấn định số câu thoại.
-- **Đề xuất** là mã dự kiến. **Có sẵn** là mã đã đối chiếu trong [danh mục engine](../engine/web/collection_catalog.js). Cột ưu tiên ghi đợt gốc cho các cảnh này, không đưa chúng vào hàng chờ sản xuất.
+- **Xong** là cảnh mới đã qua QC. **Có sẵn** là mã đã đối chiếu trong [danh mục engine](../engine/web/collection_catalog.js). Cột ưu tiên ghi đợt gốc cho các cảnh này, không đưa chúng vào hàng chờ sản xuất.
 - **P1** gồm đợt 14–16, **P2** gồm đợt 17–20, **P3** gồm đợt 21–23. Số sau dấu chấm là vị trí trong đợt. Ví dụ, **14.03** là cảnh thứ ba của đợt 14.
 - Cột tiếng động dùng tên công thức trong [kho SFX](../assets/sfx/recipes/). Dấu `+` chỉ âm thanh cần bổ sung nếu phối đúng đề xuất. Không dùng dấu cộng khi đặt tên tệp hoặc viết thẻ âm thanh.
 
@@ -45,7 +47,7 @@ Một cảnh có thể phục vụ nhiều kênh. Số kênh cho biết nơi có
 | 20 · P2 | Thiết bị trước thời điện tử | `renaissance.observatory` · `victoria.dentalPedal` · `napoleon.balloonGround` · `ww1.telephoneExchange` · `ww2.projectionBooth` · `japan.woodblockPrint` · `medieval.candleClock` · `france.mechanicalBird` · `greece.waterOrgan` · `wildwest.windPump` | 10/10 |
 | 21 · P3 | Trú ẩn và thiên tai | `egypt.floodRefuge` · `viking.turfHouse` · `ww2.stationShelter` · `wildwest.dustCellar` · `rome.fireBucket` · `greece.shipwreckCove` · `napoleon.thawingCamp` · `japan.quakeShelf` · `ww1.gasGong` · `medieval.frozenMoat` | 10/10 |
 | 22 · P3 | Đời sống cung đình và đặc quyền | `france.privateMenagerie` · `france.gardenMaze` · `egypt.crownCloset` · `medieval.royalHunt` · `renaissance.banquetMachine` · `victoria.servantsHall` · `rome.purpleCloth` · `napoleon.crownCase` · `greece.laurelWreath` · `viking.mimirWell` | 10/10 |
-| 23 · P3 | Truyền thuyết và mưu kế thời chiến | `greece.odysseusBow` · `greece.persephoneGate` · `viking.fenrirChain` · `egypt.osirisChest` · `ww2.dummyAirfield` · `ww1.listeningTunnel` · `greece.achillesArmor` · `greece.sirenWax` · `viking.fimbulwinter` · `egypt.maatFeather` | 0/10 |
+| 23 · P3 | Truyền thuyết và mưu kế thời chiến | `greece.odysseusBow` · `greece.persephoneGate` · `viking.fenrirChain` · `egypt.osirisChest` · `ww2.dummyAirfield` · `ww1.listeningTunnel` · `greece.achillesArmor` · `greece.sirenWax` · `viking.fimbulwinter` · `egypt.maatFeather` | 10/10 |
 
 ## Theo thời kỳ
 
@@ -265,7 +267,7 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 | `ww1.ratRun` | Chuột tha miếng pho mát qua hàng ủng rỗng, kéo theo dây giày | BR | 1, 2, 3, 5 | `+mouse_squeak` `+cloth_rustle` | P2 · 19.09 | Xong |
 | `ww1.telephoneExchange` | Tổng đài dã chiến, người trực rút nhầm dây khi hai chuông cùng reo | NV | 1, 2, 3, 5, 6 | `+telephone_bell` `+metal_latch` | P2 · 20.04 | Xong |
 | `ww1.gasGong` | Dùi va vào vỏ đạn treo cảnh báo, màn sương tràn sát đáy hào | BR | 2, 3, 5 | `gong` `wind` | P3 · 21.09 | Xong |
-| `ww1.listeningTunnel` | Thợ đào hầm dừng cuốc, nhìn bụi rơi từ thanh chống gỗ | NV | 2, 3, 5 | `shovel_dig` `heartbeat` | P3 · 23.06 | Đề xuất |
+| `ww1.listeningTunnel` | Thợ đào hầm dừng cuốc, nhìn bụi rơi từ thanh chống gỗ | NV | 2, 3, 5 | `shovel_dig` `heartbeat` | P3 · 23.06 | Xong |
 | `ww1.fieldKitchen` | Bếp dã chiến, lính chìa bát trước nồi súp cạn | NV | 1, 2, 3, 5 | `crowd_murmur` `+tin_clink` | Dùng ngay · 01 | Có sẵn |
 | `ww1.bootMud` | Một chiếc ủng rỗng từ từ chìm trong hố bùn | BR | 1, 2, 3, 5 | `rain` `+mud_squelch` | Dùng ngay · 02 | Có sẵn |
 | `ww1.dugout` | Hầm ngủ, lính chia giường tầng bên vách thấm nước | NV | 1, 2, 3, 5 | `+water_drip` `artillery_distant` | Dùng ngay · 08 | Có sẵn |
@@ -281,7 +283,7 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 | `ww2.wrongCrates` | Nhà kho tiếp tế, lính mở thùng găng tay khi đang chờ giày | NV | 1, 2, 3, 5 | `+wood_knock` `crowd_murmur` | P2 · 17.02 | Xong |
 | `ww2.projectionBooth` | Người chiếu phim luồn cuộn phim đang xổ xuống sàn | NV | 1, 2, 5, 6 | `+film_projector` `+metal_latch` | P2 · 20.05 | Xong |
 | `ww2.stationShelter` | Người sơ tán trải chăn trên sân ga ngầm, bụi rơi khi còi hú | NV | 1, 2, 3, 5 | `siren_air_raid` `crowd_murmur` | P3 · 21.03 | Xong |
-| `ww2.dummyAirfield` | Tổ ngụy trang đối chiếu máy bay gỗ với bóng giả trên đường băng | NV | 1, 2, 5 | `hammer_anvil` `plane_pass` | P3 · 23.05 | Đề xuất |
+| `ww2.dummyAirfield` | Tổ ngụy trang đối chiếu máy bay gỗ với bóng giả trên đường băng | NV | 1, 2, 5 | `hammer_anvil` `plane_pass` | P3 · 23.05 | Xong |
 | `ww2.rationQueue` | Quầy phân phối, người giữ phiếu đối diện kệ hàng thưa | NV | 1, 2, 3, 5 | `paper_rustle` `crowd_murmur` | Dùng ngay · 02 | Có sẵn |
 | `ww2.supplyDrop` | Dù chở hàng vướng ngọn cây, kiện treo đung đưa | BR | 1, 2, 3, 5 | `plane_pass` `rope_creak` | Dùng ngay · 03 | Có sẵn |
 | `ww2.blackoutCellar` | Gia đình trú trong hầm, đèn dầu rung và vữa rơi | NV | 1, 2, 3, 5 | `siren_air_raid` `explosion_far` | Dùng ngay · 05 | Có sẵn |
@@ -302,10 +304,10 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 | `greece.sisyphusSlope` | Người đẩy tảng đá chạm đỉnh, đá lăn về chân dốc | NV | 1, 3, 4 | `stone_drag` `grunts` | P2 · 18.03 | Xong |
 | `greece.goldenThread` | Con suốt quay giữa ba cuộn chỉ, một sợi căng đến đứt | BR | 1, 3, 4 | `+spindle_spin` `+scissor_snip` | P2 · 18.07 | Xong |
 | `greece.medusaShield` | Trên mặt khiên đồng bóng loáng, bóng rắn lướt qua cột đá | BR | 2, 3, 4 | `sword_draw` `+snake_hiss` | P2 · 18.08 | Xong |
-| `greece.odysseusBow` | Người dự tiệc thử giương cung trước hàng lỗ rìu thẳng tắp | NV | 1, 2, 4, 6 | `rope_creak` `grunts` | P3 · 23.01 | Đề xuất |
-| `greece.persephoneGate` | Người lữ hành qua cổng hai mùa, mầm cây nhú lên cạnh quả lựu | NV | 3, 4, 6 | `wind` `birds_morning` | P3 · 23.02 | Đề xuất |
-| `greece.achillesArmor` | Mũ giáp phản chiếu ánh lửa, vệt sáng lướt qua khiên Achilles | BR | 2, 4, 6 | `hammer_anvil` `fire_crackle` | P3 · 23.07 | Đề xuất |
-| `greece.sirenWax` | Sáp ong chia thành nút bịt tai trên đĩa cạnh cuộn dây và mạn thuyền | BR | 1, 3, 4 | `sea_waves` `rope_creak` | P3 · 23.08 | Đề xuất |
+| `greece.odysseusBow` | Người dự tiệc thử giương cung trước hàng lỗ rìu thẳng tắp | NV | 1, 2, 4, 6 | `rope_creak` `grunts` | P3 · 23.01 | Xong |
+| `greece.persephoneGate` | Người lữ hành qua cổng hai mùa, mầm cây nhú lên cạnh quả lựu | NV | 3, 4, 6 | `wind` `birds_morning` | P3 · 23.02 | Xong |
+| `greece.achillesArmor` | Mũ giáp phản chiếu ánh lửa, vệt sáng lướt qua khiên Achilles | BR | 2, 4, 6 | `hammer_anvil` `fire_crackle` | P3 · 23.07 | Xong |
+| `greece.sirenWax` | Sáp ong chia thành nút bịt tai trên đĩa cạnh cuộn dây và mạn thuyền | BR | 1, 3, 4 | `sea_waves` `rope_creak` | P3 · 23.08 | Xong |
 | `greece.styxFerry` | Thuyền trống rẽ sương trên sông Styx, đồng xu trong lòng thuyền | BR | 3, 4 | `oars` `coin_drop` | Dùng ngay · 03 | Có sẵn |
 | `greece.pandoraJar` | Nắp chum nhấc lên, bóng khói thoát ra qua khe | BR | 1, 3, 4 | `+ceramic_clink` `wind` | Dùng ngay · 05 | Có sẵn |
 | `greece.icarusWings` | Sáp chảy khỏi đôi cánh đặt trên gờ đá, lông bay ra biển | BR | 1, 3, 4, 5 | `wind` `sea_waves` | Dùng ngay · 06 | Có sẵn |
@@ -317,8 +319,8 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 | `viking.dwarfWorkshop` | Lò của thợ rèn lùn, người học việc hụt tay khi kéo bễ | NV | 1, 2, 4, 6 | `hammer_anvil` `fire_crackle` | P2 · 18.04 | Xong |
 | `viking.gjallarhorn` | Tù và trên gờ đá rung lên, sương tan dọc thung lũng | BR | 2, 4 | `war_horn` `wind` | P2 · 18.09 | Xong |
 | `viking.mimirWell` | Hình con mắt hiện trong giếng Mímir, sóng nước làm bóng cây chao đảo | BR | 3, 4, 6 | `+water_drip` `wind` | P3 · 22.10 | Xong |
-| `viking.fenrirChain` | Bàn tay người thợ giữ dải lụa khi bóng sói in lên vách đá | NV | 1, 2, 4 | `chains` `+dog_growl` | P3 · 23.03 | Đề xuất |
-| `viking.fimbulwinter` | Tuyết phủ qua nhiều lớp trên cột mốc, mặt trời mờ dần | BR | 2, 3, 4 | `wind` `+ice_crack` | P3 · 23.09 | Đề xuất |
+| `viking.fenrirChain` | Bàn tay người thợ giữ dải lụa khi bóng sói in lên vách đá | NV | 1, 2, 4 | `chains` `+dog_growl` | P3 · 23.03 | Xong |
+| `viking.fimbulwinter` | Tuyết phủ qua nhiều lớp trên cột mốc, mặt trời mờ dần | BR | 2, 3, 4 | `wind` `+ice_crack` | P3 · 23.09 | Xong |
 | `viking.worldTree` | Ba rễ cây thế giới bắc qua giếng, lá sáng rơi chậm | BR | 3, 4 | `wind` `+water_drip` | Dùng ngay · 10 | Có sẵn |
 
 #### Ai Cập · 4 cảnh mới
@@ -327,8 +329,8 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 |---|---|---|---|---|---|---|
 | `egypt.reedFields` | Người lữ hành trên lối giữa đồng sậy ở cõi Aaru | NV | 3, 4, 5 | `river` `+leaf_rustle` | P2 · 18.05 | Xong |
 | `egypt.solarEclipse` | Đĩa mặt trời khuất sau bóng rắn Apep rồi rực sáng lại | BR | 3, 4, 6 | `thunder` `wind` | P2 · 18.10 | Xong |
-| `egypt.osirisChest` | Khách dự tiệc nhìn chiếc rương chạm hình sen đóng sập nắp | NV | 1, 2, 4, 6 | `+wood_snap` `+metal_latch` | P3 · 23.04 | Đề xuất |
-| `egypt.maatFeather` | Lông vũ của Maat bay qua cửa đền, bóng phủ lên dấu ấn hoàng gia | BR | 4, 6 | `wind` `+wing_flap` | P3 · 23.10 | Đề xuất |
+| `egypt.osirisChest` | Khách dự tiệc nhìn chiếc rương chạm hình sen đóng sập nắp | NV | 1, 2, 4, 6 | `+wood_snap` `+metal_latch` | P3 · 23.04 | Xong |
+| `egypt.maatFeather` | Lông vũ của Maat bay qua cửa đền, bóng phủ lên dấu ấn hoàng gia | BR | 4, 6 | `wind` `+wing_flap` | P3 · 23.10 | Xong |
 | `egypt.sunBoat` | Thuyền mặt trời trôi giữa cổng đêm, đĩa sáng sau mũi thuyền | BR | 3, 4 | `oars` `fire_crackle` | Dùng ngay · 09 | Có sẵn |
 
 ## Ghép cảnh mới với cảnh đã có

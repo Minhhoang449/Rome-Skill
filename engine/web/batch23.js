@@ -1,0 +1,94 @@
+export const batch23 = {
+  odysseusBow({ line, curve, sin, ink, wood, gold, cream, oval, shape, beam }, t) {
+    for(let i=0;i<6;i++){
+     const x=i*91-116;beam([x,0],[x,-217],14);
+     shape([[x-32,-290],[x+46,-319],[x+46,-197],[x-32,-209]],'#a3b0b3');
+     oval(x+5,-256,24,26,ink);oval(x+5,-256,17,19,wood);
+    }
+    curve([-264,-432],[-78,-254],[-264,-57],21,gold);
+    line([[-264,-432],[-327+49*sin(3*t),-256],[-264,-57]],6,cream);
+  },
+
+  persephoneGate({ ell, sin, cos, gold, cream, red, teal, oval, shape, beam, arch, leaves }, t) {
+    arch(0,0,413,436,cream,'#523657');
+    for(const d of [-1,1]){
+     beam([d*291,0],[d*307,-332],37);
+     for(let i=0;i<3;i++)beam([d*291,-164-61*i],[d*(371-i*89),-246-61*i],14);
+     leaves(307*d,-329,.91,t,d===1?'#62963b':'#dee7ee');
+    }
+    const p=.62+.33*sin(t*2);beam([73,0],[73,-158*p],11,teal);
+    for(const d of [-1,1])ell(73+d*39,-152*p,51,21,'#74ba4a',-.46*d);
+    oval(-58,-61,59,62,red);shape([[-84,-115],[-93,-149],[-59,-131],[-31,-151],[-34,-111]],red);
+    for(let j=0;j<6;j++)ell(-62+29*cos(j),-62+28*sin(j),6,10,gold);
+  },
+
+  fenrirChain({ ell, curve, sin, gold, cream, shape, lamp, gear }, t) {
+    shape([[-259,-31],[-143,-201],[-182,-406],[-76,-348],[6,-432],[56,-347],[208,-296],[137,-224],[31,-243],[119,-58]],'#332532');
+    ell(22,-322,19,8,gold,-.27);shape([[102,-241],[121,-210],[126,-238]],cream);
+    for(let j=-2;j<=2;j++)curve([-321,-191+j*11],[11,83+47*sin(t*3+j*.21)],[318,-221+j*11],9,j===0?gold:cream);
+    gear(-278,-75,67,t*.39);lamp(246,0,t);
+  },
+
+  osirisChest({ ell, sin, ink, gold, cream, teal, local, box, oval, beam }, t) {
+    const p=Math.max(0,sin(t*2));
+    local(-303,-216,1,()=>{box(0,-67,606,66,teal,23);box(19,-48,569,19,gold);},-.32*p);
+    box(-303,-218,606,211,gold);box(-277,-199,554,172,teal);
+    for(let j=-2;j<=2;j++){
+     const x=102*j;beam([x,-34],[x,-111],8,gold);
+     for(let i=-1;i<=1;i++)ell(x+24*i,-128,16,43,i?cream:gold,i*.58);
+    }
+    box(-29,-233,58,66,gold);oval(0,-202,12,17,ink);
+  },
+
+  dummyAirfield({ line, ink, wood, cream, shape, beam, wheel, arch, flag }, t) {
+    shape([[-351,-57],[-123,-103],[284,-89],[351,-34],[89,-52],[-36,27],[-147,26],[-124,-49]],'#514736');
+    for(const d of [-1,1]){beam([d*104,-161],[d*133,-36],19);wheel(d*133,-37,32,0);}
+    shape([[-315,-168],[-367,-295],[-302,-295],[-214,-213],[189,-232],[257,-177],[180,-139]],wood);
+    shape([[-296,-180],[292,-186],[217,-141],[-214,-132]],'#e1ac6b');
+    arch(32,-219,130,81,wood,'#72888b');
+    for(let i=0;i<7;i++)line([[-176+53*i,-198],[-161+53*i,-156]],5,ink);
+    flag(314,0,t,cream);
+  },
+
+  listeningTunnel({ ell, curve, sin, box, beam, lamp, frame }, t) {
+    for(let j=0;j<3;j++){const w=633-j*167,h=404-j*89;box(-w/2,-h,w,h,'#473635');frame(0,0,w,h);}
+    for(let j=0;j<24;j++){const p=(t*.6+j*.11)%1;ell(196*sin(j*7)+8*sin(p*9),-357+331*p,5,8,'#bd996a');}
+    beam([129,0],[281,-243],21);curve([165,-276],[314,-263],[363,-153],24,'#878281');lamp(-229,0,t);
+  },
+
+  achillesArmor({ line, curve, TAU, sin, cos, ink, wood, gold, red, box, oval, shape, flame, arch }, t) {
+    flame(-279,-28,1.81,t);
+    oval(119,-188,211,211,wood);oval(119,-188,192,192,gold);oval(119,-188,147,147,red);
+    for(let j=0;j<16;j++)oval(119+169*cos(j*TAU/16),-188+169*sin(j*TAU/16),11,11,ink);
+    shape([[119,-320],[150,-222],[245,-185],[151,-157],[119,-61],[85,-158],[-9,-185],[87,-217]],gold);
+    curve([-310,-201],[-275,-435],[-92,-261],54,red);
+    arch(-164,0,251,267,gold,ink);box(-181,-199,34,107,gold);
+    const x=107+119*sin(t*3);line([[x-41,-102],[x+31,-259]],17,'#fffbd0aa');
+  },
+
+  sirenWax({ g, ell, curve, TAU, sin, wood, gold, cream, oval, beam, planks }, t) {
+    planks(-483,-328,966,229,6);beam([-459,-346],[473,-346],26);
+    for(let j=0;j<7;j++){const r=143-j*18;g.beginPath();g.arc(-213,-169,r,0,TAU);g.lineWidth=14;g.strokeStyle='#dcb77b';g.stroke();}
+    curve([-218,-183],[-48,-158],[-91,27],14,'#dcb77b');
+    oval(176,-41,227,79,cream);oval(173,-51,179,52,wood);
+    const p=Math.abs(sin(2*t));for(let i=-2;i<=2;i++){const x=174+i*(34+34*p);oval(x,-74-54*p*(1-i*i*.2),31,46,gold);ell(x-8,-87-54*p*(1-i*i*.2),6,13,cream);}
+  },
+
+  fimbulwinter({ ell, line, rgba, sin, cos, wood, cream, box, beam }, t) {
+    const p=(1-cos(t))*.5;
+    ell(-177,-324,97,97,rgba(cream,1-p*.94));
+    beam([76,37],[76,-389],83);box(-47,-346,242,71,wood);
+    for(let i=0;i<6;i++)line([[44,-226+38*i],[88,-226+38*i]],9,cream);
+    for(let j=0;j<4;j++)ell(109*sin(j*6),42-p*214+j*37,307+j*63,69,j%2?cream:'#d9eff6');
+    for(let j=0;j<45;j++)ell(443*sin(37*j+t),-481+((164*t+73*j)%543),6,7,cream);
+  },
+
+  maatFeather({ ell, sin, cos, gold, cream, red, local, oval, beam, temple }, t) {
+    temple(-68,-27,.97,'#e6b264');oval(134,-36,121,53,red);oval(134,-38,82,29,gold);
+    const x=249*sin(t*1.5);ell(x,-36,93,17,'#241b3380');
+    local(x,-219+89*cos(t*2),.84,()=>{
+     for(let j=0;j<12;j++)for(const d of [-1,1])ell(29*d,-162+22*j,23,45+31*sin(j*.3),j%2?cream:'#e2ece2',d*.67);
+     beam([0,-199],[0,163],9,gold);
+    },.91+.52*sin(t*2));
+  },
+};
