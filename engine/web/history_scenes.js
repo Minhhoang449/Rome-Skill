@@ -3,6 +3,9 @@ import { g, P, vgrad, rr, ell, poly, line, curve, glow, back, put, front, dof, h
 import { jeep } from './ww2_world.js';
 import { historyScenes } from './history_catalog.js';
 
+import { drawings } from './collection.js';
+import { stage } from './stage.js';
+
 const ink = '#302337', wood = '#ac5933', gold = '#ffc456', cream = '#ffebbb', red = '#b83440', teal = '#217977';
 const sin = Math.sin, cos = Math.cos;
 const scenes = Object.fromEntries(historyScenes.map(s => [s.id, s]));
@@ -465,7 +468,76 @@ const subjects = {
   },
 };
 
+// Props are drawn in local coordinates, with the floor at zero.
+function table(x=0,y=0,w=531,h=144,c=wood) {
+  for(const d of [-1,1]) box(x+d*(w/2-36)-17,y-h,34,h,c);
+  box(x-w/2,y-h-22,w,32,c);
+  box(x-w/2+18,y-h+13,w-36,27,shade(c,-.27));
+}
+function crate(x,y,w=169,h=134,c=wood) {
+  box(x-w/2,y-h,w,h,c);
+  for(let j=1;j<5;j++) rr(x-w/2+j*w/5,y-h,4,h,0,ink);
+  for(const a of [y-h,y-17]) box(x-w/2,a,w,17,c);
+  beam([x-w/2+12,y-12],[x+w/2-12,y-h+12],13,c);
+}
+function arch(x,y,w,h,c=wood,open=ink){
+  box(x-w/2,y-h,w,h,c,w*.32);
+  box(x-w*.39,y-h*.89,w*.78,h*.89,open,w*.31);
+  box(x-w*.57,y-12,w*1.14,24,c);
+}
+function lamp(x,y,t,s=1){
+  local(x,y,s,()=>{
+    glow(0,-65,188,gold,.46+.1*sin(t*5));
+    box(-38,-106,76,100,gold,10);
+    shape([[-53,-109],[0,-155],[53,-109]],ink);
+    ell(0,-51,14,27,cream);box(-44,-12,88,15,ink);
+  });
+}
+function cloth(x,y,w,h,c,t){
+  const sway=sin(t*2+x)*13;
+  shape([[x,y],[x+w,y],[x+w+sway,y+h],[x+w*.55,y+h-12],[x+sway,y+h]],c);
+  for(let i=1;i<5;i++) line([[x+w*i/5,y+6],[x+w*i/5+sway,y+h-22]],5,shade(c,-.17));
+}
+function bottle(x,y,s=1,c=teal){
+  local(x,y,s,()=>{
+    box(-33,-97,66,96,c,16);box(-14,-138,28,43,c);box(-18,-152,36,14,wood);
+    rr(-23,-72,8,46,4,rgba(cream,.67));rr(-33,-39,66,16,2,gold);
+  });
+}
+function drops(x,y,t,len=173,c='#96dfea',w=56){
+  for(let j=0;j<12;j++){
+    const p=(t*1.25+j/12)%1;
+    ell(x+(hsh(j)-.5)*w,y+p*p*len,5,6+6*p,c);
+  }
+}
+function gear(x,y,r,a){
+  local(x,y,r/100,()=>{
+    for(let i=0;i<12;i++) local(0,0,1,()=>box(-10,-117,20,27,gold),i*TAU/12);
+    wheel(0,0,91,0);
+  },a);
+}
+function paper(x,y,w=150,h=101,a=0){
+  local(x,y,1,()=>{box(-w/2,-h,w,h,cream);oval(w*.27,-h*.24,12,12,red);},a);
+}
+function rack(x,y,w,h,c=wood) {
+  for(const d of [-1,1]) box(x+d*w/2-13,y-h,26,h,c);
+  for(let j=0;j<=3;j++) box(x-w/2-19,y-h+j*h/3-14,w+38,19,c);
+}
+const art={g,rr,ell,poly,line,curve,glow,hsh,rgba,shade,TAU,sin,cos,ink,wood,gold,cream,red,teal,
+  local,box,oval,shape,beam,wheel,jar,vat,vapor,flame,temple,castle,scales,crown,table,crate,arch,lamp,
+  cloth,bottle,drops,gear,paper,rack};
 export function historySet(id,t,o={}) {
+  if (drawings[id]) {
+    const scene=scenes[id], actor=o.actors;
+    if(o.dof) dof(o.dof);
+    stage(scene,t,o,art);
+    const x=o.x??0, y=actor?112:151;
+    put(y,()=>{
+      ell(x,y+5,actor?303:428,35,rgba(ink,.25));
+      local(x,y,actor?.86:1.09,()=>drawings[id](art,t));
+    });
+    return;
+  }
   const {setting}=scenes[id];
   if(o.dof) dof(o.dof);
   backdrop(setting,t,id);

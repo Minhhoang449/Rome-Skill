@@ -773,3 +773,9 @@ If a very sparse sound is distorted by limiting, lower its recipe `lufs` by 2–
 ```
 
 **Updating an existing project.** Projects contain copies of the engine. After installing this update into the kit, copy the changed files from the kit's `engine/tools` into the project's `tools`, and copy `engine/web/silence.js`, `engine/web/broll.js` and `engine/web/sets.js` into the project's `web` folder, preserving any project-specific edits. Then run `node "$KIT\kit.mjs" link "$P"`. New sounds built in the kit are found through that link.
+
+## Thirteen history batches
+
+Use ERA.history with the ID after the dot for actor sets, or BROLL followed by the qualified name for cutaways. Options include tod (dawn, day, dusk, night) and weather (none, rain, snow, fog). See docs/SCENE_BACKLOG.md for roles. Run node engine/tools/review_batch.mjs 01 from the kit root to reproduce a batch review.
+
+- Batch 01 — rome.waterCourt, medieval.tollGate, greece.agora, egypt.grainStore, france.palaceKitchen, ww1.fieldKitchen, victoria.streetDrain, napoleon.wagonAxle, greece.harborCrane, medieval.millGears.

@@ -747,6 +747,16 @@ export const WILDWEST = {
   },
 };
 
+export function periodCostume(era,seed=1) {
+  const [col,trim,hat] = ({
+    france:['#742955','#f6bd5c',null], victoria:['#374558','#99623e','cap'],
+    ww1:['#636543','#443127','cap'], napoleon:['#24436a','#b73539',null],
+    renaissance:['#863e37','#c18d38','cap']
+  })[era];
+  return {...C.extra(seed+59),age:'adult',top:{kind:'jacket',col,col2:trim,inner:'#fff1d3',belt:trim},
+    legs:{kind:'pants',col:era==='napoleon'?'#eee1bc':'#443a3e'},shoes:{kind:'boot',col:'#3a2930'},
+    acc:hat?[hat]:['scarf'],hat:col,scarf:trim};
+}
 export const history = (id, o = {}) => historySet(id, U, { x: 325, actors: true, ...o });
 export const GREECE = {
   citizen(seed = 1, color = '#f5dcab') {

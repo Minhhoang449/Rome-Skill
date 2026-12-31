@@ -213,9 +213,28 @@ export const ERA_CATALOG = {
   },
 };
 
-for (const { era, id, kw, description, re } of historyScenes) {
+const periods = {
+  france: ['French court', 'versailles|bourbon|louis xiv|french court',48.8,2.12],
+  ww1: ['World War I','ww1|great war|world war one|western front|somme',50.0,2.7],
+  napoleon: ['Napoleonic era','napoleon|napoleonic|waterloo|grande armee',50.68,4.41],
+  victoria: ['Victorian Britain','victoria|victorian|victorian london',51.51,-0.12],
+  renaissance: ['Renaissance','renaissance|florence|medici|gutenberg',43.77,11.25],
+};
+for(const [key,[name,words,lat,lon]] of Object.entries(periods)){
+  const options=historyScenes.filter(s=>s.era===key);
+  if(!options.length) continue;
+  const primary=options.find(s=>s.role==='N') || options[0];
+  const globe={lat,lon,label:name.toUpperCase()};
+  PLACES.unshift({...globe,era:key,zoom:4.2,re:new RegExp('\\b('+words+')\\b','i')});
+  ERA_CATALOG[key]={name,globe,grade:'film',mood:'mysterious',keywords:words.split('|'),sets:[],
+    defaultSet:primary.id,props:[],costumes:{hero:`ERA.periodCostume('${key}',1)`,
+      cast:[{role:'local',expr:`ERA.periodCostume('${key}',5)`,kw:['local','friend']}]},
+    sampleScript:`Your boots slip on the wet ground. You wake up in the ${name}. The ${primary.kw[0]} is right in front of you. A stranger calls your name. You have one hour to find your way home before the gates close.`};
+}
+for (const { era, id, kw, description, re, role } of historyScenes) {
+  if(role==='B' && ERA_CATALOG[era].defaultSet!==id) continue;
   ERA_CATALOG[era].sets.push({
     id, kw, description, re, specific: true,
-    call: (_, dof) => `ERA.history('${id}', { dof: ${dof} })`,
+    call: (tod, dof, weather='none') => `ERA.history('${id}', { tod: '${tod}', weather: '${weather}', dof: ${dof} })`,
   });
 }

@@ -1,10 +1,10 @@
 # Thư viện 200 cảnh lịch sử và thần thoại
 
-**Bản chờ duyệt · Bước 1 · Chưa triển khai đợt nào**
+**Đã duyệt · 1/13 đợt hoàn thành · 10/130 cảnh mới · QC 0 lỗi**
 
 Danh sách chính có **150 mục** gồm **130 cảnh đề xuất** và **20 cảnh đã chạy trên máy**. Phụ lục ghi riêng **50 cảnh gốc** trong Git. Nếu giữ cả 70 cảnh hiện có và làm đủ 13 đợt mới, thư viện đạt 200 cảnh. Mỗi góc máy, kiểu thời tiết hoặc phiên bản có thêm diễn viên vẫn thuộc cùng một cảnh.
 
-**Quyết định cần duyệt** gồm danh mục, thứ tự 13 đợt và 10 cảnh mở đầu. Có thể đổi thứ tự bằng mã cảnh mà không phải đổi tên cảnh.
+Ảnh ghép và báo cáo QC nằm trong thư mục .cache/batch-NN/out của từng đợt. Mã Xong là cảnh đã qua kiểm tra hình ảnh. Các tiếng động có dấu cộng vẫn là đề xuất riêng.
 
 ## Cách đọc
 
@@ -31,7 +31,7 @@ Một cảnh có thể phục vụ nhiều kênh. Cột kênh cho biết khả n
 
 | Đợt | Ưu tiên | NV / BR | 10 mã theo thứ tự thực hiện | Tiến độ |
 |---|---|---:|---|---|
-| 01 | P1 | 6 / 4 | `rome.waterCourt` · `medieval.tollGate` · `greece.agora` · `egypt.grainStore` · `france.palaceKitchen` · `ww1.fieldKitchen` · `victoria.streetDrain` · `napoleon.wagonAxle` · `greece.harborCrane` · `medieval.millGears` | 0/10 |
+| 01 | P1 | 6 / 4 | `rome.waterCourt` · `medieval.tollGate` · `greece.agora` · `egypt.grainStore` · `france.palaceKitchen` · `ww1.fieldKitchen` · `victoria.streetDrain` · `napoleon.wagonAxle` · `greece.harborCrane` · `medieval.millGears` | 10/10 |
 | 02 | P1 | 6 / 4 | `greece.symposium` · `rome.bathHall` · `victoria.lodgingHouse` · `ww2.rationQueue` · `viking.boatYard` · `renaissance.printShop` · `france.washStand` · `egypt.canalGate` · `ww1.bootMud` · `greece.stormCape` | 0/10 |
 | 03 | P1 | 6 / 4 | `medieval.forge` · `rome.insula` · `greece.shrine` · `napoleon.aidTent` · `wildwest.waterStop` · `japan.fishAuction` · `victoria.pumpHandle` · `rome.sewerMouth` · `greece.styxFerry` · `ww2.supplyDrop` | 0/10 |
 | 04 | P1 | 6 / 4 | `france.dressingRoom` · `egypt.scribeBench` · `ww1.railPlatform` · `medieval.townCourt` · `greece.delphi` · `viking.smokeHouse` · `napoleon.bridgeJam` · `renaissance.waxSeal` · `japan.fireWatch` · `greece.prometheusFire` | 0/10 |
@@ -77,7 +77,7 @@ Các hàng cùng nhóm được xếp theo đợt. Cảnh có trên máy nằm c
 
 | Mã cảnh | Mô tả hình ảnh | Loại | Kênh | Tiếng động | Ưu tiên · đợt | Trạng thái |
 |---|---|---|---|---|---|---|
-| `egypt.grainStore` | Kho lúa có thang, đấu đong và cửa xả bị kẹt | NV | 1, 2, 3, 5, 6 | `crowd_heave` `+grain_pour` | P1 · 01 | Mới |
+| `egypt.grainStore` | Kho lúa có thang, đấu đong và cửa xả bị kẹt | NV | 1, 2, 3, 5, 6 | `crowd_heave` `+grain_pour` | P1 · 01 | Xong |
 | `egypt.canalGate` | Mực nước tăng, cánh cống nâng dần giữa hai bờ đất | BR | 2, 3, 5, 6 | `river` `rope_creak` | P1 · 02 | Mới |
 | `egypt.scribeBench` | Thư lại đếm hàng, bút sậy chấm mực cạnh cuộn giấy | NV | 1, 2, 5, 6 | `quill_scratch` `paper_rustle` | P1 · 04 | Mới |
 | `egypt.quarry` | Thợ đục đá dưới mái che, nêm gỗ và dây đo trải dài | NV | 1, 2, 3, 5, 6 | `chisel_stone` `crowd_heave` | P2 · 05 | Mới |
@@ -94,8 +94,8 @@ Các hàng cùng nhóm được xếp theo đợt. Cảnh có trên máy nằm c
 
 | Mã cảnh | Mô tả hình ảnh | Loại | Kênh | Tiếng động | Ưu tiên · đợt | Trạng thái |
 |---|---|---|---|---|---|---|
-| `greece.agora` | Chợ dưới hàng cột, người mua mặc cả bên cân và giỏ ô liu | NV | 1, 3, 4, 5, 6 | `market_bustle` `coin_drop` | P1 · 01 | Mới |
-| `greece.harborCrane` | Cần trục bến cảng nâng lưới vò gốm chao sát mặt nước | BR | 1, 2, 3, 4, 5 | `rope_creak` `sea_waves` | P1 · 01 | Mới |
+| `greece.agora` | Chợ dưới hàng cột, người mua mặc cả bên cân và giỏ ô liu | NV | 1, 3, 4, 5, 6 | `market_bustle` `coin_drop` | P1 · 01 | Xong |
+| `greece.harborCrane` | Cần trục bến cảng nâng lưới vò gốm chao sát mặt nước | BR | 1, 2, 3, 4, 5 | `rope_creak` `sea_waves` | P1 · 01 | Xong |
 | `greece.symposium` | Tiệc nằm quanh bàn thấp, người rót lỡ nghiêng bình pha rượu | NV | 1, 3, 4, 5, 6 | `crowd_murmur` `gulp` | P1 · 02 | Mới |
 | `greece.stormCape` | Sóng trùm mũi đá, cột buồm gãy dạt vào bờ | BR | 2, 3, 4, 5 | `sea_waves` `thunder` | P1 · 02 | Mới |
 | `greece.shrine` | Sân đền, người dâng lễ đứng giữa bàn đá và vòng lá | NV | 1, 3, 4, 5, 6 | `torch_ignite` `wind` | P1 · 03 | Mới |
@@ -113,7 +113,7 @@ Các hàng cùng nhóm được xếp theo đợt. Cảnh có trên máy nằm c
 
 | Mã cảnh | Mô tả hình ảnh | Loại | Kênh | Tiếng động | Ưu tiên · đợt | Trạng thái |
 |---|---|---|---|---|---|---|
-| `rome.waterCourt` | Sân vòi nước công cộng, người gánh nước chen nhau bên máng | NV | 1, 3, 5, 6 | `splash` `crowd_murmur` | P1 · 01 | Mới |
+| `rome.waterCourt` | Sân vòi nước công cộng, người gánh nước chen nhau bên máng | NV | 1, 3, 5, 6 | `splash` `crowd_murmur` | P1 · 01 | Xong |
 | `rome.bathHall` | Nhà tắm có mái vòm, khăn quấn và bể nước bốc hơi | NV | 1, 3, 5, 6 | `splash` `+water_drip` | P1 · 02 | Mới |
 | `rome.insula` | Phòng thuê trên lầu, bếp than nhỏ cạnh cầu thang hẹp | NV | 1, 3, 5, 6 | `door_creak` `crowd_murmur` | P1 · 03 | Mới |
 | `rome.sewerMouth` | Dòng thải từ vòm cống gạch đổ vào sông | BR | 1, 3, 5, 6 | `river` `+water_drip` | P1 · 03 | Mới |
@@ -146,8 +146,8 @@ Các hàng cùng nhóm được xếp theo đợt. Cảnh có trên máy nằm c
 
 | Mã cảnh | Mô tả hình ảnh | Loại | Kênh | Tiếng động | Ưu tiên · đợt | Trạng thái |
 |---|---|---|---|---|---|---|
-| `medieval.tollGate` | Trạm thu phí có thanh chắn, cân hàng và túi tiền rơi | NV | 1, 2, 3, 5, 6 | `coin_drop` `horse_neigh` | P1 · 01 | Mới |
-| `medieval.millGears` | Dòng nước quay guồng, bánh răng kéo cối xay bột | BR | 1, 3, 5, 6 | `river` `+mill_gears` | P1 · 01 | Mới |
+| `medieval.tollGate` | Trạm thu phí có thanh chắn, cân hàng và túi tiền rơi | NV | 1, 2, 3, 5, 6 | `coin_drop` `horse_neigh` | P1 · 01 | Xong |
+| `medieval.millGears` | Dòng nước quay guồng, bánh răng kéo cối xay bột | BR | 1, 3, 5, 6 | `river` `+mill_gears` | P1 · 01 | Xong |
 | `medieval.forge` | Lò rèn sửa móng ngựa và giáp, bễ ép than đỏ | NV | 1, 2, 3, 5, 6 | `hammer_anvil` `fire_crackle` | P1 · 03 | Mới |
 | `medieval.townCourt` | Phòng xử địa phương, thư ký mở sổ trước nguyên đơn | NV | 1, 3, 5, 6 | `paper_rustle` `crowd_murmur` | P1 · 04 | Mới |
 | `medieval.apothecary` | Quầy bào chế, người bán giã lá và cân lọ thuốc | NV | 1, 3, 5, 6 | `+mortar_grind` `coin_drop` | P2 · 05 | Mới |
@@ -199,7 +199,7 @@ Các hàng cùng nhóm được xếp theo đợt. Cảnh có trên máy nằm c
 
 | Mã cảnh | Mô tả hình ảnh | Loại | Kênh | Tiếng động | Ưu tiên · đợt | Trạng thái |
 |---|---|---|---|---|---|---|
-| `france.palaceKitchen` | Bếp cung điện, đầu bếp xoay xiên quay cạnh nồi sôi | NV | 1, 3, 5, 6 | `fire_crackle` `+pot_bubble` | P1 · 01 | Mới |
+| `france.palaceKitchen` | Bếp cung điện, đầu bếp xoay xiên quay cạnh nồi sôi | NV | 1, 3, 5, 6 | `fire_crackle` `+pot_bubble` | P1 · 01 | Xong |
 | `france.washStand` | Cận chậu rửa, khăn gấp và bình nước có quai nghiêng đổ | BR | 1, 3, 5, 6 | `splash` `+ceramic_clink` | P1 · 02 | Mới |
 | `france.dressingRoom` | Phòng thay lễ phục, hầu cận xoay xở với nhiều lớp áo | NV | 1, 3, 5, 6 | `+cloth_rustle` `crowd_murmur` | P1 · 04 | Mới |
 | `france.perfumeBench` | Ống chưng cất nhỏ giọt vào lọ nước hoa có nút mài | BR | 1, 5, 6 | `+water_drip` `+glass_clink` | P2 · 05 | Mới |
@@ -216,7 +216,7 @@ Các hàng cùng nhóm được xếp theo đợt. Cảnh có trên máy nằm c
 
 | Mã cảnh | Mô tả hình ảnh | Loại | Kênh | Tiếng động | Ưu tiên · đợt | Trạng thái |
 |---|---|---|---|---|---|---|
-| `napoleon.wagonAxle` | Trục xe tiếp tế gãy, bánh lăn xuống dốc và bao hàng đổ | BR | 1, 2, 3, 5 | `rope_creak` `+wood_snap` | P1 · 01 | Mới |
+| `napoleon.wagonAxle` | Trục xe tiếp tế gãy, bánh lăn xuống dốc và bao hàng đổ | BR | 1, 2, 3, 5 | `rope_creak` `+wood_snap` | P1 · 01 | Xong |
 | `napoleon.aidTent` | Lều quân y, cáng trống và bàn cuộn băng vải | NV | 2, 3, 5, 6 | `heavy_breathing` `artillery_distant` | P1 · 03 | Mới |
 | `napoleon.bridgeJam` | Xe hàng kẹt trên cầu phao, hai đầu cầu nhấp nhô | BR | 1, 2, 3, 5 | `river` `rope_creak` | P1 · 04 | Mới |
 | `napoleon.bivouac` | Lính vá áo cạnh lửa trại, nồi nhỏ treo trên súng kê chéo | NV | 1, 2, 3, 5 | `campfire` `horse_neigh` | P2 · 06 | Mới |
@@ -245,7 +245,7 @@ Các hàng cùng nhóm được xếp theo đợt. Cảnh có trên máy nằm c
 
 | Mã cảnh | Mô tả hình ảnh | Loại | Kênh | Tiếng động | Ưu tiên · đợt | Trạng thái |
 |---|---|---|---|---|---|---|
-| `victoria.streetDrain` | Nước rửa đường cuốn rác qua song cống tắc | BR | 1, 3, 5, 6 | `rain` `splash` | P1 · 01 | Mới |
+| `victoria.streetDrain` | Nước rửa đường cuốn rác qua song cống tắc | BR | 1, 3, 5, 6 | `rain` `splash` | P1 · 01 | Xong |
 | `victoria.lodgingHouse` | Nhà trọ chật, người thuê giành góc giường cạnh lò sưởi | NV | 1, 3, 5, 6 | `door_creak` `fire_crackle` | P1 · 02 | Mới |
 | `victoria.pumpHandle` | Tay bơm giật từng nhịp, nước đục nhỏ vào xô | BR | 1, 3, 5, 6 | `+pump_squeak` `splash` | P1 · 03 | Mới |
 | `victoria.laundry` | Xưởng giặt, thợ quay trục ép khiến tấm khăn cuộn ngược | NV | 1, 3, 5, 6 | `splash` `+roller_creak` | P2 · 05 | Mới |
@@ -263,7 +263,7 @@ Các hàng cùng nhóm được xếp theo đợt. Cảnh có trên máy nằm c
 
 | Mã cảnh | Mô tả hình ảnh | Loại | Kênh | Tiếng động | Ưu tiên · đợt | Trạng thái |
 |---|---|---|---|---|---|---|
-| `ww1.fieldKitchen` | Bếp dã chiến, lính chìa bát trước nồi súp cạn | NV | 1, 2, 3, 5 | `crowd_murmur` `+tin_clink` | P1 · 01 | Mới |
+| `ww1.fieldKitchen` | Bếp dã chiến, lính chìa bát trước nồi súp cạn | NV | 1, 2, 3, 5 | `crowd_murmur` `+tin_clink` | P1 · 01 | Xong |
 | `ww1.bootMud` | Một chiếc ủng rỗng từ từ chìm trong hố bùn | BR | 1, 2, 3, 5 | `rain` `+mud_squelch` | P1 · 02 | Mới |
 | `ww1.railPlatform` | Sân ga tiễn quân, hành lý chất chồng cạnh toa tàu | NV | 2, 3, 5, 6 | `+steam_whistle` `crowd_murmur` | P1 · 04 | Mới |
 | `ww1.messageWire` | Dây liên lạc đứt bên vũng nước, đầu dây đung đưa | BR | 2, 3, 5 | `artillery_distant` `wind` | P2 · 05 | Mới |

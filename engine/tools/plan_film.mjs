@@ -331,10 +331,11 @@ const BROLL_RULES = {
   ],
 };
 
-for (const { era, id, re } of [...historyScenes].reverse()) {
+for (const { era, id, re, role } of [...historyScenes].reverse()) {
+  if(role==='N') continue;
   (BROLL_RULES[era] ??= []).unshift({
     re, preset: 'horizonHold', specific: true,
-    call: (_, weather, dof) => `BROLL.${era}.${id}({ dof: ${dof} })`,
+    call: (tod, weather, dof) => `BROLL.${era}.${id}({ tod: '${tod}', weather: '${weather}', dof: ${dof} })`,
   });
 }
 
@@ -465,7 +466,7 @@ for (let i = 0; i < beats.length; i++) {
       const castX = sizeCycle === 'close' ? 560 : 170;
       lines.push(`{ const a = ${tExpr};`);
       lines.push(`  cshot(a, nextPreset('${sizeCycle}', 0, 165), ({ dof }) => {`);
-      lines.push(`    ${setObj.call(tod, 'dof')};`);
+      lines.push(`    ${setObj.call(tod, 'dof', weather)};`);
       propsPicked.forEach((pr, pi) => {
         const px = pi === 0 ? -520 : 540;
         lines.push(`    ${pr.call(px, 145)};`);

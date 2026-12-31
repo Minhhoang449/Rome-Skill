@@ -1836,8 +1836,8 @@ for (const [lib, object, surface] of [
   lib.insert = (o = {}) => objectInsert({ object, surface, ...o });
 }
 
-const greece = {};
-const libraries = { ww2, rome, egypt, medieval, viking, japan, wildwest, greece };
+const greece = {}, france = {}, ww1 = {}, napoleon = {}, victoria = {}, renaissance = {};
+const libraries = { ww2, rome, egypt, medieval, viking, japan, wildwest, greece, france, ww1, napoleon, victoria, renaissance };
 for (const { era, id } of historyScenes) {
   libraries[era][id] = (o = {}) => {
     markBroll(era + '.' + id);
@@ -1845,7 +1845,7 @@ for (const { era, id } of historyScenes) {
     if (o.location) locationCard(o.location, o.sub || '');
   };
 }
-export { ww2, rome, egypt, medieval, viking, japan, wildwest, greece };
+export { ww2, rome, egypt, medieval, viking, japan, wildwest, greece, france, ww1, napoleon, victoria, renaissance };
 
 // Documentary silent-beat visuals (see silence.js).
 export { silenceBeat, bomberSilence, firefightSilence, stoneDragSilence, visualForSfx, silenceShakes, SILENCE_VISUALS } from './silence.js';

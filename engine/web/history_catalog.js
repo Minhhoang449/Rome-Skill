@@ -1,3 +1,4 @@
+import { entries } from './collection_catalog.js';
 // One source for character sets, B-roll selection and scene descriptions.
 export const historyScenes = [
   ["medieval","pillory","pillory|stocks|strange law|rotten tomatoes","Pillory and flying tomatoes","town"],
@@ -22,3 +23,8 @@ export const historyScenes = [
 ].map(([era, id, words, description, setting]) => ({
   era, id, kw: words.split('|'), description, setting, re: new RegExp('\\b(?:' + words + ')\\b', 'i'),
 }));
+for(const [batch,era,id,role,setting,words,description] of entries) {
+  const kw=words.split('|');
+  historyScenes.push({batch,era,id,role,setting,kw,description,
+    re:new RegExp('\\b(?:'+words+')\\b','i')});
+}
