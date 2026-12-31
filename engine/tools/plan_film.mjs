@@ -8,6 +8,7 @@ function execFileSyncSafe(cmd, args) { const r = plannerSpawnSync(cmd, args, { m
 import path from 'path';
 import { ERA_CATALOG, PLACES } from './era_catalog.mjs';
 import { historyScenes } from '../web/history_catalog.js';
+import { rooms } from '../web/room_layouts.js';
 
 const args = process.argv.slice(2);
 const P = path.resolve(args[0] || '.');
@@ -462,10 +463,13 @@ for (let i = 0; i < beats.length; i++) {
       charRun++;
       brollRun = 0;
       const sizeCycle = i === 0 ? 'wide' : (i % 3 === 1 ? 'medium' : i % 3 === 2 ? 'close' : 'wide');
-      const heroX = sizeCycle === 'close' ? 0 : -170;
+      const room = rooms[setObj.id];
+      const heroX = sizeCycle === 'close' ? 0 : room?.actorX ?? -170;
+      const cameraX = sizeCycle === 'wide' ? room?.cameraX ?? 0 : 0;
+      const cameraY = sizeCycle === 'wide' && room ? room.cameraY + 60 : 165;
       const castX = sizeCycle === 'close' ? 560 : 170;
       lines.push(`{ const a = ${tExpr};`);
-      lines.push(`  cshot(a, nextPreset('${sizeCycle}', 0, 165), ({ dof }) => {`);
+      lines.push(`  cshot(a, nextPreset('${sizeCycle}', ${cameraX}, ${cameraY}), ({ dof }) => {`);
       lines.push(`    ${setObj.call(tod, 'dof', weather)};`);
       propsPicked.forEach((pr, pi) => {
         const px = pi === 0 ? -520 : 540;

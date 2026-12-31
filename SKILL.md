@@ -811,3 +811,4 @@ See docs/SCENE_BACKLOG.md and docs/SCENE_BACKLOG_01-13.md. Run node engine/tools
 - Use four-engine glass-nose bombers in WW2 formations.
 - Redraw the dummy airfield aircraft with a plywood fuselage and tail.
 - Recede timber arches into the WW1 listening tunnel and add a geophone.
+- Vary interior materials, windows, floors and staging across 18 sets.

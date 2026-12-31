@@ -1,3 +1,4 @@
+import { rooms } from './room_layouts.js';
 import { g, P, vgrad, glow, back, front, ell, rr, line, poly, hsh, rgba, shade } from './core.js';
 
 const palettes={
@@ -20,6 +21,108 @@ function weatherPass(weather,t) {
   }
 }
 
+function drawInterior(room,art,t,seed) {
+  const {x,y,width:w,height:h,material,wall}=room;
+  const {box,beam,ink,wood,cream,gold,shape,cloth,oval,flame}=art;
+  const trim=shade(wall,-.42);
+  const metal=['steel','port'].includes(material);
+  const stone=['brick','arcade','tile','gallery','fresco'].includes(material);
+  const cave=['lava','underworld'].includes(material);
+  const drapes=['velvet','silk','gallery'].includes(material);
+  g.save();
+  g.beginPath();
+  g.rect(-3000,-1600,6000,2000);
+  g.rect(x,y,w,h);
+  g.clip('evenodd');
+  rr(-3000,-1600,6000,2000,0,wall);
+  if(cave){
+    for(let j=0;j<80;j++){
+      const a=hsh(j+seed)*2860-1430,b=-hsh(j+7)*752;
+      ell(a,b,149,91,shade(wall,hsh(j)*.27-.22));
+    }
+  } else if(stone){
+    const size=material==='brick'?62:114;
+    for(let j=0;j<14;j++){
+      const top=-j*size;
+      rr(-1800,top,3600,5,0,trim);
+      for(let k=-9;k<=9;k++) rr((2*k+j%2)*size,top,5,size,0,trim);
+    }
+  } else if(material==='logs'||material==='roost'||material==='rafters'){
+    for(let j=0;j<12;j++) art.planks(-1660,-j*87,3320,86,1,shade(wall,.04*(j%3)));
+  } else {
+    const pitch=material==='bamboo'?42:metal?147:224;
+    for(let a=-1590;a<1600;a+=pitch){
+      rr(a,-1240,12,1450,0,trim);
+      rr(a+12,-1240,6,1450,0,rgba(cream,.19));
+      if(metal) for(let b=-620;b<40;b+=89) ell(a+6,b,5,5,cream);
+    }
+  }
+  box(-1740,-68,3480,108,trim);
+  if(material==='fresco'||material==='salon'||material==='tile'){
+    box(-1700,-187,3400,108,material==='fresco'?'#9a3928':trim);
+    for(let a=-1500;a<1500;a+=118) shape([[a,-171],[a+42,-134],[a,-94],[a-42,-134]],cream);
+  }
+  if(['timber','steel','rafters','roost','logs'].includes(material)){
+    for(const d of [-1,1]){
+      beam([d*682,53],[d*682,-693],51,trim);
+      beam([d*682,-94],[d*342,-524],32,trim);
+    }
+  }
+  g.restore();
+  const frame=metal?ink:stone?cream:wood;
+  if(cave){
+    const light=material==='lava'?'#ff6b25':'#51b6be';
+    rr(x,y,w,h,0,trim);
+    glow(x+w/2,y+h*.7,w*.8,light,.8);
+    for(let j=0;j<9;j++){
+      const a=x+j*w/9;
+      shape([[a,y],[a+w/9,y],[a+w/18,y+41+117*hsh(j)]],wall);
+      if(material==='lava') flame(a,y+h,.86,t+j);
+      else beam([a,y],[a,y+h],12,ink);
+    }
+    if(material==='underworld') art.vapor(x+w/2,y+h,t,light);
+    return;
+  }
+  for(const a of [x,x+w]) box(a-13,y-21,26,h+42,frame);
+  for(const b of [y,y+h]) box(x-33,b-12,w+66,25,frame);
+  const pitch=material==='shoji'?75:material==='port'?w/2:128;
+  for(let a=x+pitch;a<x+w-20;a+=pitch) rr(a,y,10,h,0,trim);
+  if(material==='shoji'||metal||material==='tile'||material==='roost'){
+    for(let b=y+86;b<y+h-18;b+=86) rr(x,b,w,9,0,trim);
+  }
+  if(material==='arcade'||material==='gallery'){
+    for(let a=-785;a<=915;a+=503){
+      box(a,-778,73,816,cream);
+      for(const b of [-502,-468,-43]) box(a-17,b,107,26,gold);
+    }
+  }
+  if(drapes){
+    for(const a of [x-62,x+w-39]){
+      cloth(a,y-81,111,h+113,material==='silk'?'#b52c47':trim,t);
+      box(a-6,y+h*.62,124,23,gold);
+    }
+  }
+  if(material==='timber'||material==='bamboo'){
+    for(let j=0;j<5;j++)art.leaves(-661+j*102,-491+33*Math.sin(j),.37,t+j);
+  }
+  if(material==='salon'){
+    for(let j=0;j<8;j++)box(-702,-403+35*j,64,35,j%2?cream:'#b83f39');
+  }
+  if(material==='roost'){
+    for(let j=0;j<3;j++) {
+      const a=x+62+j*147;
+      oval(a,y+h-38,47,32,'#9aafbe');
+      oval(a+31,y+h-71,23,24,'#495368');
+      ell(a+38,y+h-75,4,4,cream);
+      shape([[a+51,y+h-79],[a+75,y+h-68],[a+51,y+h-62]],gold);
+    }
+  }
+  if(material==='port'){
+    poly([[x,y],[x+w,y+h*.28],[x+w,y+h*.76],[x,y+h]],rgba(cream,.45));
+    art.wheel(-683,-288,91,t*.5);
+  }
+}
+
 // A window carries the time and weather through interior shots.
 export function stage(scene,t,o,art){
   const {box,shape,beam,temple,castle,ink,gold,cream,wood,teal,red,flame}=art;
@@ -32,12 +135,15 @@ export function stage(scene,t,o,art){
     styx:'#365771',town:'#cf9565',cloud:'#cea4db',polis:'#dfac77',stone:'#90888a',cellar:'#544544',
     cave:'#614a57',snow:'#b6cfda',desert:'#d4874d',garden:'#85934c'})[kind]||
     (indoor?'#a36a46':water?'#347f97':'#ad8c56');
-  const floor=snow&&!indoor&&!water?'#c9dce5':shade(base,night?-.46:wet?-.24:0);
   const seed=scene.id.split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+  const room=rooms[scene.id];
+  const surface=room?.floor ?? (indoor?shade(base,(seed%7-3)*.045):base);
+  const floor=snow&&!indoor&&!water?'#c9dce5':shade(surface,night?-.46:wet?-.24:0);
   back(()=>{
     P.rr(-3000,-1800,6000,3000,0);vgrad(-735,80,sky,haze);
     if(night) for(let i=0;i<52;i++) ell(hsh(i)*3100-1550,-hsh(i*4)*770,2,2,cream);
-    const x=indoor?-530:seed%2?-595:550,y=indoor?-318:o.tod==='day'?-483:-301;
+    const x=room?room.x+room.width*.42:indoor?-530:seed%2?-595:550;
+    const y=room?room.y+room.height*.46:indoor?-318:o.tod==='day'?-483:-301;
     glow(x,y,250,sun,.57);ell(x,y,67,67,sun);
     if(night) ell(x+22,y-21,54,54,sky);
     for(let i=-5;i<=5;i++){
@@ -76,11 +182,15 @@ export function stage(scene,t,o,art){
         beam([x*.95,-435],[x*.56,-674],55);
       }
       art.lamp(-607,14,t,.78);
+    } else if(room){
+      drawInterior(room,art,t,seed);
     } else if(indoor){
-      const wall=({palace:'#753451',tent:'#776345',stone:'#856d61',home:'#ad7653',shop:'#6c4941',court:'#9d6140',lab:'#395353',cabin:'#704534'})[kind]||'#4c4145';
+      const paint=({palace:'#753451',tent:'#776345',stone:'#856d61',home:'#ad7653',shop:'#6c4941',court:'#9d6140',lab:'#395353',cabin:'#704534'})[kind]||'#4c4145';
+      const wall=shade(paint,(seed%9-4)*.045);
+      const pitch=65+seed%44;
       for(const [x,w] of [[-3000,2380],[-218,3218]]){
         rr(x,-1500,w,1850,0,wall);
-        for(let i=0;i<10;i++) rr(x,-660+i*83,w,5,0,rgba(ink,.32));
+        for(let i=0;i<14;i++) rr(x,-660+i*pitch,w,5,0,rgba(ink,.32));
       }
       for(const y of [-1470,-91]) rr(-622,y,408,y< -100?971:375,0,wall);
       for(const x of [-624,-215]) box(x-14,-535,28,483,wood);
@@ -125,7 +235,7 @@ export function stage(scene,t,o,art){
         for(let j=0;j<3;j++) poly([[x-94+j*17,62-j*h*.26],[x,-h*.52-j*h*.26],[x+94-j*17,62-j*h*.26]],j%2?'#286058':'#345050');
       }
     }
-    if(scene.batch>=14 && scene.id!=='listeningTunnel'){
+    if(scene.batch>=14 && scene.id!=='listeningTunnel' && !room){
       // Secondary action at the edges, away from the actor and the main prop.
       if(indoor){
         const drape=kind==='palace'||kind==='court';
@@ -160,7 +270,13 @@ export function stage(scene,t,o,art){
   },{par:.88});
   back(()=>{
     P.rr(-3000,38,6000,1330,0);vgrad(38,593,floor,shade(floor,-.42));
-    if(indoor||kind==='polis'){
+    if(room && ['shoji','bamboo','logs','roost','rafters','timber','velvet'].includes(room.material)){
+      const pitch=room.material==='shoji'||room.material==='bamboo'?315:115;
+      for(let i=-17;i<=17;i++)line([[i*pitch,38],[i*pitch*3,708]],6,rgba(ink,.46));
+      for(const y of [122,291,604])line([[-2600,y],[2600,y]],5,rgba(ink,.35));
+    } else if(room && ['underworld','lava'].includes(room.material)){
+      for(let i=-8;i<9;i++)ell(i*134,48+hsh(i)*27,106,41,shade(floor,-.28));
+    } else if(indoor||kind==='polis'){
       for(let i=-12;i<=12;i++) line([[i*97,38],[i*384,805]],4,rgba(ink,.34));
       for(const y of [84,160,261,398,593]) line([[-3000,y],[3000,y]],5,rgba(ink,.36));
     }
@@ -197,7 +313,10 @@ export function stage(scene,t,o,art){
       if(wet)art.drops(-534,-386,t,383);
       if(snow||o.weather==='fog')rr(-3000,-1400,6000,3000,0,snow?'#adcdee21':'#e2ded52b');
     } else if(indoor){
-      g.save();g.beginPath();g.rect(-610,-494,379,390);g.clip();
+      g.save();g.beginPath();
+      if(room)g.rect(room.x,room.y,room.width,room.height);
+      else g.rect(-610,-494,379,390);
+      g.clip();
       weatherPass(o.weather,t);g.restore();
     } else weatherPass(o.weather,t);
   },{par:indoor?.88:1.25,blur:0});

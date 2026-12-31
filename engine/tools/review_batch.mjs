@@ -4,6 +4,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {ERA_CATALOG} from './era_catalog.mjs';
 import {historyScenes} from '../web/history_catalog.js';
+import {rooms} from '../web/room_layouts.js';
 import {createHash} from 'node:crypto';
 
 const batch=Number(process.argv[2]);
@@ -37,9 +38,10 @@ function film(matrix){
     const opts=matrix?
       "const n=Math.round((u-"+index*2+")*30)%16; const tod="+JSON.stringify(times)+"[Math.floor(n/4)], weather="+JSON.stringify(weather)+"[n%4];":
       "const tod='"+times[[0,1,0,2,3,0,2,1,0,0][idx]]+"', weather='"+(['streetDrain','bootMud','stormCape','floodBridge','messageWire'].includes(s.id)?'rain':['frozenRoad','frozenKeel','frostHammer'].includes(s.id)?'snow':'none')+"';";
-    const call=actor?"ERA.history('"+s.id+"',{tod,weather,dof}); actor("+ERA_CATALOG[s.era].costumes.hero+",-184,165,{view:0.42,expr:'wow',armR:'show'});":
+    const room=rooms[s.id];
+    const call=actor?"ERA.history('"+s.id+"',{tod,weather,dof}); actor("+ERA_CATALOG[s.era].costumes.hero+","+(room?.actorX??-184)+",165,{view:0.42,expr:'wow',armR:'show'});":
       "BROLL."+s.era+"."+s.id+"({tod,weather,dof});";
-    const camera=batch<14?'horizonHold(0,-60)':actor?
+    const camera=room?`horizonHold(${room.cameraX},${room.cameraY},{z0:1.08,z1:1.25,dx:110})`:batch<14?'horizonHold(0,-60)':actor?
       'horizonHold(0,-60,{z0:1.08,z1:1.25,dx:110})':
       'horizonHold(0,-60,{z0:1.22,z1:1.43,dx:94})';
     return 'cshot('+index*2+', '+camera+',({u,dof})=>{ '+opts+' '+call+' });';
