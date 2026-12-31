@@ -840,3 +840,4 @@ Use [silence: 5 visual=desert_axle] or BROLL.action with a catalog ID. See docs/
 - 05 · counterweight_misfire, gate_ram, joust_splinters, longbow_stakes, ladder_push, quarantine_rope, thatch_bucket, desert_crusade, mill_runaway, drawbridge_cart
 - 06 · yabusame_targets, nagashino_screen, keep_embers, fleet_typhoon, moon_rooftops, rice_dike, palanquin_bend, fire_hooks, cormorant_boats, kite_tangle
 - 07 · atlantic_reefing, gunport_recoil, square_bonfire, dome_keystone, drydock_launch, mirror_signal, bell_cast, canal_lock, fountain_start, reef_sounding
+- 08 · bastille_chains, pike_march, paving_barricade, flight_checkpoint, bread_stampede, versailles_mud, statue_topple, wig_gust, carriage_splash, semaphore_arms

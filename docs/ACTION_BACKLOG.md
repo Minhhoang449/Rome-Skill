@@ -162,7 +162,7 @@ Một cảnh có thể dùng cho nhiều kênh. Với thần thoại, cột th�
 
 <a id="action-08"></a>
 
-## 08 · Pháp và Cách mạng
+## 08 · ✅ Pháp và Cách mạng
 
 | ID | Thời kỳ | Chuyển động | Camera | SFX | Kênh |
 |---|---|---|---|---|---|

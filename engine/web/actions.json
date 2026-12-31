@@ -92,5 +92,15 @@
   {"id":"bell_cast","batch":7,"era":"renaissance","tod":"dusk","weather":"none","camera":"push","match":"casting a bell|bell cast","sfx":[["fire_crackle",0],["hammer_anvil",2.3]],"preview":2.5,"keys":[]},
   {"id":"canal_lock","batch":7,"era":"renaissance","tod":"dawn","weather":"none","camera":"push","match":"canal lock|canal lock","sfx":[["river",0],["chains",1.2]],"preview":2.5,"keys":[]},
   {"id":"fountain_start","batch":7,"era":"renaissance","tod":"day","weather":"none","camera":"pan","match":"palace fountain|fountain start","sfx":[["splash",0],["crowd_murmur",1.2]],"preview":2.5,"keys":[]},
-  {"id":"reef_sounding","batch":7,"era":"renaissance","tod":"day","weather":"none","camera":"follow","match":"lead line|reef sounding","sfx":[["rope_creak",0],["splash",1.2],["sea_waves",2.4]],"preview":2.5,"keys":[]}
+  {"id":"reef_sounding","batch":7,"era":"renaissance","tod":"day","weather":"none","camera":"follow","match":"lead line|reef sounding","sfx":[["rope_creak",0],["splash",1.2],["sea_waves",2.4]],"preview":2.5,"keys":[]},
+  {"id":"bastille_chains","batch":8,"era":"france","tod":"dusk","weather":"none","camera":"push","match":"bastille|bastille chains","sfx":[["chains",0],["crowd_battle_cry",1.2]],"preview":2.84,"keys":[]},
+  {"id":"pike_march","batch":8,"era":"france","tod":"day","weather":"none","camera":"pan","match":"pitchfork march|pike march","sfx":[["crowd_murmur",0],["footsteps_march",1.2]],"preview":2.5,"keys":[]},
+  {"id":"paving_barricade","batch":8,"era":"france","tod":"dusk","weather":"none","camera":"follow","match":"paving stones|paving barricade","sfx":[["stone_drag",0],["crowd_heave",1.2]],"preview":2.5,"keys":[]},
+  {"id":"flight_checkpoint","batch":8,"era":"france","tod":"night","weather":"none","camera":"follow","match":"royal escape|flight checkpoint","sfx":[["horse_gallop",0],["horse_neigh",2.15]],"preview":2.5,"keys":[]},
+  {"id":"bread_stampede","batch":8,"era":"france","tod":"dawn","weather":"none","camera":"pan","match":"bread riot|bread stampede","sfx":[["market_bustle",0],["crowd_murmur",1.2]],"preview":2.5,"keys":[]},
+  {"id":"versailles_mud","batch":8,"era":"france","tod":"dusk","weather":"rain","camera":"pan","match":"march on versailles|versailles mud","sfx":[["rain",0],["crowd_heave",1.2],["chains",2.4]],"preview":2.5,"keys":[]},
+  {"id":"statue_topple","batch":8,"era":"france","tod":"dawn","weather":"none","camera":"push","match":"royal statue|statue topple","sfx":[["rope_creak",0],["stone_drag",1],["wood_impact",3]],"preview":2.21,"keys":[]},
+  {"id":"wig_gust","batch":8,"era":"france","tod":"day","weather":"none","camera":"follow","match":"powdered wigs|wig gust","sfx":[["wind",0],["footsteps_march",1.2]],"preview":2.5,"keys":[]},
+  {"id":"carriage_splash","batch":8,"era":"france","tod":"day","weather":"none","camera":"pan","match":"mud splash|carriage splash","sfx":[["horse_gallop",0],["splash",2.28]],"preview":2.83,"keys":[]},
+  {"id":"semaphore_arms","batch":8,"era":"france","tod":"dawn","weather":"fog","camera":"pan","match":"optical telegraph|semaphore arms","sfx":[["wind",0],["wood_creak",1.2]],"preview":2.5,"keys":[]}
 ]
