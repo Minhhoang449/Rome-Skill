@@ -339,3 +339,4 @@ Xem docs/SCENE_BACKLOG.md và bản lưu docs/SCENE_BACKLOG_01-13.md. Chạy nod
 - Máy bay giả có thân ghép ván, cánh đuôi đứng và cánh quạt gỗ.
 - Hầm nghe WW1 có vòm chống gỗ theo phối cảnh và thiết bị nghe địa chấn.
 - 18 nội thất có bố cục riêng trong room_layouts.js dùng chung cho bản dựng và ảnh duyệt.
+- Bổ sung đạo cụ cho prometheusFire, meadHallFire và ww1.bootMud.

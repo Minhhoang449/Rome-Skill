@@ -1687,6 +1687,37 @@ const viking = {
     markBroll('viking.meadHallFire');
     periodDetail('guard', U);
     objectInsert({ object: 'sword', surface: 'wood', flicker: true, ...o });
+    put(125, () => {
+      // A stave-built drinking cup with iron hoops and a brass handle.
+      g.save();
+      g.translate(384,-169);
+      g.rotate(.16);
+      ell(24,107,145,28,'#382322');
+      for (const width of [35,18]) curve([61,-56],[193,-48],[70,61],width,width===35?'#251d24':'#c3914a');
+      rr(-78,-83,156,183,18,'#a85f33');
+      for(let x=-61;x<78;x+=31) line([[x,-74],[x,89]],5,'#693821');
+      for(const y of [-53,58]){
+        rr(-83,y,166,22,5,'#43434a');
+        for(let x=-63;x<=63;x+=42) ell(x,y+10,5,5,'#d7ae68');
+      }
+      ell(0,-82,81,32,'#e4ad55');
+      ell(0,-82,69,22,'#562e20');
+      ell(0,-77,61,15,'#e08d21');
+      for(let j=0;j<7;j++) ell(48*Math.sin(j+U*.4),-78+7*Math.cos(j),8,5,'#ffe7ac');
+      g.restore();
+      glow(-464,-215,207,'#ff9134',.41+.08*Math.sin(U*11));
+      for(let i=-2;i<=2;i++){
+        const x=-471+i*31;
+        const height=130-22*Math.abs(i)+23*Math.sin(U*8+i);
+        poly([[x-37,-115],[x+13*Math.sin(U*9+i),-115-height],[x+32,-115]],'#e85921');
+        ell(x,-136,20,height*.31,'#ffc438');
+      }
+      ell(-473,-44,131,25,'#43251f');
+      for(const x of [-544,-413]) rr(x,-83,19,41,6,'#29242d');
+      poly([[-589,-119],[-356,-119],[-397,-63],[-547,-63]],'#37313a');
+      rr(-599,-128,253,19,8,'#86736b');
+      for(let x=-541;x<-384;x+=34) ell(x,-95,7,12,'#ffab38');
+    });
   },
 };
 

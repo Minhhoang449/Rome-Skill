@@ -54,7 +54,17 @@ export const batch04 = {
     for(let j=0;j<3;j++)vapor(295+j*87,-102,t+j,'#463745');
   },
 
-  prometheusFire({ sin, gold, oval, beam, flame, drops }, t) {
+  prometheusFire({ sin, gold, oval, beam, flame, drops, box, jar, ink, cream, line }, t) {
+    // Broken fluted column and a black-figure vessel beside the first hearth.
+    box(217,-45,220,64,cream);
+    box(244,-281,163,236,cream);
+    for (let x=270;x<404;x+=36) line([[x,-262],[x,-61]],13,'#bc8c65');
+    box(222,-311,206,42,cream);
+    jar(-328,15,1.42,'#bf592e');
+    for (const y of [-138,-77]) box(-386,y,116,13,ink);
+    for (const x of [-364,-329,-294]) {
+      line([[x,-91],[x,-119],[x+20,-119],[x+20,-99],[x+10,-99]],7,ink);
+    }
     for(let j=-2;j<=2;j++)oval(j*87,-18+13*sin(j),62,33,'#625564');
     for(const d of [-1,1])beam([-188,d*28-63],[141,-71-d*43],33);
     beam([-421,-391],[-36,-137],28,'#7c9636');flame(-15,-93,1.52+.5*sin(t*3),t);drops(-27,-271,t,154,gold,164);
