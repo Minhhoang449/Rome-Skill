@@ -145,7 +145,7 @@ Một cảnh có thể dùng cho nhiều kênh. Với thần thoại, cột th�
 
 <a id="action-07"></a>
 
-## 07 · Phục Hưng và Khám phá
+## 07 · ✅ Phục Hưng và Khám phá
 
 | ID | Thời kỳ | Chuyển động | Camera | SFX | Kênh |
 |---|---|---|---|---|---|

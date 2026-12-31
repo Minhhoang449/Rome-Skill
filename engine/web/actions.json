@@ -82,5 +82,15 @@
   {"id":"palanquin_bend","batch":6,"era":"japan","tod":"dawn","weather":"none","camera":"follow","match":"palanquin|palanquin bend","sfx":[["footsteps_march",0],["crowd_murmur",1.2]],"preview":2.5,"keys":[]},
   {"id":"fire_hooks","batch":6,"era":"japan","tod":"dusk","weather":"none","camera":"pan","match":"fire hooks|fire hooks","sfx":[["crowd_heave",0],["fire_crackle",1.2]],"preview":2.5,"keys":[]},
   {"id":"cormorant_boats","batch":6,"era":"japan","tod":"night","weather":"none","camera":"follow","match":"cormorant fishing|cormorant boats","sfx":[["oars",0],["splash",1.2],["torch_ignite",2.4]],"preview":2.5,"keys":[]},
-  {"id":"kite_tangle","batch":6,"era":"japan","tod":"day","weather":"none","camera":"push","match":"kite festival|kite tangle","sfx":[["wind",0],["rope_creak",1.2],["crowd_cheer",2.4]],"preview":2.5,"keys":[]}
+  {"id":"kite_tangle","batch":6,"era":"japan","tod":"day","weather":"none","camera":"push","match":"kite festival|kite tangle","sfx":[["wind",0],["rope_creak",1.2],["crowd_cheer",2.4]],"preview":2.5,"keys":[]},
+  {"id":"atlantic_reefing","batch":7,"era":"renaissance","tod":"dusk","weather":"storm","camera":"follow","match":"atlantic crossing|atlantic reefing","sfx":[["wind",0],["thunder",2.1],["rope_creak",1.3]],"preview":2.5,"keys":[]},
+  {"id":"gunport_recoil","batch":7,"era":"renaissance","tod":"dusk","weather":"none","camera":"pan","match":"gun deck|gunport recoil","sfx":[["cannon_ship",1.9],["rope_creak",0.7]],"preview":2.21,"keys":[]},
+  {"id":"square_bonfire","batch":7,"era":"renaissance","tod":"night","weather":"none","camera":"follow","match":"bonfire of the vanities|square bonfire","sfx":[["fire_crackle",0],["paper_rustle",1.2],["crowd_murmur",2.4]],"preview":2.5,"keys":[]},
+  {"id":"dome_keystone","batch":7,"era":"renaissance","tod":"dawn","weather":"none","camera":"follow","match":"cathedral dome|dome keystone","sfx":[["rope_creak",0],["chisel_stone",1.2]],"preview":2.5,"keys":[]},
+  {"id":"drydock_launch","batch":7,"era":"renaissance","tod":"day","weather":"none","camera":"pan","match":"ship launch|drydock launch","sfx":[["wood_impact",1],["splash",2.55],["crowd_cheer",3]],"preview":2.94,"keys":[]},
+  {"id":"mirror_signal","batch":7,"era":"renaissance","tod":"dawn","weather":"none","camera":"pan","match":"signal mirror|mirror signal","sfx":[["wind",0],["sea_waves",1.2]],"preview":2.5,"keys":[]},
+  {"id":"bell_cast","batch":7,"era":"renaissance","tod":"dusk","weather":"none","camera":"push","match":"casting a bell|bell cast","sfx":[["fire_crackle",0],["hammer_anvil",2.3]],"preview":2.5,"keys":[]},
+  {"id":"canal_lock","batch":7,"era":"renaissance","tod":"dawn","weather":"none","camera":"push","match":"canal lock|canal lock","sfx":[["river",0],["chains",1.2]],"preview":2.5,"keys":[]},
+  {"id":"fountain_start","batch":7,"era":"renaissance","tod":"day","weather":"none","camera":"pan","match":"palace fountain|fountain start","sfx":[["splash",0],["crowd_murmur",1.2]],"preview":2.5,"keys":[]},
+  {"id":"reef_sounding","batch":7,"era":"renaissance","tod":"day","weather":"none","camera":"follow","match":"lead line|reef sounding","sfx":[["rope_creak",0],["splash",1.2],["sea_waves",2.4]],"preview":2.5,"keys":[]}
 ]
