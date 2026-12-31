@@ -9,8 +9,9 @@ import {batch06} from './batch06.js';
 import {batch07} from './batch07.js';
 import {batch08} from './batch08.js';
 import {batch09} from './batch09.js';
+import {batch10} from './batch10.js';
 
-const library={...batch01,...batch02,...batch03,...batch04,...batch05,...batch06,...batch07,...batch08,...batch09};
+const library={...batch01,...batch02,...batch03,...batch04,...batch05,...batch06,...batch07,...batch08,...batch09,...batch10};
 export function libraryAction(action,options){
   const {id}=action;
   const {kind,draw}=library[id];

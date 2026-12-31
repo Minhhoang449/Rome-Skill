@@ -112,5 +112,15 @@
   {"id":"powder_rain","batch":9,"era":"napoleon","tod":"day","weather":"rain","camera":"push","match":"wet powder|powder rain","sfx":[["rain",0],["torch_ignite",1.2]],"preview":2.5,"keys":[]},
   {"id":"courier_swap","batch":9,"era":"napoleon","tod":"day","weather":"none","camera":"pan","match":"dispatch rider|courier swap","sfx":[["horse_neigh",0],["horse_gallop",1.2]],"preview":2.5,"keys":[]},
   {"id":"eagle_recovery","batch":9,"era":"napoleon","tod":"dusk","weather":"fog","camera":"follow","match":"rally standard|eagle recovery","sfx":[["footsteps_march",0],["crowd_battle_cry",1.2]],"preview":2.5,"keys":[]},
-  {"id":"field_kitchen","batch":9,"era":"napoleon","tod":"dawn","weather":"none","camera":"follow","match":"field kitchen|field kitchen","sfx":[["wood_creak",0],["splash",1.2],["crowd_murmur",2.4]],"preview":2.5,"keys":[]}
+  {"id":"field_kitchen","batch":9,"era":"napoleon","tod":"dawn","weather":"none","camera":"follow","match":"field kitchen|field kitchen","sfx":[["wood_creak",0],["splash",1.2],["crowd_murmur",2.4]],"preview":2.5,"keys":[]},
+  {"id":"coach_luggage","batch":10,"era":"wildwest","tod":"dusk","weather":"none","camera":"follow","match":"stagecoach luggage|coach luggage","sfx":[["horse_gallop",0],["wood_impact",3]],"preview":2.5,"keys":[]},
+  {"id":"train_robbery","batch":10,"era":"wildwest","tod":"dawn","weather":"none","camera":"pan","match":"train robbery|train robbery","sfx":[["train_chuff",0],["horse_gallop",0]],"preview":2.5,"keys":[]},
+  {"id":"cattle_split","batch":10,"era":"wildwest","tod":"day","weather":"none","camera":"push","match":"cattle stampede|cattle split","sfx":[["stampede",0],["wood_impact",2.24]],"preview":2.5,"keys":[]},
+  {"id":"high_noon","batch":10,"era":"wildwest","tod":"day","weather":"none","camera":"pan","match":"high noon|high noon","sfx":[["rifle_volley",2.3],["door_creak",2.6]],"preview":2.56,"keys":[]},
+  {"id":"dust_devil","batch":10,"era":"wildwest","tod":"day","weather":"none","camera":"follow","match":"dust devil|dust devil","sfx":[["sand_wind",0],["horse_neigh",1.2]],"preview":2.5,"keys":[]},
+  {"id":"gold_rush","batch":10,"era":"wildwest","tod":"dawn","weather":"none","camera":"pan","match":"gold rush|gold rush","sfx":[["river",0],["crowd_murmur",1.2],["coin_drop",2.4]],"preview":2.5,"keys":[]},
+  {"id":"rope_bridge","batch":10,"era":"wildwest","tod":"dusk","weather":"none","camera":"push","match":"canyon bridge|rope bridge","sfx":[["rope_creak",0],["wind",1.2]],"preview":2.5,"keys":[]},
+  {"id":"water_tower","batch":10,"era":"wildwest","tod":"day","weather":"none","camera":"pan","match":"water tower|water tower","sfx":[["train_chuff",0],["splash",2.37]],"preview":2.5,"keys":[]},
+  {"id":"telegraph_repair","batch":10,"era":"wildwest","tod":"dusk","weather":"storm","camera":"pan","match":"telegraph poles|telegraph repair","sfx":[["morse",0],["wind",1.2],["rope_creak",2.4]],"preview":2.5,"keys":[]},
+  {"id":"wagon_river","batch":10,"era":"wildwest","tod":"dawn","weather":"none","camera":"follow","match":"wagon ford|wagon river","sfx":[["river",0],["splash",1.2],["horse_neigh",2.4]],"preview":2.5,"keys":[]}
 ]

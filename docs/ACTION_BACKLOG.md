@@ -196,7 +196,7 @@ Một cảnh có thể dùng cho nhiều kênh. Với thần thoại, cột th�
 
 <a id="action-10"></a>
 
-## 10 · Miền Tây
+## 10 · ✅ Miền Tây
 
 | ID | Thời kỳ | Chuyển động | Camera | SFX | Kênh |
 |---|---|---|---|---|---|
