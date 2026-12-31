@@ -15,6 +15,8 @@ import http from 'http';
 import { pathToFileURL } from 'url';
 import { sfxDirs, missingSfxMessage, scriptSfx } from './sfx_lookup.mjs';
 import { spawnSync } from 'child_process';
+import { lintScript } from './script_lint.mjs';
+import { checkUniqueness } from './channel_registry.mjs';
 
 const P = path.resolve(process.argv[2] || '.');
 const FF = process.env.FFMPEG || 'ffmpeg';
@@ -483,7 +485,9 @@ async function runQC() {
         // Keep QC non-blocking for legacy demo scripts without sources.md; audit enforces strict gate
         issues.push({ severity: 'WARN', code: 'SCRIPT_' + it.code, shot: null, frame: null, detail: it.detail });
       }
-    } catch {}
+    } catch (err) {
+      console.error('QC script lint failed: ' + (err && err.stack ? err.stack : err));
+    }
     try {
       const uq = checkUniqueness(P);
       uniquenessSummary = { status: uq.status, channel: uq.channel, comparedCount: uq.comparedCount };
@@ -491,7 +495,9 @@ async function runQC() {
         if (it.code === 'NO_CHANNEL_SET') continue;
         issues.push({ severity: it.severity === 'ERROR' ? 'WARN' : 'WARN', code: 'UNIQUE_' + it.code, shot: null, frame: null, detail: it.detail });
       }
-    } catch {}
+    } catch (err) {
+      console.error('QC uniqueness check failed: ' + (err && err.stack ? err.stack : err));
+    }
 
     const errors = issues.filter(i => i.severity === 'ERROR');
     const warns = issues.filter(i => i.severity === 'WARN');
