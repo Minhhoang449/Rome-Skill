@@ -57,7 +57,7 @@ export function horse(x,y,s,t,c,rider=true){
   plume(x-129*s,y,t,s);
 }
 
-export function trackedVehicle(x,y,t,early){
+export function trackedVehicle(x,y,t,early,turn=false){
   local(x,y+4*sin(t*14),1,()=>{
     const paint=early?'#927b51':'#697157';
     const track=early?[[-394,-178],[-242,-321],[280,-321],[406,-221],[263,-12],[-259,-12]]:
@@ -83,8 +83,9 @@ export function trackedVehicle(x,y,t,early){
       box(-317,-188,637,51,paint);
       box(-97,-369,98,39,paint);
       shape([[-202,-229],[-145,-335],[95,-335],[173,-227]],paint);
-      rod([121,-281],[456,-298],27,'#525943');
-      box(435,-323,59,47,'#474e3e');
+      const yaw=turn?cos(Math.PI*Math.min(1,Math.max(0,(t-.7)/3.42))):1;
+      rod([121*yaw,-281],[456*yaw,-298],27,'#525943');
+      box(464*yaw-29,-323,59,47,'#474e3e');
       box(-116,-311,88,23,ink);
     }
     for(let j=-5;j<=5;j++)ell(j*48,-132,6,6,'#d2c497');
@@ -319,7 +320,7 @@ const models={
     else if(role==='bomber') bomberPlane(0,0,1,colour,t*44,1,true);
     else propPlane(0,0,1,t,role==='transport');
   },
-  tank:({t,era})=>trackedVehicle(0,0,t,era==='ww1'),
+  tank:({t,era,role})=>trackedVehicle(0,0,t,era==='ww1',role==='turn'),
   coach:({t,colour})=>wagon(0,0,1,t,false,colour),
   chariot:({t,colour})=>wagon(0,0,1,t,true,colour),
   train:({t,colour})=>locomotive(t,colour),

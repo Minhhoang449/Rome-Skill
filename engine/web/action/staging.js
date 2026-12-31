@@ -85,6 +85,22 @@ export function stage({p,era}){
   const q=(a=1,b=3)=>{const z=min(1,max(0,(t-a)/(b-a)));return z*z*(3-2*z)};
   const fleet=(kind,a,b,s=1,dir=1,angle=0,colour=blue,role)=>vehicle(kind,{x:a,y:b,t,scale:s,dir,angle,colour,role,era});
   const mob=(a,b,n=6,s=1,soldiers=false,speed=45,dir=1,formation='line',colour)=>crowd({x:a,y:b,count:n,t,era,scale:s,soldiers,speed,dir,formation,colour});
+  function truck(a,b,s=1,angle=0){
+    local(a,b+4*sin(t*17),s,()=>{
+      box(-311,-223,337,156,'#858259',28);
+      for(const x of [-264,-164,-64])beam(x,-216,x,-84,8,ink);
+      box(-323,-123,619,64,'#4a573e');
+      box(43,-249,135,161,green);
+      box(83,-223,74,76,'#90b4c6');
+      box(179,-163,114,68,green);
+      disc(279,-121,16,16,brass);
+      for(const x of [-227,-105,191]){
+        disc(x,-54,54,54,ink);
+        disc(x,-54,27,27,rock);
+        ell(x+16*cos(t*7),-54+16*sin(t*7),6,6,ivory);
+      }
+    },angle);
+  }
   function birds(a,b,n=9,s=1){
     repeat(n,i=>{
       const xx=a+i*69*s, yy=b+s*(sin(i*7+t)*46+i*8), h=s*38*sin(i+t*9);
@@ -106,5 +122,5 @@ export function stage({p,era}){
   }
   return {ell,line,curve,hsh,rgba,glow,poly,rr,shade,local,disc,box,shape,rod,wheel,flag,ink,wood,brass,red,ivory,blue,
     horse,temple,village,fx,sin,cos,PI,abs,min,max,green,rock,water,repeat,beam,shadow,jar,tree,gate,hull,crate,cart,pyramid,column,
-    p,era,t,x,q,fleet,mob,birds,stream,fly,spray,boom,flame,field};
+    p,era,t,x,q,fleet,mob,truck,birds,stream,fly,spray,boom,flame,field};
 }

@@ -247,7 +247,7 @@ Một cảnh có thể dùng cho nhiều kênh. Với thần thoại, cột th�
 
 <a id="action-13"></a>
 
-## 13 · Thế chiến II
+## 13 · ✅ Thế chiến II
 
 | ID | Thời kỳ | Chuyển động | Camera | SFX | Kênh |
 |---|---|---|---|---|---|

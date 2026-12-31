@@ -142,5 +142,15 @@
   {"id":"pigeon_release","batch":12,"era":"ww1","tod":"day","weather":"none","camera":"follow","match":"carrier pigeon|pigeon release","sfx":[["wing_flap",0],["artillery_distant",1.2]],"preview":2.5,"keys":[]},
   {"id":"crater_stretcher","batch":12,"era":"ww1","tod":"dusk","weather":"rain","camera":"pan","match":"stretcher bearers|crater stretcher","sfx":[["footsteps_march",0],["explosion_far",2],["splash",2.2]],"preview":2.5,"keys":[]},
   {"id":"observation_tether","batch":12,"era":"ww1","tod":"day","weather":"none","camera":"follow","match":"observation balloon|observation tether","sfx":[["wind",0],["rope_creak",1.2],["chains",2.4]],"preview":2.5,"keys":[]},
-  {"id":"armistice_silence","batch":12,"era":"ww1","tod":"dawn","weather":"none","camera":"pan","match":"armistice|armistice silence","sfx":[["artillery_distant",0],["birds_morning",2.81]],"preview":3.72,"keys":[]}
+  {"id":"armistice_silence","batch":12,"era":"ww1","tod":"dawn","weather":"none","camera":"pan","match":"armistice|armistice silence","sfx":[["artillery_distant",0],["birds_morning",2.81]],"preview":3.72,"keys":[]},
+  {"id":"surf_obstacles","batch":13,"era":"ww2","tod":"dawn","weather":"none","camera":"pan","match":"landing obstacles|surf obstacles","sfx":[["boat_engine",0],["splash",1.45],["explosion_far",2.43]],"preview":2.75,"keys":[]},
+  {"id":"parachute_roof","batch":13,"era":"ww2","tod":"night","weather":"none","camera":"follow","match":"parachute snag|parachute roof","sfx":[["wind",0],["rope_creak",1.2]],"preview":2.5,"keys":[]},
+  {"id":"rubble_corner","batch":13,"era":"ww2","tod":"dusk","weather":"none","camera":"pan","match":"tank turret|rubble corner","sfx":[["tank_tracks",0],["stone_drag",1.2]],"preview":2.94,"keys":[]},
+  {"id":"carrier_launch","batch":13,"era":"ww2","tod":"day","weather":"none","camera":"follow","match":"carrier takeoff|carrier launch","sfx":[["plane_pass",0],["sea_waves",0]],"preview":2.5,"keys":[]},
+  {"id":"torpedo_wake","batch":13,"era":"ww2","tod":"dusk","weather":"none","camera":"follow","match":"torpedo hit|torpedo wake","sfx":[["sea_waves",0],["explosion_near",2.6],["splash",2.61]],"preview":3.06,"keys":[]},
+  {"id":"sub_dive","batch":13,"era":"ww2","tod":"dawn","weather":"none","camera":"push","match":"submarine dives|sub dive","sfx":[["sea_waves",0],["boat_engine",0.1],["plane_pass",1.5]],"preview":2.5,"keys":[]},
+  {"id":"convoy_ice","batch":13,"era":"ww2","tod":"day","weather":"snow","camera":"pan","match":"supply convoy|convoy ice","sfx":[["truck_engine",0],["wind",0],["wood_impact",2.33]],"preview":2.5,"keys":[]},
+  {"id":"blackout_block","batch":13,"era":"ww2","tod":"night","weather":"none","camera":"pan","match":"blackout bombing|blackout block","sfx":[["bomber_flyover",0],["bomb_whistle",1],["explosion_near",2.45]],"preview":2.82,"keys":[]},
+  {"id":"flak_crossfire","batch":13,"era":"ww2","tod":"night","weather":"none","camera":"push","match":"flak barrage|flak crossfire","sfx":[["plane_pass",0],["artillery_distant",1.19],["explosion_far",2.49]],"preview":2.8,"keys":[]},
+  {"id":"pontoon_rescue","batch":13,"era":"ww2","tod":"dawn","weather":"fog","camera":"follow","match":"pontoon rescue|pontoon rescue","sfx":[["boat_engine",0],["river",1.2],["chains",2.4]],"preview":2.5,"keys":[]}
 ]
