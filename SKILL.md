@@ -799,3 +799,4 @@ See docs/SCENE_BACKLOG.md and docs/SCENE_BACKLOG_01-13.md. Run node engine/tools
 - Batch 14 — medieval.guildScales, rome.streetKitchen, greece.cargoHold, egypt.waterLift, ww2.billetRoom, france.serviceStairs, victoria.meterCoins, napoleon.fordPosts, greece.waxTablet, ww1.soakedRations.
 - Batch 15 — wildwest.stageDepot, japan.ferryToll, viking.repairSail, renaissance.customsShed, medieval.hostelLoft, rome.courierStable, greece.aeolusBag, egypt.sandBurial, ww2.railSwitch, france.luggageLift.
 - Batch 16 — victoria.waterVendor, egypt.linenYard, france.combTable, rome.bathLocker, ww1.delousingLine, medieval.soapBoiler, greece.narcissusPool, renaissance.rainCistern, japan.wellChain, viking.frozenLaundry.
+- Batch 17 — napoleon.messLedger, ww2.wrongCrates, ww1.trenchJunction, greece.oarDeck, medieval.gateWinch, wildwest.wagonCircle, rome.shieldRain, viking.looseMooring, victoria.wrongClock, egypt.cartRut.
