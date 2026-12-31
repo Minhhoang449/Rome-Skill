@@ -11,6 +11,7 @@ import * as C from './rig.js';
 import * as W2 from './ww2_world.js';
 import { skyPass, landscapePan, weatherOverlay } from './broll.js';
 import actions from './actions.json' with { type: 'json' };
+import { bomberPlane } from './action/vehicles.js';
 import { outdoorAction } from './outdoor_actions.js';
 
 export const SILENCE_VISUALS = {
@@ -36,67 +37,7 @@ export function visualForSfx(sfx = []) {
   return 'wind';
 }
 
-export function bomberPlane(x, y, s, col, phase, alpha = 1, heavy = false) {
-  g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha *= alpha;
-  const dark = shade(col, -0.25), lite = shade(col, 0.18);
-  // far wing (behind fuselage)
-  const wing = heavy ? [[-52,-6],[47,-6],[44,-152],[-19,-152]] :
-    [[-30,-6],[30,-12],[70,-118],[20,-122],[-60,-10]];
-  poly(wing, dark);
-  // tail plane and fin
-  poly([[-190, -4], [-150, -10], [-140, -44], [-176, -40]], dark);
-  poly([[-206, 2], [-176, -86], [-140, -90], [-128, -6]], col);
-  poly([[-196, 0], [-236, -16], [-226, 8], [-186, 12]], dark);
-  // fuselage
-  g.beginPath();
-  g.moveTo(-196, 4);
-  g.quadraticCurveTo(-150, -30, -40, -34);
-  g.quadraticCurveTo(90, -36, 170, -16);
-  g.quadraticCurveTo(206, -2, 196, 14);
-  g.quadraticCurveTo(150, 34, 40, 34);
-  g.quadraticCurveTo(-120, 32, -196, 14);
-  g.closePath();
-  g.fillStyle = col; g.fill();
-  g.lineWidth = 4; g.strokeStyle = '#1a1418'; g.lineJoin = 'round'; g.stroke();
-  // belly shading
-  g.save(); g.clip();
-  poly([[-200, 16], [210, 12], [210, 40], [-200, 40]], rgba('#000000', 0.18));
-  g.restore();
-  // cockpit glass and nose
-  poly([[128, -22], [160, -16], [156, -4], [124, -8]], '#8fb3c9');
-  if (heavy) {
-    poly([[166,-14],[188,-6],[197,5],[194,14],[166,21]], '#b8e0ea');
-    line([[165,-14],[165,21]],5,dark);
-    line([[166,4],[195,4]],4,dark);
-    line([[182,-7],[182,16]],4,dark);
-  }
-  for (let i = 0; i < 4; i++) rr(-90 + i * 44, -8, 18, 12, 3, '#7d9db3');
-  // near wing
-  const nearWing = heavy ? [[-52,8],[47,8],[44,152],[-19,152]] :
-    [[-40,8],[50,4],[96,120],[30,126],[-80,16]];
-  poly(nearWing, lite);
-  g.beginPath();
-  for (const [wx,wy] of nearWing) g.lineTo(wx,wy);
-  g.closePath();
-  g.lineWidth = 3.5; g.strokeStyle = '#1a1418'; g.stroke();
-  // engines and spinning prop blur
-  const engines = heavy ? [[6,-119,.56],[19,-54,.58],[19,54,.58],[6,119,.56]] :
-    [[34,-6,.8],[6,30,1]];
-  for (const [ex, ey, es] of engines) {
-    rr(ex - 10, ey - 16 * es, 70, 32 * es, 12, shade(col, 0.05));
-    g.lineWidth = 3; g.strokeStyle = '#1a1418'; g.strokeRect(ex - 10, ey - 16 * es, 70, 32 * es);
-    const px = ex + 66, py = ey;
-    g.save(); g.translate(px, py);
-    g.fillStyle = rgba('#dfe6ec', 0.28);
-    g.beginPath(); g.ellipse(0, 0, 9, 62 * es, 0, 0, TAU); g.fill();
-    g.rotate(phase + ex);
-    g.strokeStyle = rgba('#f2f6f8', 0.55); g.lineWidth = 5;
-    for (let k = 0; k < 3; k++) { g.rotate(TAU / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -58 * es); g.stroke(); }
-    g.restore();
-    ell(px, py, 7, 7, '#20242a');
-  }
-  g.restore();
-}
+export { bomberPlane };
 
 function bombShape(x, y, ang, s = 1) {
   g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s);

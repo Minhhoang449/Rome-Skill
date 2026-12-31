@@ -823,3 +823,9 @@ Use [silence: 5 visual=gallop] for a 4–8 second beat with automatic effects or
 - Batch 2 · city_burning, ww1_trench_charge, tank_advance, dogfight, paratroopers, beach_landing.
 - Batch 3 · musket_volley, longship_raid, stagecoach_chase, samurai_duel_wind, chariot_race, volcano_eruption.
 - Batch 4 · flood_rush, plague_street, zeus_lightning, titan_clash, sea_monster, thor_storm.
+
+## Outdoor action components
+
+Copy the full `web/action/` directory and `tools/action_schedule.mjs` when updating a project. `BROLL.action('gallop', {u,dof,era:'medieval'})` uses the current shot timing. Use `BROLL.actionKit.compose({id,kind,draw}, options)` with 4–8 seconds of motion. The draw function receives `{t,p,duration,tod,weather,era}` and returns callbacks named sky, distance, middle, ground and foreground. Animate at least two planes independently. Use `actionCamera('pan'|'push'|'follow', {target,shake})` with a world-space target function for tracking. Weather supports none, rain, snow, fog, storm and sand.
+
+The planner reserves tagged action beats first. A repeated ID or alias within 180 seconds keeps its audio over a landscape cutaway. Automatic action B-roll uses matching 4–8 second narration slots. Suggestions share the same cooldown.

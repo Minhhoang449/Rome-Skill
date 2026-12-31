@@ -9,6 +9,7 @@ import path from 'path';
 import { ERA_CATALOG, PLACES } from './era_catalog.mjs';
 import { historyScenes } from '../web/history_catalog.js';
 import { rooms } from '../web/room_layouts.js';
+import { actions, actionSchedule } from './action_schedule.mjs';
 
 const args = process.argv.slice(2);
 const P = path.resolve(args[0] || '.');
@@ -366,6 +367,13 @@ const GENERIC_BROLL = [
   { re: /\b(land|hill|valley|river|rain|storm|snow|fog|mist|wind)\b/, preset: 'slowLateralTrack', call: (tod, w, dof) => `BROLL.landscapePan({ tod: '${tod}', weather: '${w}', dof: ${dof} })` },
 ];
 
+function actionWeather(text, fallback) {
+  if (/\b(sandstorm|sand storm|dust storm)\b/i.test(text)) return 'sand';
+  if (/\b(storm|thunderstorm)\b/i.test(text)) return 'storm';
+  const weather=pickWeather(text);
+  return weather==='none' ? fallback : weather;
+}
+
 function pickWeather(text) {
   const low = text.toLowerCase();
   if (/\b(rain|storm|wet|mud|drizzle)\b/.test(low)) return 'rain';
@@ -396,6 +404,11 @@ function brollPresetExpr(presetName, dir) {
   return `slowLateralTrack(${dir > 0 ? '-420, 420' : '420, -420'}, -30)`;
 }
 
+const silPath = path.join(P, 'voice', 'silences.json');
+const taggedSilences = fs.existsSync(silPath)
+  ? (JSON.parse(fs.readFileSync(silPath, 'utf8').replace(/^\uFEFF/, '')).silences || [])
+  : [];
+const schedule = actionSchedule(taggedSilences);
 let usedGlobe = false;
 const recentSets = [];
 const recentBroll = [];
@@ -436,21 +449,34 @@ for (let i = 0; i < beats.length; i++) {
   } else {
     // Documentary rhythm in narrator mode: target ~42% B-roll (35-50%), max 2-3 character shots in a row
     const brPick = pickBrollRule(b.text, eraKey, brollFallbackIdx);
+    const nextTag = taggedSilences.find(tag => tag.t >= b.t0);
+    const span = Math.min(beats[i+1]?.t0 ?? Infinity,nextTag?.t ?? Infinity) - b.t0;
+    const action = schedule.pick(b.text,eraKey,b.t0,span);
     const curRatio = i > 0 ? brollCount / i : 0;
     const mustBroll = !isComedyScript && charRun >= 2 && (charRun >= 3 || curRatio < 0.44);
     const wantBroll = !isComedyScript && brollRun < 2 && (
       mustBroll ||
       (brPick.matched && curRatio < 0.50 && i > 0) ||
-      (i === 0 && brPick.matched)
+      (i === 0 && brPick.matched) || (action && curRatio < .5)
     );
 
     if (wantBroll) {
-      remember(recentBroll, brPick.rule);
       brollCount++;
       brollFallbackIdx++;
       charRun = 0;
       brollRun++;
       const dir = brollCount % 2 === 0 ? -1 : 1;
+      if(action){
+        schedule.reserve(action.id,b.t0);
+        const options = {era:eraKey,tod:tod==='day'?action.tod:tod,weather:actionWeather(b.text,action.weather)};
+        const cues = action.sfx.map(([name,offset])=>({name,offset:offset*span/5}));
+        lines.push(`{ const a = ${tExpr};`);
+        lines.push(`  cshot(a, BROLL.actionKit.actionCamera('${action.camera || 'pan'}',{dir:${dir}}), ({u,dof}) => {`);
+        lines.push(`    BROLL.action('${action.id}',{...${JSON.stringify(options)},u,dof});`);
+        lines.push(`  },{shake:BROLL.silenceShakes(${JSON.stringify(cues)},a)}); }`);
+        continue;
+      }
+      remember(recentBroll, brPick.rule);
       const presetExpr = brollPresetExpr(brPick.rule.preset, dir);
       lines.push(`{ const a = ${tExpr};`);
       lines.push(`  cshot(a, ${presetExpr}, ({ dof }) => {`);
@@ -518,10 +544,6 @@ for (let i = 0; i < beats.length; i++) {
 // ---- Documentary silent beats -------------------------------------------------
 // Tagged beats come from voice/silences.json (written by prepare_voice.py / prepare_dialogue.py).
 // Each becomes its own shot that starts at the silence and shows the matching visual.
-const silPath = path.join(P, 'voice', 'silences.json');
-const taggedSilences = fs.existsSync(silPath)
-  ? (JSON.parse(fs.readFileSync(silPath, 'utf8').replace(/^\uFEFF/, '')).silences || [])
-  : [];
 const filmDuration = (() => {
   try {
     const m = fs.readFileSync(path.join(P, 'web', 'words.js'), 'utf8').match(/DUR\s*=\s*([\d.]+)/);
@@ -535,7 +557,6 @@ function contextBefore(t) {
   return best || '';
 }
 
-const actions = JSON.parse(fs.readFileSync(new URL('../web/actions.json', import.meta.url)));
 for (const sb of taggedSilences) {
   const cues = (sb.sfx || []).map(c => ({ name: c.name, t: +(sb.t + (c.offset || 0)).toFixed(3) }));
   const visual = sb.visual || 'wind';
@@ -544,12 +565,18 @@ for (const sb of taggedSilences) {
   const time = pickTod(context);
   const weather = pickWeather(context);
   const tod = time==='day' && action && !/\bday\b/i.test(context) ? action.tod : time;
-  const conditions = weather==='none' ? action?.weather || 'none' : weather;
+  const conditions = action ? actionWeather(context,action.weather) : weather;
   lines.push('');
   lines.push('// [SILENCE] ' + sb.t.toFixed(2) + '-' + sb.end.toFixed(2) + ' s: narrator pauses; SFX ' + ((sb.sfx || []).map(c => c.name).join(', ') || 'none') + '; visual ' + visual);
   lines.push('{ const a = ' + sb.t.toFixed(3) + ';');
-  lines.push('  cshot(a, horizonHold(0, -40, { dx: 120 }), ({ u, dof }) => {');
-  lines.push('    BROLL.silenceBeat({ ...' + JSON.stringify({dur:sb.dur,visual,cues,tod,weather:conditions,era:eraKey}) + ', t0:a, u, dof });');
+  const camera = action?.camera ? `BROLL.actionKit.actionCamera('${action.camera}')` : 'horizonHold(0, -40, { dx: 120 })';
+  lines.push(`  cshot(a, ${camera}, ({ u, dof }) => {`);
+  if(schedule.repeats.has(sb)){
+    console.warn('Repeated visual '+visual+' at '+sb.t+'s: using an environment cutaway with the original audio.');
+    lines.push('    BROLL.landscapePan({ ...'+JSON.stringify({tod,weather:conditions})+', dof });');
+  } else {
+    lines.push('    BROLL.silenceBeat({ ...' + JSON.stringify({dur:sb.dur,visual,cues,tod,weather:conditions,era:eraKey}) + ', t0:a, u, dof });');
+  }
   lines.push("  }, { tr: 'cut', shake: BROLL.silenceShakes(" + JSON.stringify(cues) + ", a) });");
   lines.push('}');
 }
@@ -557,7 +584,7 @@ for (const sb of taggedSilences) {
 // Suggestions: dramatic moments without a tagged silence, about one per 60-90 s.
 const DRAMATIC = [
   ...actions.slice().reverse().map(action => ({
-    re: new RegExp('\\b(?:' + action.match + ')\\b', 'i'),
+    re: action.re,
     tag: '[silence: 5 visual=' + action.id + ' sfx=' + action.sfx.map(([name,t]) => name+'@'+t).join(',') + ']',
     visual: action.id,
   })),
@@ -589,6 +616,8 @@ const suggestions = [];
     if (at - lastT < 60) continue;
     if (taggedSilences.length && taggedSilences.some(sb => Math.abs(sb.t - at) < spacing)) continue;
     if (filmDuration && at > filmDuration - 3) continue;
+    if (!schedule.available(rule.visual,at)) continue;
+    schedule.reserve(rule.visual,at);
     suggestions.push({ after: b.text.slice(0, 90), t: +at.toFixed(2), tag: rule.tag, visual: rule.visual });
     lastT = at;
   }

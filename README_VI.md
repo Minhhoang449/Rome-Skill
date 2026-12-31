@@ -350,3 +350,9 @@ Dùng [silence: 5 visual=gallop] trong kịch bản, thay gallop bằng mã dư�
 - Đợt 2 · city_burning, ww1_trench_charge, tank_advance, dogfight, paratroopers, beach_landing.
 - Đợt 3 · musket_volley, longship_raid, stagecoach_chase, samurai_duel_wind, chariot_race, volcano_eruption.
 - Đợt 4 · flood_rush, plague_street, zeus_lightning, titan_clash, sea_monster, thor_storm.
+
+## Bộ phận cảnh hành động
+
+Thư mục `engine/web/action/` chứa phương tiện, đám đông, vật phóng, hiệu ứng và địa hình. Khi cập nhật dự án cũ, chép cả thư mục này cùng `tools/action_schedule.mjs`. Dùng `BROLL.action('gallop', {u,dof,era:'medieval'})` cho cảnh xen hoặc `[silence: 5 visual=gallop]` để tự phối hiệu ứng trong khoảng lặng.
+
+Planner ưu tiên thẻ đã đặt, chọn cảnh xen trong khoảng 4–8 giây và áp dụng thời gian chờ 180 giây cho từng mã, kể cả bí danh. Thẻ lặp quá sớm giữ âm thanh và dùng hình phong cảnh. Camera có thể lia, đẩy hoặc bám theo quỹ đạo. Mỗi cảnh cần chuyển động độc lập ở ít nhất hai trong năm lớp.

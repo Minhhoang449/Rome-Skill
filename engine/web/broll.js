@@ -10,6 +10,8 @@ import {
 } from './core.js';
 import * as MAP from './maps.js';
 import { bomberPlane } from './silence.js';
+import { silenceBeat as drawBeat } from './silence.js';
+export * as actionKit from './action/index.js';
 import { historySet } from './history_scenes.js';
 import { historyScenes } from './history_catalog.js';
 export { sceneSign, sceneCrate, drawPlaque } from './signage.js';
@@ -1866,4 +1868,9 @@ for (const { era, id } of historyScenes) {
 export { ww2, rome, egypt, medieval, viking, japan, wildwest, greece, france, ww1, napoleon, victoria, renaissance };
 
 // Documentary silent-beat visuals (see silence.js).
+export function action(visual,options={}){
+  const {t0,dur}=shotTiming(options);
+  drawBeat({u:U,...options,t0,dur,visual});
+}
+
 export { silenceBeat, bomberSilence, firefightSilence, stoneDragSilence, visualForSfx, silenceShakes, SILENCE_VISUALS } from './silence.js';
