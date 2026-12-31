@@ -5,7 +5,14 @@ export const actions = catalog.map(action => ({
   ...action, re: new RegExp('\\b(?:' + action.match + ')\\b', 'i')
 }));
 const aliases = new Map([['battle','battle_ancient'],['sea','sea_storm'],['artillery','bomber']]);
-const key = id => aliases.get(id) ?? id;
+export const canonicalAction = id => aliases.get(id) ?? id;
+const key = canonicalAction;
+
+export function orderByChannelLru(items, lru, getId) {
+  return items.map((item, index) => ({item, index}))
+    .sort((a,b) => (lru.get(key(getId(a.item))) ?? 0) - (lru.get(key(getId(b.item))) ?? 0) || a.index-b.index)
+    .map(x=>x.item);
+}
 const compatible = {
   battle_ancient: ['rome','greece','medieval','egypt','viking'],
   tank_advance: ['ww1','ww2'],
@@ -22,7 +29,7 @@ export function supportsEra(action,era){
 }
 
 // Reserve tagged beats before choosing B-roll, including tags later in the film.
-export function actionSchedule(tags){
+export function actionSchedule(tags, channelLru = new Map()){
   const times = new Map();
   const repeats = new Set();
   function available(id,time){
@@ -40,8 +47,8 @@ export function actionSchedule(tags){
   }
   function pick(text,era,time,duration){
     if(duration<4 || duration>8 || !Number.isFinite(duration))return;
-    return ranked.find(action => supportsEra(action,era)
-      && action.re.test(text) && available(action.id,time));
+    return orderByChannelLru(ranked.filter(action => supportsEra(action,era)
+      && action.re.test(text) && available(action.id,time)), channelLru, action=>action.id)[0];
   }
   return {available,reserve,repeats,pick};
 }

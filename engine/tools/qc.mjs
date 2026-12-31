@@ -473,6 +473,26 @@ async function runQC() {
       }
     }
 
+    // 7. Script specificity lint & cross-video uniqueness checks (anti-mass-production)
+    let scriptLintSummary = null;
+    let uniquenessSummary = null;
+    try {
+      const sl = lintScript(P, { strict: false });
+      scriptLintSummary = { status: sl.status, words: sl.metrics.words, specificsPer150: sl.metrics.specificsPer150, cliches: sl.metrics.cliches, sourceEntries: sl.metrics.sourceEntries };
+      for (const it of sl.issues) {
+        // Keep QC non-blocking for legacy demo scripts without sources.md; audit enforces strict gate
+        issues.push({ severity: 'WARN', code: 'SCRIPT_' + it.code, shot: null, frame: null, detail: it.detail });
+      }
+    } catch {}
+    try {
+      const uq = checkUniqueness(P);
+      uniquenessSummary = { status: uq.status, channel: uq.channel, comparedCount: uq.comparedCount };
+      for (const it of uq.issues) {
+        if (it.code === 'NO_CHANNEL_SET') continue;
+        issues.push({ severity: it.severity === 'ERROR' ? 'WARN' : 'WARN', code: 'UNIQUE_' + it.code, shot: null, frame: null, detail: it.detail });
+      }
+    } catch {}
+
     const errors = issues.filter(i => i.severity === 'ERROR');
     const warns = issues.filter(i => i.severity === 'WARN');
     const report = {
@@ -483,6 +503,8 @@ async function runQC() {
       summary: { errors: errors.length, warnings: warns.length, status: errors.length === 0 ? (warns.length === 0 ? 'PASS' : 'PASS_WITH_WARNINGS') : 'FAIL' },
       broll: brollSummary,
       audio: audioInfo,
+      scriptLint: scriptLintSummary,
+      uniqueness: uniquenessSummary,
       issues,
       sheet: sheetPath,
     };

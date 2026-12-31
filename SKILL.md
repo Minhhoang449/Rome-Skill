@@ -848,3 +848,89 @@ Use [silence: 5 visual=desert_axle] or BROLL.action with a catalog ID. See docs/
 - 13 · surf_obstacles, parachute_roof, rubble_corner, carrier_launch, torpedo_wake, sub_dive, convoy_ice, blackout_block, flak_crossfire, pontoon_rescue
 - 14 · zeus_oak, titan_boulder, kraken_anchor, medusa_frieze, hydra_regrowth, thor_serpent, ra_sun_boat, anubis_balance, icarus_wax, world_tree_bridge
 - 15 · fault_market, tsunami_drawback, tornado_roof, wildfire_crown, pyroclastic_front, empty_granary, hail_orchard, avalanche_pass, mudslide_terraces, sinkhole_well
+
+---
+
+## 13. Globe Intro Timing (Slow, Readable World-Map Intros)
+
+Viewers need time to register the world map and destination. The engine's `MAP.buildGlobeCam()` and `plan_film.mjs` now default to a calm **8.0 s** globe intro instead of a fast 1.8 s spin:
+
+| Phase | Default | Behavior |
+|---|---:|---|
+| Lead-in | 0.6 s | Whole Earth establishing view (`zoom: 0.95`) |
+| Eased spin | 2.6 s | Calm quintic-blended rotation across the globe (no whip spin) |
+| Slow zoom-in | 2.3 s | Smooth zoom into destination (`zoom: 2.25`) with pulsing city pin |
+| Destination hold | 2.5 s | Steady hold with the small bottom-left cartoon location card visible |
+| **Total** | **8.0 s** | Planner automatically merges opening beats so narration stays 100% synced |
+
+**Override per project** in `project.json`:
+```json
+{
+  "globe": { "duration": 9.0, "spin": 2.8, "zoom": 2.4, "hold": 3.0 }
+}
+```
+Or on the CLI: `node kit.mjs plan <dir> --era rome --globe-dur 9 --globe-hold 3`.
+
+---
+
+## 14. Anti-Mass-Production & Human Value Rules (for Muse)
+
+YouTube's **Inauthentic Content** policy (renamed from "repetitious content" in July 2025) demonetizes channels whose videos feel templated, generic, or interchangeable across episodes. Every video Muse produces must carry real educational/entertainment substance and visibly vary from the channel's recent uploads.
+
+### Required per-episode files
+
+1. **`sources.md`** — at least 2 verifiable historical sources, primary accounts, archives, or scholarly references used for this episode.
+2. **`project.json`** — declares channel identity, angle, and structure:
+   ```json
+   {
+     "channel": "Goofball History",
+     "title": "Why Napoleon Lost a Battle to 3,000 Rabbits in 1807",
+     "era": "france",
+     "structure": "cold-open-blunder",
+     "angle": "How Berthier bought tame farm rabbits instead of wild hares, turning a victory hunt into a stampede."
+   }
+   ```
+
+### Script specificity rules (enforced by `kit.mjs lint-script`)
+
+- **No AI cliché/filler**: avoid *"throughout history"*, *"little did they know"*, *"in this video we will"*, *"let's dive in"*, *"fast forward"*, *"it's important to note"*, *"since the dawn of time"*, *"delve into"*, etc.
+- **Concrete specificity density**: include at least **3.5 verifiable specifics per 150 words** (error below 2.0) — named people, places, exact years/centuries, concrete numbers/measurements, and primary-source citations (*"according to"*, *"Pliny wrote"*, *"the 1348 ledger"*).
+- **Hook in the first 15 seconds (~38 words)**: drop straight into a vivid historical moment or concrete fact; never open with greetings or meta-intros.
+- **Vary sentence rhythm**: never repeat the same 2-word sentence opener >= 20% of the script or 3+ identical first words in a row.
+- **Never recycle lines** verbatim from previous episodes on the same channel.
+
+### Rotating script structures (5–6 per channel — never use the same one 3 times in a row)
+
+- **Goofball History** (comedy absurd history): `cold-open-blunder`, `escalation-chain`, `two-fools-rivalry`, `bureaucracy-backfire`, `eyewitness-diary`, `fake-plan-vs-reality`.
+- **Botched Battles** (military blunders): `order-gone-wrong`, `map-misread`, `logistics-collapse`, `friendly-fire-cascade`, `hubris-vs-terrain`, `hour-by-hour-unraveling`.
+- **Dropped In Then** (2nd-person survival): `dawn-to-midnight`, `first-hour-shock`, `three-mistakes-you-make`, `payday-and-taxes`, `storm-or-crisis-test`, `rank-shift-contrast`.
+- **Pantheon Loom** (world mythology): `origin-riddle`, `bargain-with-a-catch`, `hubris-and-punishment`, `rival-gods-wager`, `mortal-outsmarts-god`, `two-cultures-compared`.
+- **Textbook Myths** (myths debunked & daily life): `myth-vs-artifact`, `who-invented-the-lie`, `follow-the-money`, `daily-routine-audit`, `archaeology-twist`, `primary-source-trial`.
+- **Throne Oddities** (insane kings, royal hygiene, before X existed): `court-etiquette-trap`, `before-modern-fix`, `royal-doctor-prescription`, `palace-budget-audit`, `heir-survival-guide`, `one-bizarre-law`.
+
+### Topic & packaging discipline
+
+- **Never batch near-identical topics back-to-back** (e.g. do not make 5–10 *"Worst Jobs in X"* episodes in a row). Alternate eras, angles, title formulas, and thumbnail compositions.
+- **Cross-video uniqueness**: pass `--channel "<Name>"` to `plan`, `audit`, and `render`. After each full render, `kit.mjs` updates `channel_registry/<channel>.json` with sets, B-roll, action scenes, opening shots, music variant, colour grade, intro variant, and sentence hashes. The planner automatically prefers **least-recently-used** sets/B-roll and rotates variation knobs (globe approach arc, camera mix, colour grade, transition style, chapter card style, music variant).
+
+### New CLI commands & render gate
+
+```bash
+# Plan with per-channel LRU rotation + seeded variation knobs + slow globe
+node kit.mjs plan <dir> --era rome --channel "Textbook Myths"
+
+# Lint script specificity & clichés
+node kit.mjs lint-script <dir> --channel "Textbook Myths"
+
+# Full PASS / WARN / FAIL anti-mass-production audit (script + uniqueness + sources + QC)
+node kit.mjs audit <dir> --channel "Textbook Myths"
+
+# Render automatically runs audit first and REFUSES on FAIL (override with --force for scratch tests)
+node kit.mjs render <dir> --channel "Textbook Myths"
+
+# Manually record an existing project into channel_registry/<channel>.json
+node kit.mjs record <dir> --channel "Textbook Myths"
+```
+
+### Action scenes across a channel
+The channel registry records action scenes from both narrative cutaways (`BROLL.action`) and silent beats (`BROLL.silenceBeat`) in `actionScenes` and `actionSequence`; aliases are stored under their main id. With `--channel`, automatic cutaways and suggested silent beats prefer the least recently used matching action that fits the era. An explicit `[silence: N visual=...]` keeps the scene you named. The 180-second cooldown within one video still applies first, and a repeated tagged action still becomes an environment cutaway that is not recorded as that action. When updating an existing copy of the kit, copy `engine/tools/channel_registry.mjs`, `script_lint.mjs`, `audit.mjs` and `action_schedule.mjs` together.

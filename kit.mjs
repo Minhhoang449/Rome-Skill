@@ -2,6 +2,9 @@
 // node kit.mjs new <project> [--egypt | --rome | --ww2 | --comedy | --era medieval|viking|japan|wildwest|greece|ww2|rome|egypt]
 // node kit.mjs plan <project> [--era <name>]   auto shot list from script.txt + voice/words.json
 // node kit.mjs qc <project>                    auto QC checks + annotated contact sheet
+// node kit.mjs lint-script <project>           script specificity & cliché lint
+// node kit.mjs audit <project>                 unified PASS/WARN/FAIL anti-mass-production audit
+// node kit.mjs record <project> --channel <c>  record project into channel_registry/<c>.json
 // node kit.mjs link <project>               point an existing project at this kit after moving it
 // node kit.mjs build <project>
 // node kit.mjs preview <project>            one still near the middle of every shot + contact sheet
@@ -34,7 +37,7 @@ if (cmd === 'sfx') {
   process.exit(r.status ?? 1);
 }
 
-if (!cmd || !target) die('usage: node kit.mjs new|link|build|preview|render|plan|qc <project> [options]');
+if (!cmd || !target) die('usage: node kit.mjs new|link|build|preview|render|plan|qc|lint-script|audit|record <project> [options]');
 const P = path.resolve(target);
 const frameFile = (dir, f) => path.join(dir, 'f' + String(f).padStart(4, '0') + '.jpg');
 
@@ -121,6 +124,17 @@ async function preview() {
 }
 
 async function renderAll() {
+  if (!has('force')) {
+    const { runAudit } = await import(pathToFileURL(path.join(ENGINE, 'tools', 'audit.mjs')).href);
+    const { report, text } = runAudit(P, {
+      channel: opt('channel', null),
+      registryDir: opt('registry', null) || undefined,
+    });
+    if (report.status === 'FAIL') {
+      process.stderr.write(text + '\n');
+      die('Render refused: anti-mass-production audit FAILED (' + report.summary.errors + ' error(s)). Fix the issues above or pass --force to override.');
+    }
+  }
   build();
   const total = Math.round(duration() * 30);
   const start = Number(opt('start', 0));
@@ -183,6 +197,11 @@ async function renderAll() {
   const picked = []; const n = Math.min(count, 36);
   for (let i = 0; i < n; i++) picked.push(start + Math.min(count - 1, Math.floor((i + 0.5) * count / n)));
   await sheetFrom(picked.map(f => frameFile(dir, f)), path.join(P, 'out', full ? 'frame_sheet.jpg' : 'range_sheet.jpg'));
+  if (full) {
+    const { recordRender } = await import(pathToFileURL(path.join(ENGINE, 'tools', 'channel_registry.mjs')).href);
+    const rec = recordRender(P, { channel: opt('channel', null), registryDir: opt('registry', null) || undefined });
+    if (rec) console.log('channel registry updated: ' + rec.file + ' (' + rec.totalVideos + ' video(s))');
+  }
 }
 
 if (cmd === 'new') {
@@ -239,10 +258,25 @@ else if (cmd === 'render') await renderAll();
 else if (cmd === 'qc') { build(); run(process.execPath, [path.join(ENGINE, 'tools', 'qc.mjs'), P]); }
 else if (cmd === 'plan') {
   const pArgs = [path.join(ENGINE, 'tools', 'plan_film.mjs'), P];
-  for (const flag of ['era', 'globe-dur', 'globe-hold', 'globe-spin', 'globe-zoom', 'channel', 'seed']) {
+  for (const flag of ['era', 'globe-dur', 'globe-hold', 'globe-spin', 'globe-zoom', 'channel', 'seed', 'registry']) {
     const v = opt(flag, null);
     if (v !== null) pArgs.push('--' + flag, v);
   }
   run(process.execPath, pArgs); build();
 }
-else die('Unknown command: ' + cmd);
+else if (cmd === 'lint-script') {
+  const sArgs = [path.join(ENGINE, 'tools', 'script_lint.mjs'), P];
+  for (const flag of ['channel', 'registry']) { const v = opt(flag, null); if (v !== null) sArgs.push('--' + flag, v); }
+  if (has('strict')) sArgs.push('--strict');
+  run(process.execPath, sArgs);
+} else if (cmd === 'audit') {
+  const aArgs = [path.join(ENGINE, 'tools', 'audit.mjs'), P];
+  for (const flag of ['channel', 'registry']) { const v = opt(flag, null); if (v !== null) aArgs.push('--' + flag, v); }
+  if (has('json')) aArgs.push('--json');
+  run(process.execPath, aArgs);
+} else if (cmd === 'record') {
+  const { recordRender } = await import(pathToFileURL(path.join(ENGINE, 'tools', 'channel_registry.mjs')).href);
+  const rec = recordRender(P, { channel: opt('channel', null), registryDir: opt('registry', null) || undefined });
+  if (!rec) die('No channel specified. Pass --channel <name> or set "channel" in project.json.');
+  console.log('Recorded "' + rec.id + '" in ' + rec.file + ' (' + rec.totalVideos + ' video(s))');
+} else die('Unknown command: ' + cmd);

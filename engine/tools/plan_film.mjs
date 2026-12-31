@@ -9,7 +9,8 @@ import path from 'path';
 import { ERA_CATALOG, PLACES } from './era_catalog.mjs';
 import { historyScenes } from '../web/history_catalog.js';
 import { rooms } from '../web/room_layouts.js';
-import { actions, actionSchedule, supportsEra } from './action_schedule.mjs';
+import { actions, actionSchedule, supportsEra, canonicalAction, orderByChannelLru } from './action_schedule.mjs';
+import { DEFAULT_REGISTRY_DIR, getLruUsageCounts, resolveChannelName } from './channel_registry.mjs';
 
 const args = process.argv.slice(2);
 const P = path.resolve(args[0] || '.');
@@ -41,6 +42,53 @@ function resolveGlobeCfg(overrides = {}) {
   return { duration: +(arriveAt + hold).toFixed(2), leadIn, spin, zoom, hold: +hold.toFixed(2), arriveAt, cardAt };
 }
 const GLOBE_CFG = resolveGlobeCfg();
+
+// Seeded PRNG + per-video variation knobs + per-channel LRU history
+function strHash(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const channelName = resolveChannelName(P, opt('channel', null));
+const registryDir = opt('registry', projectCfg.registryDir || DEFAULT_REGISTRY_DIR);
+const lru = getLruUsageCounts(channelName, registryDir, 6, projectCfg.id || path.basename(P));
+const seedArg = opt('seed', null);
+const VIDEO_PLAN_SEED = seedArg !== null
+  ? (Number(seedArg) || strHash(String(seedArg)))
+  : (projectCfg.seed != null ? Number(projectCfg.seed) : (strHash(path.basename(P) + '|' + (projectCfg.title || '') + '|' + (channelName || '') + '|' + lru.videoCount) % 99991) + 1);
+const prng = mulberry32(VIDEO_PLAN_SEED);
+function pickVaried(pool, avoidList = []) {
+  const recent = new Set(avoidList.slice(-2));
+  const fresh = pool.filter(x => !recent.has(x));
+  const src = fresh.length ? fresh : pool;
+  return src[Math.floor(prng() * src.length)];
+}
+const INTRO_VARIANTS = {
+  west_arc:    { dLon: -22, dLat: -10, ships: 3 },
+  east_arc:    { dLon: +22, dLat: -8,  ships: 2 },
+  north_sweep: { dLon: -14, dLat: +14, ships: 4 },
+  south_rise:  { dLon: +16, dLat: -14, ships: 2 },
+};
+const VARIATION = {
+  seed: VIDEO_PLAN_SEED,
+  channel: channelName || null,
+  introVariant: pickVaried(Object.keys(INTRO_VARIANTS), lru.recentIntroVariants),
+  cameraMix: pickVaried(['documentary_steady', 'cinematic_push', 'parallax_sweep', 'intimate_cut'], lru.recentCameraMixes),
+  grade: null, // filled after era is resolved
+  pack: pickVaried(['classic', 'cinema', 'editorial', 'history', 'bold'], []),
+  todBias: pickVaried(['day', 'morning', 'dusk'], []),
+  transitionStyle: pickVaried(['clean_cut', 'editorial_fade', 'whip_accent', 'dissolve_drift'], lru.recentTransitions),
+  chapterStyle: 'cartoon_bl',
+  musicVariant: 0,
+};
 
 const scriptPath = path.join(P, 'script.txt');
 if (!fs.existsSync(scriptPath)) {
@@ -207,39 +255,74 @@ function buildBeats() {
 const beats = buildBeats();
 
 // 4. Keyword pickers for set, costumes, props, time-of-day, expression, mood
+const localSetUses = new Map();
+function setRegistryKey(s) {
+  try {
+    const sample = String(s.call('day', 'dof', 'none'));
+    const hist = sample.match(/\bERA\.history\s*\(\s*['"]([^'"]+)['"]/);
+    if (hist) return 'ERA.history:' + hist[1];
+    const m = sample.match(/\b((?:MEDIEVAL|VIKING|JAPAN|WILDWEST|WW2|SET|S|HIST|ERA\.[A-Z0-9_]+|HISTORY\.[a-zA-Z0-9_]+)\.[a-zA-Z0-9_]+)\s*\(/);
+    return m ? m[1] : s.id;
+  } catch { return s.id; }
+}
+function channelSetUses(set) {
+  return (lru.setCounts.get(setRegistryKey(set)) || 0) + localWeight(set);
+}
+function localWeight(set) { return (localSetUses.get(set.id) || 0) * 2; }
+
 // Remember emitted shots only. Cutaways never consume a character location.
 function remember(recent, value) {
   recent.push(value);
   if (recent.length > 3) recent.shift();
 }
 
+function lruSet(candidates, beatIdx = 0) {
+  let best = candidates[0], bestScore = Infinity;
+  candidates.forEach((set, idx) => {
+    // Rotate ties deterministically, then prefer the channel's least recent sets.
+    const score = channelSetUses(set) + ((idx - beatIdx) % candidates.length + candidates.length) % candidates.length * 0.001;
+    if (score < bestScore) { best = set; bestScore = score; }
+  });
+  return best;
+}
+
 function pickSet(text, beatIdx) {
   const low = text.toLowerCase();
   const available = era.sets.filter(set => !recentSets.includes(set.id));
+  let chosen;
   if (!available.length) {
     // Short catalogs wrap to the least recently used set.
-    return era.sets.find(set => set.id === recentSets[0]);
-  }
-  const matches = era.sets.filter(set => set.specific && set.re.test(low));
-  const exact = matches.find(set => available.includes(set));
-  if (exact) return exact;
+    chosen = era.sets.find(set => set.id === recentSets[0]);
+  } else {
+    const matches = era.sets.filter(set => set.specific && set.re.test(low));
+    const exact = matches.filter(set => available.includes(set));
+    if (exact.length) chosen = lruSet(exact, 0);
 
-  let best, bestScore = 0;
-  for (const set of available) {
-    if (set.specific) continue;
-    const score = set.kw.filter(kw => low.includes(kw)).length;
-    if (score > bestScore) {
-      best = set;
-      bestScore = score;
+    if (!chosen) {
+      let bestScore = 0;
+      for (const set of available) {
+        if (set.specific) continue;
+        const score = set.kw.filter(kw => low.includes(kw)).length;
+        if (score > bestScore) bestScore = score;
+      }
+      if (bestScore > 0) {
+        // Keep the strongest story match; use channel history to break ties.
+        chosen = lruSet(available.filter(set => !set.specific && set.kw.filter(kw => low.includes(kw)).length === bestScore), 0);
+      }
+    }
+    if (!chosen) {
+      const setting = settings.get(matches[0]?.id);
+      const similar = setting ? available.filter(set => settings.get(set.id) === setting) : [];
+      if (similar.length) chosen = lruSet(similar, 0);
+    }
+    if (!chosen) {
+      const defaults = available.filter(set => !set.specific || set.id === era.defaultSet);
+      const pool = defaults.length ? defaults : available;
+      chosen = lruSet(pool, beatIdx + (VIDEO_PLAN_SEED % pool.length));
     }
   }
-  if (best) return best;
-  const setting = settings.get(matches[0]?.id);
-  const similar = setting && available.find(set => settings.get(set.id) === setting);
-  if (similar) return similar;
-  const defaults = available.filter(set => !set.specific || set.id === era.defaultSet);
-  const pool = defaults.length ? defaults : available;
-  return pool[beatIdx % pool.length];
+  if (chosen) localSetUses.set(chosen.id, (localSetUses.get(chosen.id) || 0) + 1);
+  return chosen;
 }
 
 function pickTod(text) {
@@ -249,7 +332,7 @@ function pickTod(text) {
   if (/\b(dusk|evening|sunset|twilight)\b/.test(low)) return 'dusk';
   if (/\b(fog|mist|storm|rain|cold|grey|overcast|winter)\b/.test(low)) return 'overcast';
   if (/\b(morning|early)\b/.test(low)) return 'morning';
-  return 'day';
+  return VARIATION.todBias || 'day';
 }
 
 function pickCast(text) {
@@ -306,12 +389,18 @@ fs.mkdirSync(path.dirname(outPath), { recursive: true });
 const lines = [];
 lines.push(`// Auto-generated shot list by kit.mjs plan (era: ${eraKey} — ${era.name})`);
 lines.push(`// Renderable as-is; customize characters, props, or camera presets freely.`);
-lines.push(`PROD.grade = '${era.grade}';`);
+VARIATION.era = eraKey;
+VARIATION.grade = pickVaried([era.grade, 'warm', 'golden', 'film', 'teal', 'dusk'], lru.recentGrades);
+const recentMusicNums = lru.recentMusicTracks.map(t => Number(String(t).split(':v')[1])).filter(Number.isFinite);
+VARIATION.musicVariant = pickVaried([0, 1, 2, 3], recentMusicNums);
+lines.push(`// Variation knobs: seed=${VARIATION.seed} intro=${VARIATION.introVariant} camera=${VARIATION.cameraMix} grade=${VARIATION.grade} tr=${VARIATION.transitionStyle} chapter=${VARIATION.chapterStyle} music=v${VARIATION.musicVariant}`);
+lines.push(`PROD.grade = '${VARIATION.grade}';`);
+lines.push(`PROD.pack = '${VARIATION.pack}';`);
 lines.push(`HERO = ${era.costumes.hero};`);
 era.costumes.cast.forEach((c, idx) => {
   lines.push(`const CAST_${idx} = ${c.expr};`);
 });
-lines.push(`const RHYTHM = createRhythm({ seed: ${eraKey.length * 17 + beats.length} });`);
+lines.push(`const RHYTHM = createRhythm({ seed: ${(VIDEO_PLAN_SEED + eraKey.length * 17 + beats.length) % 100000} });`);
 lines.push(`function nextPreset(kind, x, y, o = {}) {`);
 lines.push(`  const p = RHYTHM.next(kind);`);
 lines.push(`  if (p === 'establishingCrane') return establishingCrane(x, y, o);`);
@@ -413,15 +502,40 @@ function pickWeather(text) {
   return 'none';
 }
 
+const localBrollUses = new Map();
+function brollKey(r) {
+  try {
+    const s = String(r.call('day', 'none', 'dof', '0'));
+    const m = s.match(/BROLL\.[a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)?/);
+    return m ? m[0] : s.slice(0, 32);
+  } catch { return 'broll'; }
+}
+function pickLeastUsedRule(candidates) {
+  let best = candidates[0], bestSc = -Infinity;
+  for (const r of candidates) {
+    const k = brollKey(r);
+    const sc = -((localBrollUses.get(k) || 0) * 2.5) - Math.min(4.0, (lru.brollCounts.get(k) || 0) * 0.6) + prng() * 0.25;
+    if (sc > bestSc) { bestSc = sc; best = r; }
+  }
+  const bk = brollKey(best);
+  localBrollUses.set(bk, (localBrollUses.get(bk) || 0) + 1);
+  return best;
+}
 function pickBrollRule(text, eraName, fallbackIdx) {
   const low = text.toLowerCase();
   const eraRules = BROLL_RULES[eraName] || [];
   const matches = [...eraRules, ...GENERIC_BROLL].filter(rule => rule.re.test(low));
-  const fresh = matches.find(rule => !recentBroll.includes(rule));
-  if (fresh) return { rule: fresh, matched: true };
+  const freshEra = eraRules.filter(rule => rule.re.test(low) && !recentBroll.includes(rule));
+  const fresh = matches.filter(rule => !recentBroll.includes(rule));
+  if (fresh.length) return { rule: pickLeastUsedRule(freshEra.length ? freshEra : fresh), matched: true };
   const pool = [...eraRules.filter(rule => !rule.specific), ...GENERIC_BROLL]
     .filter(rule => !recentBroll.includes(rule));
-  return { rule: pool[fallbackIdx % pool.length], matched: matches.length > 0 };
+  if (!pool.length) {
+    const all = [...eraRules.filter(rule => !rule.specific), ...GENERIC_BROLL];
+    const oldest = recentBroll.find(rule => all.includes(rule)) || all[0];
+    return { rule: pickLeastUsedRule([oldest]), matched: matches.length > 0 };
+  }
+  return { rule: pickLeastUsedRule(pool), matched: matches.length > 0 };
 }
 
 function brollPresetExpr(presetName, dir) {
@@ -437,7 +551,7 @@ const silPath = path.join(P, 'voice', 'silences.json');
 const taggedSilences = fs.existsSync(silPath)
   ? (JSON.parse(fs.readFileSync(silPath, 'utf8').replace(/^\uFEFF/, '')).silences || [])
   : [];
-const schedule = actionSchedule(taggedSilences);
+const schedule = actionSchedule(taggedSilences, lru.actionLastUsed);
 let usedGlobe = false;
 const recentSets = [];
 const recentBroll = [];
@@ -483,13 +597,14 @@ for (let i = 0; i < beats.length; i++) {
     const gTiming = allotted < GLOBE_CFG.duration - 0.25
       ? resolveGlobeCfg({ duration: allotted, hold: Math.min(GLOBE_CFG.hold, Math.max(1.5, allotted * 0.32)) })
       : GLOBE_CFG;
-    const fromLon = +(place.lon - 22).toFixed(2);
-    const fromLat = +(place.lat - 10).toFixed(2);
+    const iv = INTRO_VARIANTS[VARIATION.introVariant] || INTRO_VARIANTS.west_arc;
+    const fromLon = +(place.lon + iv.dLon).toFixed(2);
+    const fromLat = +Math.max(-60, Math.min(72, place.lat + iv.dLat)).toFixed(2);
     lines.push(`// Globe intro allotted ${allotted.toFixed(2)}s (lead ${gTiming.leadIn}s + spin ${gTiming.spin}s + zoom ${gTiming.zoom}s + hold ${gTiming.hold}s)`);
     lines.push(`{ const a = ${tExpr};`);
     lines.push(`  cshot(a, globeZoomIn(), () => {`);
-    lines.push(`    MAP.map({ t0: a, style: 'globe', cam: MAP.buildGlobeCam(a, [${fromLon}, ${fromLat}], [${place.lon}, ${place.lat}], { duration: ${gTiming.duration}, leadIn: ${gTiming.leadIn}, spin: ${gTiming.spin}, zoom: ${gTiming.zoom}, hold: ${gTiming.hold} }), cities: [{ at: [${place.lon}, ${place.lat}], name: '', t0: a + ${gTiming.arriveAt} }], traffic: { ships: 3, planes: 0, cars: 0, people: 0 } });`);
-    lines.push(`    BROLL.locationCard('${place.label}', '', { alpha: ramp(U, a + ${gTiming.cardAt}, a + ${+(gTiming.cardAt + 0.45).toFixed(2)}) });`);
+    lines.push(`    MAP.map({ t0: a, style: 'globe', cam: MAP.buildGlobeCam(a, [${fromLon}, ${fromLat}], [${place.lon}, ${place.lat}], { duration: ${gTiming.duration}, leadIn: ${gTiming.leadIn}, spin: ${gTiming.spin}, zoom: ${gTiming.zoom}, hold: ${gTiming.hold} }), cities: [{ at: [${place.lon}, ${place.lat}], name: '', t0: a + ${gTiming.arriveAt} }], traffic: { ships: ${iv.ships}, planes: 0, cars: 0, people: 0 } });`);
+    lines.push(`    BROLL.locationCard('${place.label}', '', { pos: 'bl', alpha: ramp(U, a + ${gTiming.cardAt}, a + ${+(gTiming.cardAt + 0.45).toFixed(2)}) });`);
     lines.push(`  }, { tr: 'fade' });`);
     lines.push(`}`);
     i = endIdx - 1;
@@ -652,7 +767,8 @@ const suggestions = [];
   for (let i = 0; i < ordered.length; i++) {
     const b = ordered[i];
     const ancient = ['rome','greece','medieval','viking','egypt'].includes(eraKey);
-    let rule = DRAMATIC.find(d => d.re.test(b.text));
+    const dramatic = orderByChannelLru(DRAMATIC, lru.actionLastUsed, d => canonicalAction(d.visual));
+    let rule = dramatic.find(d => d.re.test(b.text));
     if (ancient && (!rule || rule.visual === 'firefight' || rule.visual === 'battle')) {
       if (/\bvolley\b/i.test(b.text)) rule = DRAMATIC.find(d => d.visual === 'arrow_volley');
       else if (/\b(battle|charge|clash|combat)\b/i.test(b.text)) rule = DRAMATIC.find(d => d.visual === 'battle_ancient');
@@ -684,14 +800,23 @@ fs.writeFileSync(outPath, lines.join('\n') + '\n');
 const soundPath = path.join(P, 'sound.json');
 if (!fs.existsSync(soundPath)) {
   const soundCfg = {
-    music: { mood: era.mood, sections: moodCues },
+    music: { mood: era.mood, variant: VARIATION.musicVariant, seed: VARIATION.seed, sections: moodCues },
     musicDb: -16,
     duckDb: -10,
     sfx: [],
   };
   fs.writeFileSync(soundPath, JSON.stringify(soundCfg, null, 2) + '\n');
+} else if (channelName || seedArg !== null) {
+  try {
+    const existing = JSON.parse(fs.readFileSync(soundPath, 'utf8').replace(/^\uFEFF/, ''));
+    existing.music = { ...(existing.music || { mood: era.mood }), variant: VARIATION.musicVariant, seed: VARIATION.seed };
+    fs.writeFileSync(soundPath, JSON.stringify(existing, null, 2) + '\n');
+  } catch {}
 }
 
+fs.mkdirSync(path.join(P, 'out'), { recursive: true });
+fs.writeFileSync(path.join(P, 'out', 'plan_variation.json'), JSON.stringify({ ...VARIATION, globe: GLOBE_CFG }, null, 2) + '\n');
 const brollPct = beats.length > 0 ? ((brollCount / beats.length) * 100).toFixed(1) : '0.0';
 console.log(`Planned ${beats.length} shots for era "${eraKey}" (${era.name}) -> ${outPath}`);
+console.log(`Variation: seed=${VARIATION.seed} intro=${VARIATION.introVariant} grade=${VARIATION.grade} camera=${VARIATION.cameraMix} music=${era.mood}:v${VARIATION.musicVariant}${channelName ? ' (channel=' + channelName + ', prior=' + lru.videoCount + ')' : ''}`);
 console.log(`Documentary B-roll: ${brollCount}/${beats.length} (${brollPct}%), Globe intro: ${usedGlobe ? 'yes' : 'no'}, mood sections: ${moodCues.map(m => m.mood + '@' + m.t + 's').join(', ')}`);

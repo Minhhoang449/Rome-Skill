@@ -7,3 +7,4 @@ out/
 .cache/
 /review/action-*/
 /review/actions.html
+channel_registry/

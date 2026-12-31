@@ -39,3 +39,11 @@ When adding a scene, copy the style and structure of an existing one in the same
 4. Show 2–3 stills of the new work to the user before committing.
 5. Briefly document the change in `SKILL.md` and `README_VI.md`.
 6. Clear commit message. Never commit render outputs, frames or temp projects. `.gitignore` already covers `node_modules/`, `frames/`, `frames-preview-range/`, `renders/`, `out/`, `*.log` and `.cache/`.
+
+## Anti-Mass-Production & Globe Intro Guard (Muse)
+
+- **Globe intro timing**: default is **8.0 s** (0.6 s lead-in + 2.6 s calm eased spin + 2.3 s slow zoom-in + 2.5 s destination hold with bottom-left cartoon location card). Configure in `project.json` (`"globe": { "duration": 8.0, "hold": 2.5 }`) or `--globe-dur` / `--globe-hold`.
+- **Required per-episode files**: `sources.md` (>= 2 verifiable historical sources/primary accounts) and `project.json` (`channel`, `title`, `angle`, `structure`).
+- **Always pass `--channel "<Channel Name>"`** when running `plan`, `audit`, and `render` so the planner rotates least-recently-used sets/B-roll/music/grades and logs to `channel_registry/<channel>.json`.
+- **Run `node kit.mjs audit <dir>` before rendering**: `kit.mjs render` refuses if the audit status is `FAIL` (override only for scratch tests with `--force`).
+- **Action scenes and channel history**: preserve the 180-second cooldown. Channel LRU applies to automatic action cutaways and silence suggestions; respect explicit silence visuals.

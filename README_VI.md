@@ -375,3 +375,36 @@ Dùng [silence: 5 visual=desert_axle] hoặc BROLL.action với ID trong docs/AC
 - 13 · surf_obstacles, parachute_roof, rubble_corner, carrier_launch, torpedo_wake, sub_dive, convoy_ice, blackout_block, flak_crossfire, pontoon_rescue
 - 14 · zeus_oak, titan_boulder, kraken_anchor, medusa_frieze, hydra_regrowth, thor_serpent, ra_sun_boat, anubis_balance, icarus_wax, world_tree_bridge
 - 15 · fault_market, tsunami_drawback, tornado_roof, wildfire_crown, pyroclastic_front, empty_granary, hail_orchard, avalanche_pass, mudslide_terraces, sinkhole_well
+
+---
+
+## Làm chậm cảnh bản đồ Trái Đất (Globe Intro)
+
+Cảnh mở đầu xoay bản đồ Trái Đất nay mặc định kéo dài **8,0 giây** (thay vì quay nhanh ~1,8 giây như trước) để người xem kịp nhìn rõ vị trí địa lý:
+
+- **0,6 s** mở đầu toàn cầu → **2,6 s** xoay êm (quintic easing, không giật) → **2,3 s** phóng to chậm vào điểm đến → **2,5 s** giữ khung rõ nét cùng thẻ địa danh góc dưới bên trái.
+- Bộ lập kế hoạch (`plan_film.mjs`) tự động gộp các nhịp mở đầu đủ 8 giây nên lời đọc và mốc thời gian vẫn khớp tuyệt đối.
+- Có thể tùy chỉnh trong `project.json` (`"globe": { "duration": 9.0, "hold": 3.0 }`) hoặc qua lệnh `node kit.mjs plan <thư-mục> --globe-dur 9 --globe-hold 3`.
+
+---
+
+## Lớp bảo vệ chống sản xuất hàng loạt & nội dung chung chung (cho Muse)
+
+Để tránh bị YouTube gắn cờ **Inauthentic Content** (nội dung lặp khuôn / sản xuất hàng loạt) và đảm bảo mỗi video 15–30 phút đều có giá trị thực, bộ công cụ bổ sung 4 lớp kiểm soát tự động:
+
+1. **Kiểm tra độ cụ thể kịch bản (`node kit.mjs lint-script <thư-mục>`)**:
+   - Bắt các câu sáo rỗng kiểu AI (*"throughout history"*, *"little did they know"*, *"in this video we will"*, *"let's dive in"*, *"fast forward"*...).
+   - Đo mật độ chi tiết cụ thể trên mỗi 150 từ (tên người, địa danh, năm/thế kỷ, con số đo lường, dẫn chứng nguồn gốc — cần ≥ 3,5 chi tiết/150 từ; dưới 2,0 sẽ báo `FAIL`).
+   - Bắt mở bài vòng vo (15 giây đầu phải vào thẳng tình huống hoặc sự kiện cụ thể), bắt lặp cấu trúc mở câu, và phát hiện câu bị dùng lại từ các tập trước của cùng kênh.
+2. **Sổ lịch sử chống trùng lặp giữa các video (`channel_registry/<tên-kênh>.json`)**:
+   - Tự động lưu sau mỗi lần render đầy đủ (hoặc chạy `node kit.mjs record <thư-mục> --channel "<Tên kênh>"`).
+   - Cảnh báo khi video mới trùng >40% chuỗi cảnh (lỗi >55%), trùng 3 cảnh mở đầu, trùng biến thể nhạc nền, lặp cùng một cấu trúc kịch bản hoặc công thức tiêu đề 3 tập liên tiếp, hay làm chủ đề quá giống nhau liên tiếp.
+   - Khi chạy `node kit.mjs plan <thư-mục> --channel "<Tên kênh>"`, bộ lập kế hoạch ưu tiên **cảnh và B-roll ít dùng nhất gần đây (LRU)** và tự xoay các nút biến thiên theo `seed` (hướng bay quả địa cầu, bộ chuyển động máy quay, tông màu, kiểu chuyển cảnh, biến thể nhạc nền).
+3. **Yêu cầu giá trị con người cho Muse**:
+   - Mỗi tập phải có file `sources.md` (ít nhất 2 nguồn lịch sử kiểm chứng được) và `project.json` ghi rõ `channel`, `title`, `angle` (góc nhìn riêng), `structure` (xoay vòng 6 cấu trúc cho từng kênh trong `SKILL.md`, không lặp 3 tập liền).
+4. **Kiểm toán tổng hợp & cổng chặn render (`node kit.mjs audit <thư-mục>`)**:
+   - In một báo cáo `PASS / WARN / FAIL` gộp kiểm tra kịch bản, độ độc nhất giữa các video, `sources.md`, và kết quả `qc`.
+   - Lệnh `node kit.mjs render <thư-mục>` tự chạy `audit` trước khi dựng hình và **từ chối render nếu FAIL** (chỉ bỏ qua khi thêm `--force` cho bản thử nghiệm).
+
+### Xoay vòng cảnh hành động theo từng kênh
+Lịch sử kênh lưu các cảnh hành động, gồm cả cảnh xen (`BROLL.action`) và khoảng lặng (`BROLL.silenceBeat`). Khi chạy `plan --channel "<Tên kênh>"`, các cảnh tự chọn và gợi ý khoảng lặng sẽ ưu tiên cảnh hành động phù hợp lâu chưa dùng nhất trên kênh đó. Cảnh chỉ định rõ bằng `[silence: 5 visual=gallop]` được giữ nguyên. Thời gian chờ 180 giây giữa hai lần dùng cùng một cảnh trong một video vẫn được áp dụng trước.
