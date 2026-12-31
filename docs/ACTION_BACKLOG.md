@@ -111,7 +111,7 @@ Một cảnh có thể dùng cho nhiều kênh. Với thần thoại, cột th�
 
 <a id="action-05"></a>
 
-## 05 · Trung cổ
+## 05 · ✅ Trung cổ
 
 | ID | Thời kỳ | Chuyển động | Camera | SFX | Kênh |
 |---|---|---|---|---|---|

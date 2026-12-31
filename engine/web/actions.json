@@ -62,5 +62,15 @@
   {"id":"ice_fishing_line","batch":4,"era":"viking","tod":"day","weather":"snow","camera":"follow","match":"ice fishing|ice fishing line","sfx":[["wind",0],["rope_creak",1.2],["splash",2.4]],"preview":2.5,"keys":[]},
   {"id":"thing_spears","batch":4,"era":"viking","tod":"dusk","weather":"none","camera":"push","match":"thing assembly|thing spears","sfx":[["crowd_murmur",0],["war_horn",1.2]],"preview":2.5,"keys":[]},
   {"id":"bog_iron","batch":4,"era":"viking","tod":"dusk","weather":"none","camera":"push","match":"bog iron|bog iron","sfx":[["fire_crackle",0],["hammer_anvil",1.2]],"preview":2.5,"keys":[]},
-  {"id":"cod_racks","batch":4,"era":"viking","tod":"dawn","weather":"none","camera":"pan","match":"drying cod|cod racks","sfx":[["wind",0],["sea_waves",1.2]],"preview":2.5,"keys":[]}
+  {"id":"cod_racks","batch":4,"era":"viking","tod":"dawn","weather":"none","camera":"pan","match":"drying cod|cod racks","sfx":[["wind",0],["sea_waves",1.2]],"preview":2.5,"keys":[]},
+  {"id":"counterweight_misfire","batch":5,"era":"medieval","tod":"day","weather":"none","camera":"follow","match":"trebuchet misfire|counterweight misfire","sfx":[["catapult",0],["explosion_far",2.8]],"preview":2.14,"keys":[]},
+  {"id":"gate_ram","batch":5,"era":"medieval","tod":"dusk","weather":"none","camera":"push","match":"battering ram|gate ram","sfx":[["chains",0],["crowd_heave",0.1],["wood_impact",3]],"preview":2.5,"keys":[]},
+  {"id":"joust_splinters","batch":5,"era":"medieval","tod":"day","weather":"none","camera":"pan","match":"joust|joust splinters","sfx":[["horse_gallop",0],["shield_wall_clash",2.35],["crowd_cheer",3]],"preview":2.5,"keys":[]},
+  {"id":"longbow_stakes","batch":5,"era":"medieval","tod":"dusk","weather":"rain","camera":"pan","match":"longbow stakes|longbow stakes","sfx":[["arrows_volley",0],["horse_neigh",1.2]],"preview":2.5,"keys":[]},
+  {"id":"ladder_push","batch":5,"era":"medieval","tod":"dawn","weather":"none","camera":"follow","match":"siege ladders|ladder push","sfx":[["crowd_heave",0],["chains",1.2]],"preview":2.5,"keys":[]},
+  {"id":"quarantine_rope","batch":5,"era":"medieval","tod":"night","weather":"fog","camera":"pan","match":"plague cordon|quarantine rope","sfx":[["chains",0],["temple_bell",1.2],["rope_creak",2.4]],"preview":2.5,"keys":[]},
+  {"id":"thatch_bucket","batch":5,"era":"medieval","tod":"dusk","weather":"none","camera":"pan","match":"thatch fire|thatch bucket","sfx":[["fire_crackle",0],["splash",2.5],["crowd_murmur",1]],"preview":2.5,"keys":[]},
+  {"id":"desert_crusade","batch":5,"era":"medieval","tod":"day","weather":"sand","camera":"push","match":"crusaders|desert crusade","sfx":[["wind",0],["footsteps_march",1.2],["horse_neigh",2.4]],"preview":2.5,"keys":[]},
+  {"id":"mill_runaway","batch":5,"era":"medieval","tod":"day","weather":"none","camera":"follow","match":"runaway mill|mill runaway","sfx":[["river",0],["rope_creak",1.2]],"preview":2.5,"keys":[]},
+  {"id":"drawbridge_cart","batch":5,"era":"medieval","tod":"dawn","weather":"none","camera":"pan","match":"drawbridge|drawbridge cart","sfx":[["chains",0],["splash",2.6],["horse_neigh",3]],"preview":2.5,"keys":[]}
 ]
