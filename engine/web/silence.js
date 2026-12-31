@@ -29,11 +29,13 @@ export function visualForSfx(sfx = []) {
   return 'wind';
 }
 
-export function bomberPlane(x, y, s, col, phase, alpha = 1) {
+export function bomberPlane(x, y, s, col, phase, alpha = 1, heavy = false) {
   g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha *= alpha;
   const dark = shade(col, -0.25), lite = shade(col, 0.18);
   // far wing (behind fuselage)
-  poly([[-30, -6], [30, -12], [70, -118], [20, -122], [-60, -10]], dark);
+  const wing = heavy ? [[-52,-6],[47,-6],[44,-152],[-19,-152]] :
+    [[-30,-6],[30,-12],[70,-118],[20,-122],[-60,-10]];
+  poly(wing, dark);
   // tail plane and fin
   poly([[-190, -4], [-150, -10], [-140, -44], [-176, -40]], dark);
   poly([[-206, 2], [-176, -86], [-140, -90], [-128, -6]], col);
@@ -55,13 +57,25 @@ export function bomberPlane(x, y, s, col, phase, alpha = 1) {
   g.restore();
   // cockpit glass and nose
   poly([[128, -22], [160, -16], [156, -4], [124, -8]], '#8fb3c9');
+  if (heavy) {
+    poly([[166,-14],[188,-6],[197,5],[194,14],[166,21]], '#b8e0ea');
+    line([[165,-14],[165,21]],5,dark);
+    line([[166,4],[195,4]],4,dark);
+    line([[182,-7],[182,16]],4,dark);
+  }
   for (let i = 0; i < 4; i++) rr(-90 + i * 44, -8, 18, 12, 3, '#7d9db3');
   // near wing
-  poly([[-40, 8], [50, 4], [96, 120], [30, 126], [-80, 16]], lite);
-  g.beginPath(); g.moveTo(-40, 8); g.lineTo(50, 4); g.lineTo(96, 120); g.lineTo(30, 126); g.lineTo(-80, 16); g.closePath();
+  const nearWing = heavy ? [[-52,8],[47,8],[44,152],[-19,152]] :
+    [[-40,8],[50,4],[96,120],[30,126],[-80,16]];
+  poly(nearWing, lite);
+  g.beginPath();
+  for (const [wx,wy] of nearWing) g.lineTo(wx,wy);
+  g.closePath();
   g.lineWidth = 3.5; g.strokeStyle = '#1a1418'; g.stroke();
   // engines and spinning prop blur
-  for (const [ex, ey, es] of [[34, -6, 0.8], [6, 30, 1.0]]) {
+  const engines = heavy ? [[6,-119,.56],[19,-54,.58],[19,54,.58],[6,119,.56]] :
+    [[34,-6,.8],[6,30,1]];
+  for (const [ex, ey, es] of engines) {
     rr(ex - 10, ey - 16 * es, 70, 32 * es, 12, shade(col, 0.05));
     g.lineWidth = 3; g.strokeStyle = '#1a1418'; g.strokeRect(ex - 10, ey - 16 * es, 70, 32 * es);
     const px = ex + 66, py = ey;

@@ -806,3 +806,6 @@ See docs/SCENE_BACKLOG.md and docs/SCENE_BACKLOG_01-13.md. Run node engine/tools
 - Batch 21 — egypt.floodRefuge, viking.turfHouse, ww2.stationShelter, wildwest.dustCellar, rome.fireBucket, greece.shipwreckCove, napoleon.thawingCamp, japan.quakeShelf, ww1.gasGong, medieval.frozenMoat.
 - Batch 22 — france.privateMenagerie, france.gardenMaze, egypt.crownCloset, medieval.royalHunt, renaissance.banquetMachine, victoria.servantsHall, rome.purpleCloth, napoleon.crownCase, greece.laurelWreath, viking.mimirWell.
 - Batch 23 — greece.odysseusBow, greece.persephoneGate, viking.fenrirChain, egypt.osirisChest, ww2.dummyAirfield, ww1.listeningTunnel, greece.achillesArmor, greece.sirenWax, viking.fimbulwinter, egypt.maatFeather.
+
+## Scene revisions
+- Use four-engine glass-nose bombers in WW2 formations.

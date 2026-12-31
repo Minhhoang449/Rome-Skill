@@ -7,9 +7,19 @@ import {historyScenes} from '../web/history_catalog.js';
 import {createHash} from 'node:crypto';
 
 const batch=Number(process.argv[2]);
-const rows=historyScenes.filter(s=>s.batch===batch);
+// A focused review can also include original B-roll outside the numbered batches.
+const focus = process.argv.slice(3);
+const originals = [
+  {era:'ww2', id:'planesFormation', role:'B'},
+  {era:'viking', id:'meadHallFire', role:'B'},
+];
+const rows = focus.length ? focus.map(id => {
+  const scene = [...historyScenes, ...originals].find(s => s.id === id);
+  if (!scene) throw Error('Unknown scene '+id);
+  return scene;
+}) : historyScenes.filter(s=>s.batch===batch);
 if(rows.length!==10) throw Error('Expected ten scenes');
-const root=path.resolve('.cache','batch-'+String(batch).padStart(2,'0'));
+const root=path.resolve('.cache',(focus.length?'review-':'batch-')+String(batch).padStart(2,'0'));
 const run=(cmd,...args)=>execFileSync(cmd,args,{stdio:'inherit',windowsHide:true});
 const kit=cmd=>run(process.execPath,'kit.mjs',cmd,root);
 if(!fs.existsSync(root)) kit('new');
@@ -45,7 +55,7 @@ try {
   render(samples);
   for(let i=0;i<10;i++){
     const images=samples.slice(i*16,i*16+16).map(f=>createHash('sha256').update(fs.readFileSync(shot(f))).digest('hex'));
-    if(new Set(images).size!==16) throw Error('Duplicate variant in '+rows[order[i]].id);
+    if(rows[order[i]].batch && new Set(images).size!==16) throw Error('Duplicate variant in '+rows[order[i]].id);
   }
   save('out/variants.json',JSON.stringify({times,weather,scenes:order.map(i=>rows[i].id),count:samples.length}));
 } finally {

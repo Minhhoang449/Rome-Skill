@@ -333,3 +333,6 @@ Xem docs/SCENE_BACKLOG.md và bản lưu docs/SCENE_BACKLOG_01-13.md. Chạy nod
 - Đợt 21 — egypt.floodRefuge, viking.turfHouse, ww2.stationShelter, wildwest.dustCellar, rome.fireBucket, greece.shipwreckCove, napoleon.thawingCamp, japan.quakeShelf, ww1.gasGong, medieval.frozenMoat.
 - Đợt 22 — france.privateMenagerie, france.gardenMaze, egypt.crownCloset, medieval.royalHunt, renaissance.banquetMachine, victoria.servantsHall, rome.purpleCloth, napoleon.crownCase, greece.laurelWreath, viking.mimirWell.
 - Đợt 23 — greece.odysseusBow, greece.persephoneGate, viking.fenrirChain, egypt.osirisChest, ww2.dummyAirfield, ww1.listeningTunnel, greece.achillesArmor, greece.sirenWax, viking.fimbulwinter, egypt.maatFeather.
+
+## Chỉnh sửa hình ảnh
+- Đội hình WW2 dùng biến thể bốn động cơ của bomberPlane. Với review_batch, có thể thêm 10 mã cảnh sau số đợt theo thứ tự 6 bối cảnh rồi 4 cảnh phụ.

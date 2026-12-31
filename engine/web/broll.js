@@ -724,7 +724,7 @@ function ww2TrenchTrack(o = {}) {
   if (o.location) locationCard(o.location, o.sub || '');
 }
 
-/** WW2: Generic twin-engine planes in V-formation across clouds (NO national insignia). */
+/** Four-engine bombers in V formation. */
 function ww2PlanesFormation(o = {}) {
   markBroll('ww2.planesFormation');
   periodDetail('sky', U);
@@ -734,30 +734,17 @@ function ww2PlanesFormation(o = {}) {
   if (o.dof) dof(o.dof);
 
   const count = clamp(o.count ?? 7, 3, 11);
-  const col = tod === 'night' ? '#1c222e' : '#2a2f36';
+  const col = tod === 'night' ? '#283244' : '#505e59';
   const speed = 155 * (o.motion ?? 1);
 
-  const drawPlane = (x, y, s) => {
-    g.save();
-    g.translate(x, y);
-    g.scale(s, s);
-    // Subtle contrail
-    line([[-38, -2], [-220, 12]], 5, rgba('#eef2f6', 0.22));
-    // Fuselage
-    poly([[-46, 0], [54, -4], [64, 0], [54, 5], [-46, 4]], col);
-    // Swept main wings (top-down / three-quarter silhouette, zero markings)
-    poly([[-8, -2], [16, -54], [28, -52], [14, -2], [28, 52], [16, 54], [-8, 3]], col);
-    // Twin engine nacelles
-    rr(6, -24, 22, 9, 3, shade(col, -0.15));
-    rr(6, 16, 22, 9, 3, shade(col, -0.15));
-    // Tailplane
-    poly([[-42, -1], [-32, -20], [-24, -19], [-30, 1], [-24, 20], [-32, 21]], col);
-    g.restore();
+  const drawPlane = (x, y, scale) => {
+    line([[x-66,y],[x-235,y+9]],5,rgba('#eef2f6',.24));
+    bomberPlane(x, y, scale * .33, col, U * 43 + y, 1, true);
   };
 
   put(80, () => {
     const localT = shotTiming(o).elapsed;
-    const baseShift = -160 + localT * (speed * 0.85);
+    const baseShift = 215 + localT * (speed * 0.85);
     for (let i = 0; i < count; i++) {
       const rank = Math.ceil(i / 2);
       const side = i % 2 === 0 ? 1 : -1;
