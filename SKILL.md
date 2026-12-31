@@ -813,3 +813,4 @@ See docs/SCENE_BACKLOG.md and docs/SCENE_BACKLOG_01-13.md. Run node engine/tools
 - Recede timber arches into the WW1 listening tunnel and add a geophone.
 - Vary interior materials, windows, floors and staging across 18 sets.
 - Detail the Prometheus hearth, Viking mead table and WW1 boot cutaway.
+- Avoid reusing the last three character sets and cutaways in film plans.

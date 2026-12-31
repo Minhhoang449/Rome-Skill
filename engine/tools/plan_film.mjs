@@ -179,20 +179,39 @@ function buildBeats() {
 const beats = buildBeats();
 
 // 4. Keyword pickers for set, costumes, props, time-of-day, expression, mood
-function pickSet(text, prevId, beatIdx) {
+// Remember emitted shots only. Cutaways never consume a character location.
+function remember(recent, value) {
+  recent.push(value);
+  if (recent.length > 3) recent.shift();
+}
+
+function pickSet(text, beatIdx) {
   const low = text.toLowerCase();
-  let best = null, bestSc = 0;
-  for (const s of era.sets) {
-    let sc = 0;
-    if (s.specific && s.re.test(low)) return s;
-    if (s.specific) continue;
-    for (const kw of s.kw) if (low.includes(kw)) sc += 2;
-    if (s.id === prevId && sc === 0) sc -= 0.5;
-    if (sc > bestSc) { bestSc = sc; best = s; }
+  const available = era.sets.filter(set => !recentSets.includes(set.id));
+  if (!available.length) {
+    // Short catalogs wrap to the least recently used set.
+    return era.sets.find(set => set.id === recentSets[0]);
   }
-  const defaults = era.sets.filter(s => !s.specific || s.id === era.defaultSet);
-  if (!best) best = defaults[beatIdx % defaults.length];
-  return best;
+  const matches = era.sets.filter(set => set.specific && set.re.test(low));
+  const exact = matches.find(set => available.includes(set));
+  if (exact) return exact;
+
+  let best, bestScore = 0;
+  for (const set of available) {
+    if (set.specific) continue;
+    const score = set.kw.filter(kw => low.includes(kw)).length;
+    if (score > bestScore) {
+      best = set;
+      bestScore = score;
+    }
+  }
+  if (best) return best;
+  const setting = settings.get(matches[0]?.id);
+  const similar = setting && available.find(set => settings.get(set.id) === setting);
+  if (similar) return similar;
+  const defaults = available.filter(set => !set.specific || set.id === era.defaultSet);
+  const pool = defaults.length ? defaults : available;
+  return pool[beatIdx % pool.length];
 }
 
 function pickTod(text) {
@@ -360,10 +379,12 @@ function pickWeather(text) {
 function pickBrollRule(text, eraName, fallbackIdx) {
   const low = text.toLowerCase();
   const eraRules = BROLL_RULES[eraName] || [];
-  for (const r of eraRules) if (r.re.test(low)) return { rule: r, matched: true };
-  for (const r of GENERIC_BROLL) if (r.re.test(low)) return { rule: r, matched: true };
-  const pool = [...eraRules.filter(r => !r.specific), ...GENERIC_BROLL];
-  return { rule: pool[fallbackIdx % pool.length], matched: false };
+  const matches = [...eraRules, ...GENERIC_BROLL].filter(rule => rule.re.test(low));
+  const fresh = matches.find(rule => !recentBroll.includes(rule));
+  if (fresh) return { rule: fresh, matched: true };
+  const pool = [...eraRules.filter(rule => !rule.specific), ...GENERIC_BROLL]
+    .filter(rule => !recentBroll.includes(rule));
+  return { rule: pool[fallbackIdx % pool.length], matched: matches.length > 0 };
 }
 
 function brollPresetExpr(presetName, dir) {
@@ -376,7 +397,9 @@ function brollPresetExpr(presetName, dir) {
 }
 
 let usedGlobe = false;
-let prevSetId = null;
+const recentSets = [];
+const recentBroll = [];
+const settings = new Map(historyScenes.filter(s => s.era === eraKey).map(s => [s.id,s.setting]));
 let charRun = 0;
 let brollRun = 0;
 let brollCount = 0;
@@ -387,8 +410,7 @@ for (let i = 0; i < beats.length; i++) {
   const b = beats[i];
   const tExpr = i === 0 ? '0' : (b.lineId != null ? `LS(${b.lineId})` : (b.wordIdx != null ? `T(${b.wordIdx})` : b.t0.toFixed(2)));
   const place = !usedGlobe && i <= 2 ? findPlace(b.text) : null;
-  const setObj = pickSet(b.text, prevSetId, i);
-  prevSetId = setObj.id;
+
   const tod = pickTod(b.text);
   const weather = pickWeather(b.text);
   const castPicked = pickCast(b.text);
@@ -423,6 +445,7 @@ for (let i = 0; i < beats.length; i++) {
     );
 
     if (wantBroll) {
+      remember(recentBroll, brPick.rule);
       brollCount++;
       brollFallbackIdx++;
       charRun = 0;
@@ -460,6 +483,8 @@ for (let i = 0; i < beats.length; i++) {
       lines.push(`  });`);
       lines.push(`}`);
     } else {
+      const setObj = pickSet(b.text, i);
+      remember(recentSets, setObj.id);
       charRun++;
       brollRun = 0;
       const sizeCycle = i === 0 ? 'wide' : (i % 3 === 1 ? 'medium' : i % 3 === 2 ? 'close' : 'wide');
