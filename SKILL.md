@@ -783,3 +783,4 @@ Use ERA.history with the ID after the dot for actor sets, or BROLL followed by t
 - Batch 03 — medieval.forge, rome.insula, greece.shrine, napoleon.aidTent, wildwest.waterStop, japan.fishAuction, victoria.pumpHandle, rome.sewerMouth, greece.styxFerry, ww2.supplyDrop.
 - Batch 04 — france.dressingRoom, egypt.scribeBench, ww1.railPlatform, medieval.townCourt, greece.delphi, viking.smokeHouse, napoleon.bridgeJam, renaissance.waxSeal, japan.fireWatch, greece.prometheusFire.
 - Batch 05 — victoria.laundry, rome.latrine, greece.gymnasium, egypt.quarry, ww2.blackoutCellar, medieval.apothecary, wildwest.telegraphKey, france.perfumeBench, greece.pandoraJar, ww1.messageWire.
+- Batch 06 — japan.checkpoint, renaissance.anatomyHall, viking.assembly, napoleon.bivouac, ww2.fieldHospital, greece.minosHall, egypt.tombLatch, medieval.drawbridge, victoria.gasLamp, greece.icarusWings.
