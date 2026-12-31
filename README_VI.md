@@ -324,3 +324,4 @@ Dùng ERA.history với phần tên sau dấu chấm cho bối cảnh nhân vậ
 Xem docs/SCENE_BACKLOG.md và bản lưu docs/SCENE_BACKLOG_01-13.md. Chạy node engine/tools/review_batch.mjs 14 để thử 16 tổ hợp thời gian và thời tiết cho mỗi cảnh.
 
 - Đợt 14 — medieval.guildScales, rome.streetKitchen, greece.cargoHold, egypt.waterLift, ww2.billetRoom, france.serviceStairs, victoria.meterCoins, napoleon.fordPosts, greece.waxTablet, ww1.soakedRations.
+- Đợt 15 — wildwest.stageDepot, japan.ferryToll, viking.repairSail, renaissance.customsShed, medieval.hostelLoft, rome.courierStable, greece.aeolusBag, egypt.sandBurial, ww2.railSwitch, france.luggageLift.

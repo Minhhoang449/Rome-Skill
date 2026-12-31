@@ -797,3 +797,4 @@ Use ERA.history with the ID after the dot for actor sets, or BROLL followed by t
 See docs/SCENE_BACKLOG.md and docs/SCENE_BACKLOG_01-13.md. Run node engine/tools/review_batch.mjs 14 for 16 time and weather variants per scene.
 
 - Batch 14 — medieval.guildScales, rome.streetKitchen, greece.cargoHold, egypt.waterLift, ww2.billetRoom, france.serviceStairs, victoria.meterCoins, napoleon.fordPosts, greece.waxTablet, ww1.soakedRations.
+- Batch 15 — wildwest.stageDepot, japan.ferryToll, viking.repairSail, renaissance.customsShed, medieval.hostelLoft, rome.courierStable, greece.aeolusBag, egypt.sandBurial, ww2.railSwitch, france.luggageLift.
