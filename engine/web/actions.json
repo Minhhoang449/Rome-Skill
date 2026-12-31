@@ -72,5 +72,15 @@
   {"id":"thatch_bucket","batch":5,"era":"medieval","tod":"dusk","weather":"none","camera":"pan","match":"thatch fire|thatch bucket","sfx":[["fire_crackle",0],["splash",2.5],["crowd_murmur",1]],"preview":2.5,"keys":[]},
   {"id":"desert_crusade","batch":5,"era":"medieval","tod":"day","weather":"sand","camera":"push","match":"crusaders|desert crusade","sfx":[["wind",0],["footsteps_march",1.2],["horse_neigh",2.4]],"preview":2.5,"keys":[]},
   {"id":"mill_runaway","batch":5,"era":"medieval","tod":"day","weather":"none","camera":"follow","match":"runaway mill|mill runaway","sfx":[["river",0],["rope_creak",1.2]],"preview":2.5,"keys":[]},
-  {"id":"drawbridge_cart","batch":5,"era":"medieval","tod":"dawn","weather":"none","camera":"pan","match":"drawbridge|drawbridge cart","sfx":[["chains",0],["splash",2.6],["horse_neigh",3]],"preview":2.5,"keys":[]}
+  {"id":"drawbridge_cart","batch":5,"era":"medieval","tod":"dawn","weather":"none","camera":"pan","match":"drawbridge|drawbridge cart","sfx":[["chains",0],["splash",2.6],["horse_neigh",3]],"preview":2.5,"keys":[]},
+  {"id":"yabusame_targets","batch":6,"era":"japan","tod":"dawn","weather":"none","camera":"follow","match":"yabusame|yabusame targets","sfx":[["horse_gallop",0],["arrows_volley",1.2]],"preview":2.5,"keys":[]},
+  {"id":"nagashino_screen","batch":6,"era":"japan","tod":"day","weather":"none","camera":"pan","match":"nagashino|nagashino screen","sfx":[["musket_volley",1],["horse_neigh",2]],"preview":2.37,"keys":[]},
+  {"id":"keep_embers","batch":6,"era":"japan","tod":"night","weather":"none","camera":"push","match":"castle fire|keep embers","sfx":[["fire_crackle",0],["wood_impact",2.4]],"preview":2.5,"keys":[]},
+  {"id":"fleet_typhoon","batch":6,"era":"japan","tod":"dusk","weather":"storm","camera":"pan","match":"mongol fleet|fleet typhoon","sfx":[["thunder",2.1],["sea_waves",0],["rope_creak",2.3]],"preview":2.5,"keys":[]},
+  {"id":"moon_rooftops","batch":6,"era":"japan","tod":"night","weather":"none","camera":"follow","match":"ninja rooftops|moon rooftops","sfx":[["wind",0],["footsteps_march",1.2]],"preview":2.5,"keys":[]},
+  {"id":"rice_dike","batch":6,"era":"japan","tod":"day","weather":"rain","camera":"pan","match":"rice breach|rice dike","sfx":[["river",0],["splash",1.2],["crowd_heave",2.4]],"preview":2.5,"keys":[]},
+  {"id":"palanquin_bend","batch":6,"era":"japan","tod":"dawn","weather":"none","camera":"follow","match":"palanquin|palanquin bend","sfx":[["footsteps_march",0],["crowd_murmur",1.2]],"preview":2.5,"keys":[]},
+  {"id":"fire_hooks","batch":6,"era":"japan","tod":"dusk","weather":"none","camera":"pan","match":"fire hooks|fire hooks","sfx":[["crowd_heave",0],["fire_crackle",1.2]],"preview":2.5,"keys":[]},
+  {"id":"cormorant_boats","batch":6,"era":"japan","tod":"night","weather":"none","camera":"follow","match":"cormorant fishing|cormorant boats","sfx":[["oars",0],["splash",1.2],["torch_ignite",2.4]],"preview":2.5,"keys":[]},
+  {"id":"kite_tangle","batch":6,"era":"japan","tod":"day","weather":"none","camera":"push","match":"kite festival|kite tangle","sfx":[["wind",0],["rope_creak",1.2],["crowd_cheer",2.4]],"preview":2.5,"keys":[]}
 ]

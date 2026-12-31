@@ -838,3 +838,4 @@ Use [silence: 5 visual=desert_axle] or BROLL.action with a catalog ID. See docs/
 - 03 · testudo_roof, circus_turn, arena_net, pompeii_awning, rome_firebreak, galley_cadence, alpine_elephants, aqueduct_breach, velarium_snap, triumph_spill
 - 04 · fjord_crosswind, shore_beaching, shield_corridor, funeral_drift, aurora_fjord, portage_rollers, ice_fishing_line, thing_spears, bog_iron, cod_racks
 - 05 · counterweight_misfire, gate_ram, joust_splinters, longbow_stakes, ladder_push, quarantine_rope, thatch_bucket, desert_crusade, mill_runaway, drawbridge_cart
+- 06 · yabusame_targets, nagashino_screen, keep_embers, fleet_typhoon, moon_rooftops, rice_dike, palanquin_bend, fire_hooks, cormorant_boats, kite_tangle

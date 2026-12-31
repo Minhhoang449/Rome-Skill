@@ -128,7 +128,7 @@ Một cảnh có thể dùng cho nhiều kênh. Với thần thoại, cột th�
 
 <a id="action-06"></a>
 
-## 06 · Nhật Bản
+## 06 · ✅ Nhật Bản
 
 | ID | Thời kỳ | Chuyển động | Camera | SFX | Kênh |
 |---|---|---|---|---|---|
