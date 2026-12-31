@@ -802,3 +802,4 @@ See docs/SCENE_BACKLOG.md and docs/SCENE_BACKLOG_01-13.md. Run node engine/tools
 - Batch 17 — napoleon.messLedger, ww2.wrongCrates, ww1.trenchJunction, greece.oarDeck, medieval.gateWinch, wildwest.wagonCircle, rome.shieldRain, viking.looseMooring, victoria.wrongClock, egypt.cartRut.
 - Batch 18 — greece.heraGarden, greece.midasTable, greece.sisyphusSlope, viking.dwarfWorkshop, egypt.reedFields, renaissance.maskShop, greece.goldenThread, greece.medusaShield, viking.gjallarhorn, egypt.solarEclipse.
 - Batch 19 — france.tastingRoom, medieval.bellowsPit, rome.wineTester, victoria.knockerRoute, japan.paperScreen, wildwest.undertakerShop, renaissance.lostPigment, egypt.reedTrap, ww1.ratRun, greece.crackedLyre.
+- Batch 20 — renaissance.observatory, victoria.dentalPedal, napoleon.balloonGround, ww1.telephoneExchange, ww2.projectionBooth, japan.woodblockPrint, medieval.candleClock, france.mechanicalBird, greece.waterOrgan, wildwest.windPump.
