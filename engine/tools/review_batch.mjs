@@ -8,6 +8,11 @@ import {rooms} from '../web/room_layouts.js';
 import {createHash} from 'node:crypto';
 
 const batch=Number(process.argv[2]);
+if (process.argv[2] === '--actions') {
+  const { reviewActions } = await import('./review_actions.mjs');
+  await reviewActions(Number(process.argv[3]));
+  process.exit(0);
+}
 // A focused review can also include original B-roll outside the numbered batches.
 const focus = process.argv.slice(3);
 const originals = [

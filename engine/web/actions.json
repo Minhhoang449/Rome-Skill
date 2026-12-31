@@ -1,0 +1,8 @@
+[
+  {"id":"battle_ancient","era":"rome","tod":"day","weather":"dust","match":"shield wall|shields clash|spears|clashing swords|swords|battle cry|phalanx|ancient battle","sfx":[["crowd_battle_cry",0],["shield_wall_clash",1.6],["sword_clash",3.3]],"preview":1.8,"keys":["shield_wall_clash","sword_clash","crowd_battle_cry"]},
+  {"id":"gallop","era":"medieval","tod":"dawn","weather":"dust","match":"cavalry|gallop(?:ing)?|horses charge","sfx":[["horse_gallop",0],["horse_neigh",2.6],["horse_gallop",3]],"preview":2.4,"keys":["horse_gallop"]},
+  {"id":"sea_storm","era":"viking","tod":"overcast","weather":"rain","match":"storm at sea|stormy sea|rough seas|waves|open sea|shipwreck","sfx":[["sea_waves",0],["rain",0],["thunder",2.2],["splash",3.2]],"preview":2.25,"keys":["sea_waves"]},
+  {"id":"naval_battle","era":"france","tod":"dusk","weather":"smoke","match":"naval battle|broadside|ship cannons|warships","sfx":[["sea_waves",0],["cannon_ship",1.1],["splash",1.9],["cannon_ship",3.1],["splash",3.9]],"preview":1.98,"keys":["cannon_ship"]},
+  {"id":"arrow_volley","era":"greece","tod":"day","weather":"none","match":"arrows?|archers?|bowmen","sfx":[["war_horn",0],["arrows_volley",0.6],["arrows_volley",1.2],["shield_wall_clash",3.8]],"preview":2.35,"keys":["arrows_volley"]},
+  {"id":"siege","era":"medieval","tod":"dusk","weather":"none","match":"trebuchets?|catapults?|siege|breach the wall","sfx":[["rope_creak",0],["catapult",1.2],["explosion_far",3.3],["stone_drag",3.6]],"preview":3.55,"keys":["catapult"]}
+]

@@ -535,21 +535,32 @@ function contextBefore(t) {
   return best || '';
 }
 
+const actions = JSON.parse(fs.readFileSync(new URL('../web/actions.json', import.meta.url)));
 for (const sb of taggedSilences) {
   const cues = (sb.sfx || []).map(c => ({ name: c.name, t: +(sb.t + (c.offset || 0)).toFixed(3) }));
   const visual = sb.visual || 'wind';
-  const shakes = cues.filter(c => /^(explosion|artillery)/.test(c.name)).map(c => '[' + c.t + ', 0.55, 16]');
+  const action = actions.find(a => a.id === visual || (visual==='sea' && a.id==='sea_storm'));
+  const context = contextBefore(sb.t);
+  const time = pickTod(context);
+  const weather = pickWeather(context);
+  const tod = time==='day' && action && !/\bday\b/i.test(context) ? action.tod : time;
+  const conditions = weather==='none' ? action?.weather || 'none' : weather;
   lines.push('');
   lines.push('// [SILENCE] ' + sb.t.toFixed(2) + '-' + sb.end.toFixed(2) + ' s: narrator pauses; SFX ' + ((sb.sfx || []).map(c => c.name).join(', ') || 'none') + '; visual ' + visual);
   lines.push('{ const a = ' + sb.t.toFixed(3) + ';');
   lines.push('  cshot(a, horizonHold(0, -40, { dx: 120 }), ({ u, dof }) => {');
-  lines.push("    BROLL.silenceBeat({ t0: a, dur: " + sb.dur.toFixed(3) + ", u, visual: '" + visual + "', cues: " + JSON.stringify(cues) + ", tod: '" + pickTod(contextBefore(sb.t)) + "', dof });");
-  lines.push("  }, { tr: 'cut'" + (shakes.length ? ', shake: [' + shakes.join(', ') + ']' : '') + ' });');
+  lines.push('    BROLL.silenceBeat({ ...' + JSON.stringify({dur:sb.dur,visual,cues,tod,weather:conditions,era:eraKey}) + ', t0:a, u, dof });');
+  lines.push("  }, { tr: 'cut', shake: BROLL.silenceShakes(" + JSON.stringify(cues) + ", a) });");
   lines.push('}');
 }
 
 // Suggestions: dramatic moments without a tagged silence, about one per 60-90 s.
 const DRAMATIC = [
+  ...actions.map(action => ({
+    re: new RegExp('\\b(?:' + action.match + ')\\b', 'i'),
+    tag: '[silence: 5 visual=' + action.id + ' sfx=' + action.sfx.map(([name,t]) => name+'@'+t).join(',') + ']',
+    visual: action.id,
+  })),
   { re: /\b(bombers?|air raid|bombing|bombs? (fall|drop)|planes overhead)\b/i, tag: '[silence: 5 sfx=bomber_flyover,bomb_whistle,explosion_near]', visual: 'bomber' },
   { re: /\b(gunfire|firefight|machine guns?|rifles?|volley|under fire|battle rages|exchange fire)\b/i, tag: '[silence: 4 sfx=firefight_ambience,rifle_volley,machine_gun_burst]', visual: 'firefight' },
   { re: /\b(drag(ged|ging)?|haul(ed|ing)?|pull(ed|ing)? (the )?(ropes?|stones?|blocks?)|sledges?|limestone blocks?)\b/i, tag: '[silence: 5 sfx=stone_drag,rope_creak,crowd_heave,heavy_breathing]', visual: 'stone' },

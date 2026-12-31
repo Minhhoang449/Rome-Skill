@@ -814,3 +814,9 @@ See docs/SCENE_BACKLOG.md and docs/SCENE_BACKLOG_01-13.md. Run node engine/tools
 - Vary interior materials, windows, floors and staging across 18 sets.
 - Detail the Prometheus hearth, Viking mead table and WW1 boot cutaway.
 - Avoid reusing the last three character sets and cutaways in film plans.
+
+## Outdoor action beats
+
+Use [silence: 5 visual=gallop] for a 4–8 second beat with automatic effects or override with sfx=. Pass tod, weather and era to BROLL.silenceBeat. Copy web/actions.json and web/outdoor_actions.js with silence.js when updating projects. Run node engine/tools/review_batch.mjs --actions 1 for six demos and a contact sheet.
+
+- Batch 1 · battle_ancient, gallop, sea_storm, naval_battle, arrow_volley, siege.

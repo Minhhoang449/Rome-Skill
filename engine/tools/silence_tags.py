@@ -28,6 +28,10 @@ VISUALS = {
     "sea_waves": "sea", "boat_engine": "sea", "wind": "wind", "fire_crackle": "fire",
 }
 
+with open(os.path.join(os.path.dirname(__file__), "..", "web", "actions.json"), encoding="utf8") as catalog:
+    ACTIONS = {entry["id"]: entry for entry in json.load(catalog)}
+VISUALS.update({key: name for name, action in ACTIONS.items() for key in action["keys"]})
+
 # Default cue offsets (fraction of the silence, or seconds) when the tag gives no offsets.
 DEFAULT_PATTERNS = {
     "bomber": [("bomber_flyover", 0.0), ("bomb_whistle", 0.42), ("explosion_near", 0.74)],
@@ -145,6 +149,10 @@ def finish_cues(beat):
     """Fill default offsets and gains."""
     dur = beat["dur"]
     sfx = beat["sfx"]
+    visual = {"battle": "battle_ancient", "sea": "sea_storm"}.get(beat.get("visual"), beat.get("visual"))
+    if not sfx and visual in ACTIONS:
+        sfx.extend({"name": name, "offset": round(offset * dur / 5, 3)}
+                   for name, offset in ACTIONS[visual]["sfx"])
     n = len(sfx)
     for i, c in enumerate(sfx):
         if "offset" not in c:

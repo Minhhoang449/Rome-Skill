@@ -341,3 +341,9 @@ Xem docs/SCENE_BACKLOG.md và bản lưu docs/SCENE_BACKLOG_01-13.md. Chạy nod
 - 18 nội thất có bố cục riêng trong room_layouts.js dùng chung cho bản dựng và ảnh duyệt.
 - Bổ sung đạo cụ cho prometheusFire, meadHallFire và ww1.bootMud.
 - Bộ lập phim nhớ ba bối cảnh nhân vật và ba cảnh phụ gần nhất. Khi ít lựa chọn, ưu tiên cảnh lâu nhất chưa dùng.
+
+## Cảnh hành động ngoài trời
+
+Dùng [silence: 5 visual=gallop] trong kịch bản, thay gallop bằng mã dưới đây. Chọn 4–8 giây. Thời điểm SFX mặc định co giãn theo độ dài. Có thể ghi đè bằng sfx=. Chạy node engine/tools/review_batch.mjs --actions 1 để tạo sáu MP4 và ảnh ghép trong .cache/action-1/out.
+
+- Đợt 1 · battle_ancient, gallop, sea_storm, naval_battle, arrow_volley, siege.

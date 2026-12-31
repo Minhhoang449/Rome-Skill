@@ -10,6 +10,8 @@ import {
 import * as C from './rig.js';
 import * as W2 from './ww2_world.js';
 import { skyPass, landscapePan, weatherOverlay } from './broll.js';
+import actions from './actions.json' with { type: 'json' };
+import { outdoorAction } from './outdoor_actions.js';
 
 export const SILENCE_VISUALS = {
   bomber_flyover: 'bomber', plane_pass: 'bomber', bomb_whistle: 'bomber',
@@ -18,6 +20,8 @@ export const SILENCE_VISUALS = {
   stone_drag: 'stone', rope_creak: 'stone', crowd_heave: 'stone', grunts: 'stone', heavy_breathing: 'stone',
   footsteps_march: 'march', horse_gallop: 'gallop', sword_clash: 'battle', crowd_battle_cry: 'battle',
   sea_waves: 'sea', boat_engine: 'sea', wind: 'wind', fire_crackle: 'fire',
+  ...Object.fromEntries(actions.flatMap(action => action.keys.map(key => [key, action.id]))),
+  ...Object.fromEntries(actions.map(action => [action.id, action.id])),
 };
 
 /** Pick a visual from SFX cue names (strings or {name}). */
@@ -490,10 +494,6 @@ const SCENES = {
   firefight: firefightSilence,
   stone: stoneDragSilence,
   march: marchSilence,
-  gallop: marchSilence,
-  battle: firefightSilence,
-  sea: (o) => landscapePan({ tod: o.tod || 'morning', weather: 'none', dof: o.dof }),
-  wind: genericSilence,
   fire: fireSilence,
 };
 
@@ -504,10 +504,14 @@ const SCENES = {
  */
 export function silenceBeat(o = {}) {
   const visual = o.visual || visualForSfx(o.sfx || o.cues || []);
-  (SCENES[visual] || genericSilence)(o);
+  const id = ({ battle:'battle_ancient', sea:'sea_storm' })[visual] || visual;
+  const action = actions.find(entry => entry.id === id);
+  if (action || id === 'wind') {
+    outdoorAction(id, { ...action, ...o }, weatherOverlay);
+  } else (SCENES[id] || genericSilence)(o);
 }
 
 /** Camera shake entries for explosion cues: [[t, duration, amplitude], ...] */
 export function silenceShakes(cues = [], t0 = 0) {
-  return cues.filter(c => /^explosion|artillery/.test(c.name || '')).map(c => [c.t ?? t0 + (c.offset || 0), 0.55, 16]);
+  return cues.filter(c => /^(explosion|artillery|cannon_ship|thunder|mortar|grenade|musket_volley|shield_wall_clash)/.test(c.name || '')).map(c => [c.t ?? t0 + (c.offset || 0), 0.42, 11]);
 }
