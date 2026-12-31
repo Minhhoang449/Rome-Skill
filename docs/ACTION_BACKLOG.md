@@ -230,7 +230,7 @@ Một cảnh có thể dùng cho nhiều kênh. Với thần thoại, cột th�
 
 <a id="action-12"></a>
 
-## 12 · Thế chiến I
+## 12 · ✅ Thế chiến I
 
 | ID | Thời kỳ | Chuyển động | Camera | SFX | Kênh |
 |---|---|---|---|---|---|

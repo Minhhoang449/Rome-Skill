@@ -371,3 +371,4 @@ Dùng [silence: 5 visual=desert_axle] hoặc BROLL.action với ID trong docs/AC
 - 09 · square_defense, limber_turn, cuirass_glint, winter_retreat, trafalgar_cut, pontoon_break, powder_rain, courier_swap, eagle_recovery, field_kitchen
 - 10 · coach_luggage, train_robbery, cattle_split, high_noon, dust_devil, gold_rush, rope_bridge, water_tower, telegraph_repair, wagon_river
 - 11 · night_express, factory_whistle, gaslight_round, liner_list, balloon_wedding, iron_bridge, sewer_flush, penny_farthing, ice_delivery, dock_crane
+- 12 · trench_ladder_snap, gas_lowland, mark_trench_span, biplane_spiral, zeppelin_drop, rail_gun, pigeon_release, crater_stretcher, observation_tether, armistice_silence

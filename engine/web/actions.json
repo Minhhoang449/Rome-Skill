@@ -132,5 +132,15 @@
   {"id":"sewer_flush","batch":11,"era":"victoria","tod":"dusk","weather":"rain","camera":"pan","match":"sewer gate|sewer flush","sfx":[["river",0],["splash",1.2]],"preview":2.5,"keys":[]},
   {"id":"penny_farthing","batch":11,"era":"victoria","tod":"day","weather":"none","camera":"follow","match":"penny farthing|penny farthing","sfx":[["wood_impact",2],["crowd_murmur",0.3]],"preview":2.5,"keys":[]},
   {"id":"ice_delivery","batch":11,"era":"victoria","tod":"day","weather":"none","camera":"pan","match":"ice delivery|ice delivery","sfx":[["stone_drag",0],["market_bustle",1.2]],"preview":2.5,"keys":[]},
-  {"id":"dock_crane","batch":11,"era":"victoria","tod":"day","weather":"none","camera":"follow","match":"steam crane|dock crane","sfx":[["steam_whistle",0],["chains",1.2],["crowd_heave",2.4]],"preview":2.5,"keys":[]}
+  {"id":"dock_crane","batch":11,"era":"victoria","tod":"day","weather":"none","camera":"follow","match":"steam crane|dock crane","sfx":[["steam_whistle",0],["chains",1.2],["crowd_heave",2.4]],"preview":2.5,"keys":[]},
+  {"id":"trench_ladder_snap","batch":12,"era":"ww1","tod":"dawn","weather":"none","camera":"push","match":"broken trench ladder|trench ladder snap","sfx":[["wood_impact",1.8],["grunts",0.2],["artillery_distant",2.4]],"preview":2.63,"keys":[]},
+  {"id":"gas_lowland","batch":12,"era":"ww1","tod":"dusk","weather":"none","camera":"pan","match":"poison gas|gas lowland","sfx":[["wind",0],["heavy_breathing",1.2]],"preview":2.5,"keys":[]},
+  {"id":"mark_trench_span","batch":12,"era":"ww1","tod":"day","weather":"rain","camera":"follow","match":"mark i tank|mark trench span","sfx":[["tank_tracks",0],["stone_drag",2.22]],"preview":2.5,"keys":[]},
+  {"id":"biplane_spiral","batch":12,"era":"ww1","tod":"day","weather":"none","camera":"follow","match":"biplanes|biplane spiral","sfx":[["plane_pass",0],["machine_gun_burst",2.1]],"preview":2.5,"keys":[]},
+  {"id":"zeppelin_drop","batch":12,"era":"ww1","tod":"night","weather":"none","camera":"follow","match":"zeppelin raid|zeppelin drop","sfx":[["wind",0],["bomb_whistle",1],["explosion_far",2.68]],"preview":2.96,"keys":[]},
+  {"id":"rail_gun","batch":12,"era":"ww1","tod":"dawn","weather":"none","camera":"push","match":"railway gun|rail gun","sfx":[["artillery_distant",0],["explosion_near",2.14]],"preview":2.38,"keys":[]},
+  {"id":"pigeon_release","batch":12,"era":"ww1","tod":"day","weather":"none","camera":"follow","match":"carrier pigeon|pigeon release","sfx":[["wing_flap",0],["artillery_distant",1.2]],"preview":2.5,"keys":[]},
+  {"id":"crater_stretcher","batch":12,"era":"ww1","tod":"dusk","weather":"rain","camera":"pan","match":"stretcher bearers|crater stretcher","sfx":[["footsteps_march",0],["explosion_far",2],["splash",2.2]],"preview":2.5,"keys":[]},
+  {"id":"observation_tether","batch":12,"era":"ww1","tod":"day","weather":"none","camera":"follow","match":"observation balloon|observation tether","sfx":[["wind",0],["rope_creak",1.2],["chains",2.4]],"preview":2.5,"keys":[]},
+  {"id":"armistice_silence","batch":12,"era":"ww1","tod":"dawn","weather":"none","camera":"pan","match":"armistice|armistice silence","sfx":[["artillery_distant",0],["birds_morning",2.81]],"preview":3.72,"keys":[]}
 ]
