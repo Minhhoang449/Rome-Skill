@@ -405,12 +405,21 @@ export function flyover(x0 = -480, x1 = 480, y = -130, o = {}) {
  *   const R = createRhythm();
  *   cshot(a, R.next('establish', 0, 165), ({ dof }) => { ... });
  */
-export function createRhythm() {
+export function createRhythm(opts = {}) {
   let lastPreset = null;
   let lastSize = null;
   let sameSizeRun = 0;
   let dirFlip = 1;
   const history = [];
+  const seed = opts && opts.seed != null ? (Number(opts.seed) >>> 0) : null;
+  let rngState = seed == null ? 0 : (seed || 1);
+  const rand = () => {
+    if (seed == null) return 0;
+    rngState |= 0; rngState = (rngState + 0x6D2B79F5) | 0;
+    let t = Math.imul(rngState ^ (rngState >>> 15), 1 | rngState);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 
   const POOLS = {
     tension:   ['reactionPunch', 'dollyPushBlurCrowd', 'punchInCloseup'],
@@ -449,8 +458,10 @@ export function createRhythm() {
         return pr;
       }
       const pool = POOLS[beat] || ['parallaxTrack', 'dollyPushBlurCrowd', 'reactionPunch', 'rackFocus', 'punchInCloseup'];
-      let chosen = pool.find((n) => n !== lastPreset && !(sameSizeRun >= 2 && make(n, x, y, o).size === lastSize));
-      if (!chosen) chosen = pool.find((n) => n !== lastPreset) || pool[0];
+      const eligible = pool.filter((n) => n !== lastPreset && !(sameSizeRun >= 2 && make(n, x, y, o).size === lastSize));
+      const fallback = pool.filter((n) => n !== lastPreset);
+      const choices = eligible.length ? eligible : (fallback.length ? fallback : pool);
+      const chosen = seed == null ? choices[0] : choices[Math.floor(rand() * choices.length)];
       const pr = make(chosen, x, y, o);
       dirFlip = -dirFlip;
       sameSizeRun = pr.size === lastSize ? sameSizeRun + 1 : 1;

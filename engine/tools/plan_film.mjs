@@ -405,14 +405,8 @@ era.costumes.cast.forEach((c, idx) => {
 });
 lines.push(`const RHYTHM = createRhythm({ seed: ${(VIDEO_PLAN_SEED + eraKey.length * 17 + beats.length) % 100000} });`);
 lines.push(`function nextPreset(kind, x, y, o = {}) {`);
-lines.push(`  const p = RHYTHM.next(kind);`);
-lines.push(`  if (p === 'establishingCrane') return establishingCrane(x, y, o);`);
-lines.push(`  if (p === 'whipArrive') return whipArrive(x, y, { span: 380, dir: 1, ...o });`);
-lines.push(`  if (p === 'parallaxTrack') return parallaxTrack(x - 180, x + 180, y, o);`);
-lines.push(`  if (p === 'dollyPushBlurCrowd') return dollyPushBlurCrowd(x, y, o);`);
-lines.push(`  if (p === 'rackFocus') return rackFocus(x, y, o);`);
-lines.push(`  if (p === 'reactionPunch') return reactionPunch(x, y, o);`);
-lines.push(`  return punchInCloseup(x, y, o);`);
+lines.push(`  const beat = kind === 'wide' ? 'establish' : kind === 'close' ? 'detail' : kind === 'medium' ? 'travel' : kind;`);
+lines.push(`  return RHYTHM.next(beat, x, y, o);`);
 lines.push(`}`);
 lines.push('');
 
