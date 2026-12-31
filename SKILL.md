@@ -821,3 +821,4 @@ Use [silence: 5 visual=gallop] for a 4–8 second beat with automatic effects or
 
 - Batch 1 · battle_ancient, gallop, sea_storm, naval_battle, arrow_volley, siege.
 - Batch 2 · city_burning, ww1_trench_charge, tank_advance, dogfight, paratroopers, beach_landing.
+- Batch 3 · musket_volley, longship_raid, stagecoach_chase, samurai_duel_wind, chariot_race, volcano_eruption.

@@ -348,3 +348,4 @@ Dùng [silence: 5 visual=gallop] trong kịch bản, thay gallop bằng mã dư�
 
 - Đợt 1 · battle_ancient, gallop, sea_storm, naval_battle, arrow_volley, siege.
 - Đợt 2 · city_burning, ww1_trench_charge, tank_advance, dogfight, paratroopers, beach_landing.
+- Đợt 3 · musket_volley, longship_raid, stagecoach_chase, samurai_duel_wind, chariot_race, volcano_eruption.
