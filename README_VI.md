@@ -330,3 +330,4 @@ Xem docs/SCENE_BACKLOG.md và bản lưu docs/SCENE_BACKLOG_01-13.md. Chạy nod
 - Đợt 18 — greece.heraGarden, greece.midasTable, greece.sisyphusSlope, viking.dwarfWorkshop, egypt.reedFields, renaissance.maskShop, greece.goldenThread, greece.medusaShield, viking.gjallarhorn, egypt.solarEclipse.
 - Đợt 19 — france.tastingRoom, medieval.bellowsPit, rome.wineTester, victoria.knockerRoute, japan.paperScreen, wildwest.undertakerShop, renaissance.lostPigment, egypt.reedTrap, ww1.ratRun, greece.crackedLyre.
 - Đợt 20 — renaissance.observatory, victoria.dentalPedal, napoleon.balloonGround, ww1.telephoneExchange, ww2.projectionBooth, japan.woodblockPrint, medieval.candleClock, france.mechanicalBird, greece.waterOrgan, wildwest.windPump.
+- Đợt 21 — egypt.floodRefuge, viking.turfHouse, ww2.stationShelter, wildwest.dustCellar, rome.fireBucket, greece.shipwreckCove, napoleon.thawingCamp, japan.quakeShelf, ww1.gasGong, medieval.frozenMoat.

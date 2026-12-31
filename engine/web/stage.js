@@ -157,7 +157,10 @@ export function stage(scene,t,o,art){
       const x=hsh(i+24)*3260-1630,y=49+hsh(i*3)*590;
       ell(x+(water?24*Math.sin(t*2+i):0),y,18+hsh(i)*55,water?4:2,rgba(cream,water?.53:.22));
     }
-    if(water && o.actors){
+    if(scene.id==='shipwreckCove'){
+      ell(0,666,2730,590,'#e3bc88');
+      for(let i=0;i<74;i++)ell(hsh(i)*2630-1315,145+hsh(i+57)*353,13+hsh(i+4)*28,8,'#b08972');
+    } else if(water && o.actors){
       for(let i=-9;i<=9;i++){
         const a=i*139;
         shape([[a,82],[a+139,82],[2*a+278,930],[2*a,930]],i%2?'#b37346':'#985331');

@@ -1,6 +1,6 @@
 # Kế hoạch mở rộng thư viện cảnh · Đợt 14–23
 
-**Đã duyệt · 7/10 đợt hoàn thành · 70/100 cảnh mới · QC 0 lỗi**
+**Đã duyệt · 8/10 đợt hoàn thành · 80/100 cảnh mới · QC 0 lỗi**
 
 Kế hoạch gồm 100 cảnh mới và 50 cảnh dùng lại từ thư viện 200 cảnh ban đầu. Mỗi cảnh chỉ tính một lần, kể cả khi đổi thời tiết, giờ và góc máy. Khi hoàn tất, thư viện có 300 cảnh. Báo cáo QC và ảnh ghép nằm trong .cache/batch-NN/out. Cảnh Xong đã qua QC hình ảnh. Dự án thử không có lời hoặc bản phối âm thanh.
 
@@ -43,7 +43,7 @@ Một cảnh có thể phục vụ nhiều kênh. Số kênh cho biết nơi có
 | 18 · P2 | Thần thoại và nghề thủ công | `greece.heraGarden` · `greece.midasTable` · `greece.sisyphusSlope` · `viking.dwarfWorkshop` · `egypt.reedFields` · `renaissance.maskShop` · `greece.goldenThread` · `greece.medusaShield` · `viking.gjallarhorn` · `egypt.solarEclipse` | 10/10 |
 | 19 · P2 | Nghề lạ và chuyện dở khóc dở cười | `france.tastingRoom` · `medieval.bellowsPit` · `rome.wineTester` · `victoria.knockerRoute` · `japan.paperScreen` · `wildwest.undertakerShop` · `renaissance.lostPigment` · `egypt.reedTrap` · `ww1.ratRun` · `greece.crackedLyre` | 10/10 |
 | 20 · P2 | Thiết bị trước thời điện tử | `renaissance.observatory` · `victoria.dentalPedal` · `napoleon.balloonGround` · `ww1.telephoneExchange` · `ww2.projectionBooth` · `japan.woodblockPrint` · `medieval.candleClock` · `france.mechanicalBird` · `greece.waterOrgan` · `wildwest.windPump` | 10/10 |
-| 21 · P3 | Trú ẩn và thiên tai | `egypt.floodRefuge` · `viking.turfHouse` · `ww2.stationShelter` · `wildwest.dustCellar` · `rome.fireBucket` · `greece.shipwreckCove` · `napoleon.thawingCamp` · `japan.quakeShelf` · `ww1.gasGong` · `medieval.frozenMoat` | 0/10 |
+| 21 · P3 | Trú ẩn và thiên tai | `egypt.floodRefuge` · `viking.turfHouse` · `ww2.stationShelter` · `wildwest.dustCellar` · `rome.fireBucket` · `greece.shipwreckCove` · `napoleon.thawingCamp` · `japan.quakeShelf` · `ww1.gasGong` · `medieval.frozenMoat` | 10/10 |
 | 22 · P3 | Đời sống cung đình và đặc quyền | `france.privateMenagerie` · `france.gardenMaze` · `egypt.crownCloset` · `medieval.royalHunt` · `renaissance.banquetMachine` · `victoria.servantsHall` · `rome.purpleCloth` · `napoleon.crownCase` · `greece.laurelWreath` · `viking.mimirWell` | 0/10 |
 | 23 · P3 | Truyền thuyết và mưu kế thời chiến | `greece.odysseusBow` · `greece.persephoneGate` · `viking.fenrirChain` · `egypt.osirisChest` · `ww2.dummyAirfield` · `ww1.listeningTunnel` · `greece.achillesArmor` · `greece.sirenWax` · `viking.fimbulwinter` · `egypt.maatFeather` | 0/10 |
 
@@ -82,7 +82,7 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 | `egypt.linenYard` | Người giũ tấm vải lanh, nếp gấp quật nghiêng giỏ phơi | NV | 1, 3, 5, 6 | `+cloth_rustle` `wind` | P1 · 16.02 | Xong |
 | `egypt.cartRut` | Bánh xe chiến xa lún trong rãnh cát, chốt trục bật ra | BR | 1, 2, 3, 5 | `chariot` `+wood_snap` | P2 · 17.10 | Xong |
 | `egypt.reedTrap` | Nắp bẫy cá bằng sậy bật mở, cá lẩn khỏi giỏ | BR | 1, 3, 5 | `splash` `river` | P2 · 19.08 | Xong |
-| `egypt.floodRefuge` | Gia đình chuyển giỏ thức ăn lên sân thượng khi nước chạm cửa | NV | 2, 3, 5, 6 | `river` `crowd_heave` | P3 · 21.01 | Đề xuất |
+| `egypt.floodRefuge` | Gia đình chuyển giỏ thức ăn lên sân thượng khi nước chạm cửa | NV | 2, 3, 5, 6 | `river` `crowd_heave` | P3 · 21.01 | Xong |
 | `egypt.crownCloset` | Người hầu xếp lại hộp vương miện cạnh các bộ lễ phục | NV | 1, 4, 5, 6 | `+cloth_rustle` `+metal_latch` | P3 · 22.03 | Đề xuất |
 | `egypt.grainStore` | Kho lúa có thang, đấu đong và cửa xả bị kẹt | NV | 1, 2, 3, 5, 6 | `crowd_heave` `+grain_pour` | Dùng ngay · 01 | Có sẵn |
 | `egypt.canalGate` | Mực nước tăng, cánh cống nâng dần giữa hai bờ đất | BR | 2, 3, 5, 6 | `river` `rope_creak` | Dùng ngay · 02 | Có sẵn |
@@ -100,7 +100,7 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 | `greece.oarDeck` | Người giữ nhịp trên boong, một mái chèo lạc nhịp làm nước tạt vào | NV | 1, 2, 3, 4, 5 | `oars` `splash` | P2 · 17.04 | Xong |
 | `greece.crackedLyre` | Dây đàn lia đứt, chốt gỗ xoay và cầu đàn nghiêng | BR | 1, 4, 5 | `+wood_snap` `wind` | P2 · 19.10 | Xong |
 | `greece.waterOrgan` | Nước dâng trong bình, hàng van đồng tự mở theo áp lực | BR | 1, 5, 6 | `splash` `+air_hiss` | P2 · 20.09 | Xong |
-| `greece.shipwreckCove` | Người đắm tàu kéo mảnh buồm lên bãi sỏi làm chỗ trú | NV | 2, 3, 4, 5 | `sea_waves` `heavy_breathing` | P3 · 21.06 | Đề xuất |
+| `greece.shipwreckCove` | Người đắm tàu kéo mảnh buồm lên bãi sỏi làm chỗ trú | NV | 2, 3, 4, 5 | `sea_waves` `heavy_breathing` | P3 · 21.06 | Xong |
 | `greece.laurelWreath` | Vòng nguyệt quế tuột khỏi bệ tượng và lăn xuống bậc đá | BR | 1, 4, 5, 6 | `+leaf_rustle` `crowd_cheer` | P3 · 22.09 | Đề xuất |
 | `greece.agora` | Chợ dưới hàng cột, người mua mặc cả bên cân và giỏ ô liu | NV | 1, 3, 4, 5, 6 | `market_bustle` `coin_drop` | Dùng ngay · 01 | Có sẵn |
 | `greece.harborCrane` | Cần trục bến cảng nâng lưới vò gốm chao sát mặt nước | BR | 1, 2, 3, 4, 5 | `rope_creak` `sea_waves` | Dùng ngay · 01 | Có sẵn |
@@ -118,7 +118,7 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 | `rome.bathLocker` | Người giữ đồ đứng trước hai hốc tủ có dép giống hệt nhau | NV | 1, 3, 5, 6 | `crowd_murmur` `+cloth_rustle` | P1 · 16.04 | Xong |
 | `rome.shieldRain` | Nước mưa chảy khỏi hàng khiên dựng nghiêng bên lều vắng | BR | 2, 3, 5 | `rain` `+tin_clink` | P2 · 17.07 | Xong |
 | `rome.wineTester` | Người kiểm rượu dùng muôi dài thử nhiều chum rồi nhăn mặt vì vị chua | NV | 1, 3, 5, 6 | `market_bustle` `gulp` | P2 · 19.03 | Xong |
-| `rome.fireBucket` | Cư dân chuyền xô dập lửa trong hẻm, xô cuối chỉ còn nửa nước | NV | 1, 2, 3, 5, 6 | `splash` `fire_crackle` | P3 · 21.05 | Đề xuất |
+| `rome.fireBucket` | Cư dân chuyền xô dập lửa trong hẻm, xô cuối chỉ còn nửa nước | NV | 1, 2, 3, 5, 6 | `splash` `fire_crackle` | P3 · 21.05 | Xong |
 | `rome.purpleCloth` | Nước từ dải vải tím nhỏ lên nền cẩm thạch trắng | BR | 1, 3, 5, 6 | `+water_drip` `+cloth_rustle` | P3 · 22.07 | Đề xuất |
 | `rome.waterCourt` | Sân vòi nước công cộng, người gánh nước chen nhau bên máng | NV | 1, 3, 5, 6 | `splash` `crowd_murmur` | Dùng ngay · 01 | Có sẵn |
 | `rome.bathHall` | Nhà tắm có mái vòm, khăn quấn và bể nước bốc hơi | NV | 1, 3, 5, 6 | `splash` `+water_drip` | Dùng ngay · 02 | Có sẵn |
@@ -134,7 +134,7 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 | `viking.repairSail` | Thủy thủ ghì mép buồm rách, vá bằng mảnh vải lệch màu | NV | 1, 2, 3, 4, 5 | `wind` `+cloth_rustle` | P1 · 15.03 | Xong |
 | `viking.frozenLaundry` | Mép áo đông cứng trên dây, gió chỉ lay được một góc | BR | 1, 3, 5 | `wind` `+ice_crack` | P1 · 16.10 | Xong |
 | `viking.looseMooring` | Dây neo trượt khỏi cọc, thuyền trống lùi dần vào sương | BR | 2, 3, 4, 5 | `rope_creak` `sea_waves` | P2 · 17.08 | Xong |
-| `viking.turfHouse` | Người ở trong nhà mái cỏ hứng nước dột cạnh bếp than | NV | 1, 3, 5 | `+water_drip` `fire_crackle` | P3 · 21.02 | Đề xuất |
+| `viking.turfHouse` | Người ở trong nhà mái cỏ hứng nước dột cạnh bếp than | NV | 1, 3, 5 | `+water_drip` `fire_crackle` | P3 · 21.02 | Xong |
 | `viking.boatYard` | Thợ đóng tàu thử tấm ván cong trên sườn thuyền | NV | 1, 2, 3, 4, 5 | `hammer_anvil` `rope_creak` | Dùng ngay · 02 | Có sẵn |
 | `viking.assembly` | Hội nghị ngoài trời, người tranh chấp bước lên tảng đá | NV | 1, 2, 3, 5 | `crowd_murmur` `wind` | Dùng ngay · 06 | Có sẵn |
 | `viking.frozenKeel` | Băng rạn dọc sống thuyền mắc cạn bên vịnh | BR | 2, 3, 5 | `+ice_crack` `rope_creak` | Dùng ngay · 13 | Có sẵn |
@@ -151,7 +151,7 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 | `medieval.gateWinch` | Thợ gác cổng ghì tay quay khi lưới sắt dừng ngang lối | NV | 1, 2, 3, 5, 6 | `chains` `+metal_latch` | P2 · 17.05 | Xong |
 | `medieval.bellowsPit` | Thợ kéo bễ dưới sàn lò, luồng khí thổi tung tro vào mặt | NV | 1, 2, 3, 5 | `fire_crackle` `+air_hiss` | P2 · 19.02 | Xong |
 | `medieval.candleClock` | Sáp chảy qua vạch thời gian, chốt kim loại rơi xuống đĩa | BR | 1, 3, 5, 6 | `fire_crackle` `+tin_clink` | P2 · 20.07 | Xong |
-| `medieval.frozenMoat` | Vết nứt trên hào băng chạy từ chân tường đến chiếc thang bỏ lại | BR | 2, 3, 5, 6 | `wind` `+ice_crack` | P3 · 21.10 | Đề xuất |
+| `medieval.frozenMoat` | Vết nứt trên hào băng chạy từ chân tường đến chiếc thang bỏ lại | BR | 2, 3, 5, 6 | `wind` `+ice_crack` | P3 · 21.10 | Xong |
 | `medieval.royalHunt` | Đoàn đi săn tập trung bên bìa rừng, chó chạy nhầm hướng | NV | 1, 2, 3, 6 | `war_horn` `+dog_bark` | P3 · 22.04 | Đề xuất |
 | `medieval.tollGate` | Trạm thu phí có thanh chắn, cân hàng và túi tiền rơi | NV | 1, 2, 3, 5, 6 | `coin_drop` `horse_neigh` | Dùng ngay · 01 | Có sẵn |
 | `medieval.forge` | Lò rèn sửa móng ngựa và giáp, bễ ép than đỏ | NV | 1, 2, 3, 5, 6 | `hammer_anvil` `fire_crackle` | Dùng ngay · 03 | Có sẵn |
@@ -168,7 +168,7 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 | `japan.wellChain` | Gàu gỗ trượt xuống, xích giật ngược làm nước bắn qua thành giếng | BR | 1, 3, 5, 6 | `chains` `splash` | P1 · 16.09 | Xong |
 | `japan.paperScreen` | Thợ vá vách giấy, một đầu chổi xuyên qua ô vừa vá | NV | 1, 3, 5, 6 | `paper_rustle` `pop` | P2 · 19.05 | Xong |
 | `japan.woodblockPrint` | Thợ in nhấc bản khắc lệch, hai lớp màu không trùng nhau | NV | 1, 3, 5, 6 | `paper_rustle` `+brush_scrape` | P2 · 20.06 | Xong |
-| `japan.quakeShelf` | Khung gỗ rung, bát đũa trượt khỏi kệ theo từng nhịp | BR | 1, 3, 5, 6 | `+ceramic_clink` `+wood_knock` | P3 · 21.08 | Đề xuất |
+| `japan.quakeShelf` | Khung gỗ rung, bát đũa trượt khỏi kệ theo từng nhịp | BR | 1, 3, 5, 6 | `+ceramic_clink` `+wood_knock` | P3 · 21.08 | Xong |
 | `japan.fishAuction` | Quầy cá, người bán giơ giỏ cạnh thuyền vừa cập bến | NV | 1, 3, 5 | `market_bustle` `splash` | Dùng ngay · 03 | Có sẵn |
 | `japan.checkpoint` | Cổng kiểm soát đường bộ, lính gác đối chiếu giấy thông hành | NV | 1, 2, 3, 5, 6 | `paper_rustle` `footsteps_march` | Dùng ngay · 06 | Có sẵn |
 | `japan.waterClock` | Nước chuyển giữa các bình chia tầng cạnh đèn dầu | BR | 1, 5, 6 | `+water_drip` `temple_bell` | Dùng ngay · 07 | Có sẵn |
@@ -216,7 +216,7 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 | `napoleon.fordPosts` | Cọc đánh dấu đường cạn biến mất khi dòng nước dâng | BR | 2, 3, 5 | `river` `thunder` | P1 · 14.08 | Xong |
 | `napoleon.messLedger` | Quân nhu đối chiếu sổ khẩu phần với dãy bát còn thiếu | NV | 1, 2, 3, 5, 6 | `paper_rustle` `+tin_clink` | P2 · 17.01 | Xong |
 | `napoleon.balloonGround` | Sân thả khí cầu quan sát, nhóm giữ dây bị kéo trượt qua cỏ | NV | 2, 3, 5 | `rope_creak` `wind` | P2 · 20.03 | Xong |
-| `napoleon.thawingCamp` | Nước băng tan chạy dưới lều bỏ trống, cọc nghiêng dần | BR | 2, 3, 5 | `+ice_crack` `+water_drip` | P3 · 21.07 | Đề xuất |
+| `napoleon.thawingCamp` | Nước băng tan chạy dưới lều bỏ trống, cọc nghiêng dần | BR | 2, 3, 5 | `+ice_crack` `+water_drip` | P3 · 21.07 | Xong |
 | `napoleon.crownCase` | Nệm nhung trong hộp lễ phục trượt sang bên để lộ đáy rỗng | BR | 1, 2, 6 | `+metal_latch` `+cloth_rustle` | P3 · 22.08 | Đề xuất |
 | `napoleon.wagonAxle` | Trục xe tiếp tế gãy, bánh lăn xuống dốc và bao hàng đổ | BR | 1, 2, 3, 5 | `rope_creak` `+wood_snap` | Dùng ngay · 01 | Có sẵn |
 | `napoleon.aidTent` | Lều quân y, cáng trống và bàn cuộn băng vải | NV | 2, 3, 5, 6 | `heavy_breathing` `artillery_distant` | Dùng ngay · 03 | Có sẵn |
@@ -232,7 +232,7 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 | `wildwest.wagonCircle` | Người đánh xe xếp đoàn trú gió, một con ngựa kéo xe lệch vòng | NV | 1, 2, 3, 5 | `horse_neigh` `wind` | P2 · 17.06 | Xong |
 | `wildwest.undertakerShop` | Người đóng quan tài đo nhầm chiều dài khi khách vẫn đội mũ | NV | 1, 3, 5 | `+wood_knock` `door_creak` | P2 · 19.06 | Xong |
 | `wildwest.windPump` | Cánh quạt bơm nước quay chậm, máng khô dần đầy trở lại | BR | 1, 3, 5, 6 | `wind` `+pump_squeak` | P2 · 20.10 | Xong |
-| `wildwest.dustCellar` | Hầm tránh bão bụi, người bên trong ghì cửa khi cát tràn qua khe | NV | 1, 3, 5 | `sand_wind` `door_creak` | P3 · 21.04 | Đề xuất |
+| `wildwest.dustCellar` | Hầm tránh bão bụi, người bên trong ghì cửa khi cát tràn qua khe | NV | 1, 3, 5 | `sand_wind` `door_creak` | P3 · 21.04 | Xong |
 | `wildwest.waterStop` | Trạm đổi ngựa, hành khách vét nước trong máng | NV | 1, 2, 3, 5 | `horse_neigh` `splash` | Dùng ngay · 03 | Có sẵn |
 | `wildwest.telegraphKey` | Cần điện báo gõ, dải giấy chạy cạnh cuộn dây | BR | 1, 2, 5, 6 | `morse` `paper_rustle` | Dùng ngay · 05 | Có sẵn |
 | `wildwest.jail` | Phòng giam thị trấn, cai ngục mò chùm chìa khóa sau song sắt | NV | 1, 2, 3, 5 | `chains` `door_creak` | Dùng ngay · 07 | Có sẵn |
@@ -264,7 +264,7 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 | `ww1.trenchJunction` | Ngã ba giao thông hào, hai tốp liên lạc nhường nhau qua ván hẹp | NV | 1, 2, 3, 5 | `footsteps_march` `+mud_squelch` | P2 · 17.03 | Xong |
 | `ww1.ratRun` | Chuột tha miếng pho mát qua hàng ủng rỗng, kéo theo dây giày | BR | 1, 2, 3, 5 | `+mouse_squeak` `+cloth_rustle` | P2 · 19.09 | Xong |
 | `ww1.telephoneExchange` | Tổng đài dã chiến, người trực rút nhầm dây khi hai chuông cùng reo | NV | 1, 2, 3, 5, 6 | `+telephone_bell` `+metal_latch` | P2 · 20.04 | Xong |
-| `ww1.gasGong` | Dùi va vào vỏ đạn treo cảnh báo, màn sương tràn sát đáy hào | BR | 2, 3, 5 | `gong` `wind` | P3 · 21.09 | Đề xuất |
+| `ww1.gasGong` | Dùi va vào vỏ đạn treo cảnh báo, màn sương tràn sát đáy hào | BR | 2, 3, 5 | `gong` `wind` | P3 · 21.09 | Xong |
 | `ww1.listeningTunnel` | Thợ đào hầm dừng cuốc, nhìn bụi rơi từ thanh chống gỗ | NV | 2, 3, 5 | `shovel_dig` `heartbeat` | P3 · 23.06 | Đề xuất |
 | `ww1.fieldKitchen` | Bếp dã chiến, lính chìa bát trước nồi súp cạn | NV | 1, 2, 3, 5 | `crowd_murmur` `+tin_clink` | Dùng ngay · 01 | Có sẵn |
 | `ww1.bootMud` | Một chiếc ủng rỗng từ từ chìm trong hố bùn | BR | 1, 2, 3, 5 | `rain` `+mud_squelch` | Dùng ngay · 02 | Có sẵn |
@@ -280,7 +280,7 @@ Các cảnh thần thoại chỉ tính ở mục cuối. Tiền tố mã vẫn t
 | `ww2.railSwitch` | Cần ghi đường sắt bật đổi hướng, ánh đèn đầu tàu quét ngang | BR | 1, 2, 3, 5 | `+rail_clatter` `+metal_latch` | P1 · 15.09 | Xong |
 | `ww2.wrongCrates` | Nhà kho tiếp tế, lính mở thùng găng tay khi đang chờ giày | NV | 1, 2, 3, 5 | `+wood_knock` `crowd_murmur` | P2 · 17.02 | Xong |
 | `ww2.projectionBooth` | Người chiếu phim luồn cuộn phim đang xổ xuống sàn | NV | 1, 2, 5, 6 | `+film_projector` `+metal_latch` | P2 · 20.05 | Xong |
-| `ww2.stationShelter` | Người sơ tán trải chăn trên sân ga ngầm, bụi rơi khi còi hú | NV | 1, 2, 3, 5 | `siren_air_raid` `crowd_murmur` | P3 · 21.03 | Đề xuất |
+| `ww2.stationShelter` | Người sơ tán trải chăn trên sân ga ngầm, bụi rơi khi còi hú | NV | 1, 2, 3, 5 | `siren_air_raid` `crowd_murmur` | P3 · 21.03 | Xong |
 | `ww2.dummyAirfield` | Tổ ngụy trang đối chiếu máy bay gỗ với bóng giả trên đường băng | NV | 1, 2, 5 | `hammer_anvil` `plane_pass` | P3 · 23.05 | Đề xuất |
 | `ww2.rationQueue` | Quầy phân phối, người giữ phiếu đối diện kệ hàng thưa | NV | 1, 2, 3, 5 | `paper_rustle` `crowd_murmur` | Dùng ngay · 02 | Có sẵn |
 | `ww2.supplyDrop` | Dù chở hàng vướng ngọn cây, kiện treo đung đưa | BR | 1, 2, 3, 5 | `plane_pass` `rope_creak` | Dùng ngay · 03 | Có sẵn |
