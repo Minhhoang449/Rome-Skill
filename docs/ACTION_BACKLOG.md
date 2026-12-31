@@ -264,7 +264,7 @@ Một cảnh có thể dùng cho nhiều kênh. Với thần thoại, cột th�
 
 <a id="action-14"></a>
 
-## 14 · Thần thoại thế giới
+## 14 · ✅ Thần thoại thế giới
 
 | ID | Thời kỳ | Chuyển động | Camera | SFX | Kênh |
 |---|---|---|---|---|---|

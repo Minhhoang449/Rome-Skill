@@ -152,5 +152,15 @@
   {"id":"convoy_ice","batch":13,"era":"ww2","tod":"day","weather":"snow","camera":"pan","match":"supply convoy|convoy ice","sfx":[["truck_engine",0],["wind",0],["wood_impact",2.33]],"preview":2.5,"keys":[]},
   {"id":"blackout_block","batch":13,"era":"ww2","tod":"night","weather":"none","camera":"pan","match":"blackout bombing|blackout block","sfx":[["bomber_flyover",0],["bomb_whistle",1],["explosion_near",2.45]],"preview":2.82,"keys":[]},
   {"id":"flak_crossfire","batch":13,"era":"ww2","tod":"night","weather":"none","camera":"push","match":"flak barrage|flak crossfire","sfx":[["plane_pass",0],["artillery_distant",1.19],["explosion_far",2.49]],"preview":2.8,"keys":[]},
-  {"id":"pontoon_rescue","batch":13,"era":"ww2","tod":"dawn","weather":"fog","camera":"follow","match":"pontoon rescue|pontoon rescue","sfx":[["boat_engine",0],["river",1.2],["chains",2.4]],"preview":2.5,"keys":[]}
+  {"id":"pontoon_rescue","batch":13,"era":"ww2","tod":"dawn","weather":"fog","camera":"follow","match":"pontoon rescue|pontoon rescue","sfx":[["boat_engine",0],["river",1.2],["chains",2.4]],"preview":2.5,"keys":[]},
+  {"id":"zeus_oak","batch":14,"era":"greece","tod":"dusk","weather":"rain","camera":"follow","match":"zeus.*oak|zeus oak","sfx":[["thunder",2.1],["wood_impact",2.21],["wing_flap",2.27]],"preview":2.29,"keys":[]},
+  {"id":"titan_boulder","batch":14,"era":"greece","tod":"dawn","weather":"none","camera":"follow","match":"titan.*boulder|titan boulder","sfx":[["explosion_far",3.18],["stone_drag",1.42]],"preview":2.18,"keys":[]},
+  {"id":"kraken_anchor","batch":14,"era":"viking","tod":"night","weather":"storm","camera":"pan","match":"kraken.*anchor|kraken anchor","sfx":[["chains",0],["sea_waves",0],["splash",2.83]],"preview":2.5,"keys":[]},
+  {"id":"medusa_frieze","batch":14,"era":"greece","tod":"dusk","weather":"none","camera":"pan","match":"medusa|medusa frieze","sfx":[["stone_drag",0],["wind",1.2]],"preview":2.5,"keys":[]},
+  {"id":"hydra_regrowth","batch":14,"era":"greece","tod":"night","weather":"none","camera":"push","match":"hydra|hydra regrowth","sfx":[["river",0],["splash",1.2],["grunts",2.4]],"preview":3.84,"keys":[]},
+  {"id":"thor_serpent","batch":14,"era":"viking","tod":"night","weather":"rain","camera":"follow","match":"thor.*serpent|thor serpent","sfx":[["thunder",2.1],["hammer_anvil",2.14],["splash",2.34]],"preview":2.29,"keys":[]},
+  {"id":"ra_sun_boat","batch":14,"era":"egypt","tod":"dawn","weather":"none","camera":"pan","match":"solar barque|ra sun boat","sfx":[["oars",0],["wind",1.2],["gong",2.4]],"preview":2.5,"keys":[]},
+  {"id":"anubis_balance","batch":14,"era":"egypt","tod":"night","weather":"none","camera":"push","match":"anubis|anubis balance","sfx":[["chains",0],["wind",1.2],["gong",2.4]],"preview":2.5,"keys":[]},
+  {"id":"icarus_wax","batch":14,"era":"greece","tod":"day","weather":"none","camera":"follow","match":"icarus|icarus wax","sfx":[["wind",0],["wing_flap",1.2],["sea_waves",2.4]],"preview":1.84,"keys":[]},
+  {"id":"world_tree_bridge","batch":14,"era":"viking","tod":"night","weather":"none","camera":"pan","match":"bifrost|world tree bridge","sfx":[["thunder",2.1],["wind",0],["ice_crack",2.35]],"preview":2.19,"keys":[]}
 ]

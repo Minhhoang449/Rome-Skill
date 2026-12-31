@@ -5,6 +5,10 @@ import {execFileSync} from 'node:child_process';
 export async function reviewActions(batch,library=false) {
   const catalog = JSON.parse(fs.readFileSync('engine/web/actions.json'));
   const rows = library ? catalog.filter(a=>a.batch===batch) : catalog.slice(0,24).slice((batch-1)*6,batch*6);
+  for(const {id,sfx} of rows){
+    if(!sfx.length || sfx.some(([name,at])=>!Number.isFinite(at) || at<0 || at>=5 || !fs.existsSync('assets/sfx/'+name+'.wav')))
+      throw Error('Invalid SFX cue in '+id);
+  }
   const nn=String(batch).padStart(2,'0');
   const count=library?10:6;
   if (!Number.isInteger(batch) || batch<1 || rows.length!==count) throw Error('Invalid or incomplete action batch');
