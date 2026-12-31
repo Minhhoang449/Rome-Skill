@@ -3,8 +3,9 @@ import {stage} from './staging.js';
 import {batch01} from './batch01.js';
 import {batch02} from './batch02.js';
 import {batch03} from './batch03.js';
+import {batch04} from './batch04.js';
 
-const library={...batch01,...batch02,...batch03};
+const library={...batch01,...batch02,...batch03,...batch04};
 export function libraryAction(action,options){
   const {id}=action;
   const {kind,draw}=library[id];

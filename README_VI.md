@@ -363,3 +363,4 @@ Dùng [silence: 5 visual=desert_axle] hoặc BROLL.action với ID trong docs/AC
 - 01 · desert_axle, caravan_whiteout, nile_ferry_break, colossus_sled, tomb_threshold, locust_canopy, obelisk_rise, reed_hunt, canal_shaduf, barque_procession
 - 02 · phalanx_pivot, trireme_ram, trojan_gate_jam, stadium_torch, marathon_relay, reef_wreck, agora_ballots, delphi_fissure, harbor_amphora, olive_press
 - 03 · testudo_roof, circus_turn, arena_net, pompeii_awning, rome_firebreak, galley_cadence, alpine_elephants, aqueduct_breach, velarium_snap, triumph_spill
+- 04 · fjord_crosswind, shore_beaching, shield_corridor, funeral_drift, aurora_fjord, portage_rollers, ice_fishing_line, thing_spears, bog_iron, cod_racks
