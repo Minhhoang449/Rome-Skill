@@ -789,3 +789,4 @@ Use ERA.history with the ID after the dot for actor sets, or BROLL followed by t
 - Batch 09 — napoleon.courierDesk, renaissance.shipyard, wildwest.claimOffice, japan.bathHouse, viking.feastHall, greece.sirenRocks, ww1.noMansLand, egypt.sunBoat, france.fountainPump, victoria.iceDelivery.
 - Batch 10 — egypt.palaceAudience, greece.theater, rome.bathFurnace, victoria.sewerWalk, ww2.radarHut, viking.worldTree, medieval.siegePantry, wildwest.runawayCart, napoleon.signalFlags, renaissance.lensBench.
 - Batch 11 — renaissance.dyeVat, france.royalBed, medieval.falconYard, ww1.pigeonLoft, greece.hadesGate, viking.lokiNet, egypt.scarabDawn, japan.riceHuller, victoria.mailChute, ww2.floatingHarbor.
+- Batch 12 — napoleon.hatRoom, japan.courierInn, wildwest.barberChair, victoria.photoStudio, france.chamberPot, ww1.craterStretcher, viking.frostHammer, greece.goldenFleece, rome.arenaLift, renaissance.siegeSketch.

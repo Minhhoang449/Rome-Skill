@@ -9,5 +9,6 @@ import { batch08 } from './batch08.js';
 import { batch09 } from './batch09.js';
 import { batch10 } from './batch10.js';
 import { batch11 } from './batch11.js';
+import { batch12 } from './batch12.js';
 // Scene drawings use the same shared palette and primitives as history_scenes.
-export const drawings = {...batch01, ...batch02, ...batch03, ...batch04, ...batch05, ...batch06, ...batch07, ...batch08, ...batch09, ...batch10, ...batch11};
+export const drawings = {...batch01, ...batch02, ...batch03, ...batch04, ...batch05, ...batch06, ...batch07, ...batch08, ...batch09, ...batch10, ...batch11, ...batch12};
