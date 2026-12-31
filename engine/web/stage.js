@@ -65,7 +65,18 @@ export function stage(scene,t,o,art){
     if(kind==='cloud') for(let i=-9;i<=9;i++) ell(i*176,-54+Math.sin(i+t*.6)*25,207,134,cream);
   },{par:.45});
   back(()=>{
-    if(indoor){
+    if(scene.id==='listeningTunnel'){
+      rr(-3000,-1550,6000,1900,0,'#362631');
+      for(let j=0;j<96;j++){
+        const x=hsh(j+61)*3100-1550, y=-hsh(j+7)*764;
+        ell(x,y,142,71,shade('#51393a',hsh(j)*.12));
+      }
+      for(const x of [-723,753]){
+        beam([x,50],[x*.95,-435],62);
+        beam([x*.95,-435],[x*.56,-674],55);
+      }
+      art.lamp(-607,14,t,.78);
+    } else if(indoor){
       const wall=({palace:'#753451',tent:'#776345',stone:'#856d61',home:'#ad7653',shop:'#6c4941',court:'#9d6140',lab:'#395353',cabin:'#704534'})[kind]||'#4c4145';
       for(const [x,w] of [[-3000,2380],[-218,3218]]){
         rr(x,-1500,w,1850,0,wall);
@@ -114,7 +125,7 @@ export function stage(scene,t,o,art){
         for(let j=0;j<3;j++) poly([[x-94+j*17,62-j*h*.26],[x,-h*.52-j*h*.26],[x+94-j*17,62-j*h*.26]],j%2?'#286058':'#345050');
       }
     }
-    if(scene.batch>=14){
+    if(scene.batch>=14 && scene.id!=='listeningTunnel'){
       // Secondary action at the edges, away from the actor and the main prop.
       if(indoor){
         const drape=kind==='palace'||kind==='court';
@@ -182,7 +193,10 @@ export function stage(scene,t,o,art){
   },{par:1.25,blur:9});
   front(()=>{
     if(night||o.tod==='dusk'||o.tod==='dawn') rr(-3000,-1400,6000,3000,0,night?'rgba(19,25,82,.31)':o.tod==='dawn'?'rgba(226,139,114,.13)':'rgba(230,95,36,.17)');
-    if(indoor){
+    if(scene.id==='listeningTunnel'){
+      if(wet)art.drops(-534,-386,t,383);
+      if(snow||o.weather==='fog')rr(-3000,-1400,6000,3000,0,snow?'#adcdee21':'#e2ded52b');
+    } else if(indoor){
       g.save();g.beginPath();g.rect(-610,-494,379,390);g.clip();
       weatherPass(o.weather,t);g.restore();
     } else weatherPass(o.weather,t);

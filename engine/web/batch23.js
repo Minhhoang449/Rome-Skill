@@ -71,10 +71,37 @@ export const batch23 = {
     });
   },
 
-  listeningTunnel({ ell, curve, sin, box, beam, lamp, frame }, t) {
-    for(let j=0;j<3;j++){const w=633-j*167,h=404-j*89;box(-w/2,-h,w,h,'#473635');frame(0,0,w,h);}
-    for(let j=0;j<24;j++){const p=(t*.6+j*.11)%1;ell(196*sin(j*7)+8*sin(p*9),-357+331*p,5,8,'#bd996a');}
-    beam([129,0],[281,-243],21);curve([165,-276],[314,-263],[363,-153],24,'#878281');lamp(-229,0,t);
+  listeningTunnel({ ell, curve, sin, box, beam, lamp, local, arch, shape, oval, line, ink, gold, wood }, t) {
+    // Successive frames recede towards a single vanishing point in the rock.
+    for (const [scale,stone] of [[1,'#604238'],[.72,'#4c3532'],[.49,'#362832'],[.31,'#211e28']]) {
+      local(0,-142+142*scale,scale,()=>{
+        arch(0,0,719,509,stone,'#151620');
+        for (const side of [-1,1]) {
+          beam([side*301,0],[side*279,-318],40,wood);
+          beam([side*282,-318],[side*161,-426],36,wood);
+          beam([side*300,-211],[side*199,-393],18,wood);
+        }
+        beam([-163,-426],[163,-426],35,wood);
+      });
+    }
+    shape([[-285,11],[-53,-115],[53,-115],[289,11]],'#694838');
+    for (const d of [-1,1]) line([[d*211,9],[d*32,-112]],9,'#30292b');
+    lamp(-224,0,t,.86);
+    // Two brass ground receivers feed separate rubber tubes into the earpieces.
+    box(63,-76,251,96,wood);
+    for(const d of [-1,1]){
+      const x=189+d*74;
+      oval(x,-78,52,18,ink);
+      box(x-39,-119,78,40,gold,13);
+      oval(x,-119,39,12,'#ffe5a1');
+      curve([x,-119],[189+d*156,-257],[189+d*43,-238],11,ink);
+      beam([189+d*43,-238],[189+d*27,-275],9,gold);
+      oval(189+d*27,-275,13,18,ink);
+    }
+    for(let j=0;j<19;j++){
+      const p=(t*.6+j*.11)%1;
+      ell(157*sin(j*7)+8*sin(p*9),-416+316*p,3,5,'#bd996a');
+    }
   },
 
   achillesArmor({ line, curve, TAU, sin, cos, ink, wood, gold, red, box, oval, shape, flame, arch }, t) {

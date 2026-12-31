@@ -337,3 +337,4 @@ Xem docs/SCENE_BACKLOG.md và bản lưu docs/SCENE_BACKLOG_01-13.md. Chạy nod
 ## Chỉnh sửa hình ảnh
 - Đội hình WW2 dùng biến thể bốn động cơ của bomberPlane. Với review_batch, có thể thêm 10 mã cảnh sau số đợt theo thứ tự 6 bối cảnh rồi 4 cảnh phụ.
 - Máy bay giả có thân ghép ván, cánh đuôi đứng và cánh quạt gỗ.
+- Hầm nghe WW1 có vòm chống gỗ theo phối cảnh và thiết bị nghe địa chấn.
