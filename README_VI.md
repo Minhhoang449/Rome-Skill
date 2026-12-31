@@ -312,3 +312,4 @@ Dùng ERA.history với phần tên sau dấu chấm cho bối cảnh nhân vậ
 - Đợt 05 — victoria.laundry, rome.latrine, greece.gymnasium, egypt.quarry, ww2.blackoutCellar, medieval.apothecary, wildwest.telegraphKey, france.perfumeBench, greece.pandoraJar, ww1.messageWire.
 - Đợt 06 — japan.checkpoint, renaissance.anatomyHall, viking.assembly, napoleon.bivouac, ww2.fieldHospital, greece.minosHall, egypt.tombLatch, medieval.drawbridge, victoria.gasLamp, greece.icarusWings.
 - Đợt 07 — wildwest.jail, france.petitionLine, renaissance.bankDesk, victoria.factoryFloor, rome.barracks, greece.cyclopsCave, ww2.decoyTank, viking.ravenPost, napoleon.frozenRoad, japan.waterClock.
+- Đợt 08 — medieval.nightSoil, victoria.chimneySweep, ww1.dugout, france.wigShop, greece.forgeOfGods, egypt.ferryLanding, rome.oilLamp, viking.runestone, renaissance.clockTower, ww2.blackoutStreet.
