@@ -308,3 +308,4 @@ Dùng ERA.history với phần tên sau dấu chấm cho bối cảnh nhân vậ
 - Đợt 01 — rome.waterCourt, medieval.tollGate, greece.agora, egypt.grainStore, france.palaceKitchen, ww1.fieldKitchen, victoria.streetDrain, napoleon.wagonAxle, greece.harborCrane, medieval.millGears.
 - Đợt 02 — greece.symposium, rome.bathHall, victoria.lodgingHouse, ww2.rationQueue, viking.boatYard, renaissance.printShop, france.washStand, egypt.canalGate, ww1.bootMud, greece.stormCape.
 - Đợt 03 — medieval.forge, rome.insula, greece.shrine, napoleon.aidTent, wildwest.waterStop, japan.fishAuction, victoria.pumpHandle, rome.sewerMouth, greece.styxFerry, ww2.supplyDrop.
+- Đợt 04 — france.dressingRoom, egypt.scribeBench, ww1.railPlatform, medieval.townCourt, greece.delphi, viking.smokeHouse, napoleon.bridgeJam, renaissance.waxSeal, japan.fireWatch, greece.prometheusFire.
