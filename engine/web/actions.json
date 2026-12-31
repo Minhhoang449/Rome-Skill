@@ -122,5 +122,15 @@
   {"id":"rope_bridge","batch":10,"era":"wildwest","tod":"dusk","weather":"none","camera":"push","match":"canyon bridge|rope bridge","sfx":[["rope_creak",0],["wind",1.2]],"preview":2.5,"keys":[]},
   {"id":"water_tower","batch":10,"era":"wildwest","tod":"day","weather":"none","camera":"pan","match":"water tower|water tower","sfx":[["train_chuff",0],["splash",2.37]],"preview":2.5,"keys":[]},
   {"id":"telegraph_repair","batch":10,"era":"wildwest","tod":"dusk","weather":"storm","camera":"pan","match":"telegraph poles|telegraph repair","sfx":[["morse",0],["wind",1.2],["rope_creak",2.4]],"preview":2.5,"keys":[]},
-  {"id":"wagon_river","batch":10,"era":"wildwest","tod":"dawn","weather":"none","camera":"follow","match":"wagon ford|wagon river","sfx":[["river",0],["splash",1.2],["horse_neigh",2.4]],"preview":2.5,"keys":[]}
+  {"id":"wagon_river","batch":10,"era":"wildwest","tod":"dawn","weather":"none","camera":"follow","match":"wagon ford|wagon river","sfx":[["river",0],["splash",1.2],["horse_neigh",2.4]],"preview":2.5,"keys":[]},
+  {"id":"night_express","batch":11,"era":"victoria","tod":"night","weather":"none","camera":"follow","match":"night express|night express","sfx":[["train_chuff",0],["wind",1.2]],"preview":2.5,"keys":[]},
+  {"id":"factory_whistle","batch":11,"era":"victoria","tod":"dawn","weather":"none","camera":"pan","match":"factory shift|factory whistle","sfx":[["steam_whistle",0],["crowd_murmur",1.2]],"preview":2.5,"keys":[]},
+  {"id":"gaslight_round","batch":11,"era":"victoria","tod":"night","weather":"fog","camera":"pan","match":"gas lamps|gaslight round","sfx":[["torch_ignite",0],["footsteps_march",1.2]],"preview":2.5,"keys":[]},
+  {"id":"liner_list","batch":11,"era":"victoria","tod":"night","weather":"none","camera":"pan","match":"sinking liner|liner list","sfx":[["ship_horn",0],["sea_waves",1.2],["rope_creak",2.4]],"preview":2.5,"keys":[]},
+  {"id":"balloon_wedding","batch":11,"era":"victoria","tod":"day","weather":"none","camera":"follow","match":"balloon wedding|balloon wedding","sfx":[["wind",0],["rope_creak",1.2],["crowd_cheer",2.4]],"preview":2.5,"keys":[]},
+  {"id":"iron_bridge","batch":11,"era":"victoria","tod":"dusk","weather":"none","camera":"push","match":"lifting bridge|iron bridge","sfx":[["chains",0],["ship_horn",1.2]],"preview":2.5,"keys":[]},
+  {"id":"sewer_flush","batch":11,"era":"victoria","tod":"dusk","weather":"rain","camera":"pan","match":"sewer gate|sewer flush","sfx":[["river",0],["splash",1.2]],"preview":2.5,"keys":[]},
+  {"id":"penny_farthing","batch":11,"era":"victoria","tod":"day","weather":"none","camera":"follow","match":"penny farthing|penny farthing","sfx":[["wood_impact",2],["crowd_murmur",0.3]],"preview":2.5,"keys":[]},
+  {"id":"ice_delivery","batch":11,"era":"victoria","tod":"day","weather":"none","camera":"pan","match":"ice delivery|ice delivery","sfx":[["stone_drag",0],["market_bustle",1.2]],"preview":2.5,"keys":[]},
+  {"id":"dock_crane","batch":11,"era":"victoria","tod":"day","weather":"none","camera":"follow","match":"steam crane|dock crane","sfx":[["steam_whistle",0],["chains",1.2],["crowd_heave",2.4]],"preview":2.5,"keys":[]}
 ]

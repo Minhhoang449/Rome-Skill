@@ -213,7 +213,7 @@ Một cảnh có thể dùng cho nhiều kênh. Với thần thoại, cột th�
 
 <a id="action-11"></a>
 
-## 11 · Victoria và Công nghiệp
+## 11 · ✅ Victoria và Công nghiệp
 
 | ID | Thời kỳ | Chuyển động | Camera | SFX | Kênh |
 |---|---|---|---|---|---|
