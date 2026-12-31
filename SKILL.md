@@ -820,3 +820,4 @@ See docs/SCENE_BACKLOG.md and docs/SCENE_BACKLOG_01-13.md. Run node engine/tools
 Use [silence: 5 visual=gallop] for a 4–8 second beat with automatic effects or override with sfx=. Pass tod, weather and era to BROLL.silenceBeat. Copy web/actions.json and web/outdoor_actions.js with silence.js when updating projects. Run node engine/tools/review_batch.mjs --actions 1 for six demos and a contact sheet.
 
 - Batch 1 · battle_ancient, gallop, sea_storm, naval_battle, arrow_volley, siege.
+- Batch 2 · city_burning, ww1_trench_charge, tank_advance, dogfight, paratroopers, beach_landing.

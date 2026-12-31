@@ -556,7 +556,7 @@ for (const sb of taggedSilences) {
 
 // Suggestions: dramatic moments without a tagged silence, about one per 60-90 s.
 const DRAMATIC = [
-  ...actions.map(action => ({
+  ...actions.slice().reverse().map(action => ({
     re: new RegExp('\\b(?:' + action.match + ')\\b', 'i'),
     tag: '[silence: 5 visual=' + action.id + ' sfx=' + action.sfx.map(([name,t]) => name+'@'+t).join(',') + ']',
     visual: action.id,

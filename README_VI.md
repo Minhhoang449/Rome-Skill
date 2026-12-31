@@ -347,3 +347,4 @@ Xem docs/SCENE_BACKLOG.md và bản lưu docs/SCENE_BACKLOG_01-13.md. Chạy nod
 Dùng [silence: 5 visual=gallop] trong kịch bản, thay gallop bằng mã dưới đây. Chọn 4–8 giây. Thời điểm SFX mặc định co giãn theo độ dài. Có thể ghi đè bằng sfx=. Chạy node engine/tools/review_batch.mjs --actions 1 để tạo sáu MP4 và ảnh ghép trong .cache/action-1/out.
 
 - Đợt 1 · battle_ancient, gallop, sea_storm, naval_battle, arrow_volley, siege.
+- Đợt 2 · city_burning, ww1_trench_charge, tank_advance, dogfight, paratroopers, beach_landing.

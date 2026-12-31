@@ -513,5 +513,5 @@ export function silenceBeat(o = {}) {
 
 /** Camera shake entries for explosion cues: [[t, duration, amplitude], ...] */
 export function silenceShakes(cues = [], t0 = 0) {
-  return cues.filter(c => /^(explosion|artillery|cannon_ship|thunder|mortar|grenade|musket_volley|shield_wall_clash)/.test(c.name || '')).map(c => [c.t ?? t0 + (c.offset || 0), 0.42, 11]);
+  return cues.filter(c => /^(explosion|artillery|cannon_ship|thunder|mortar|grenade|musket_volley|shield_wall_clash|machine_gun_burst)/.test(c.name || '')).map(c => [c.t ?? t0 + (c.offset || 0), 0.42, 11]);
 }
