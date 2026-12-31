@@ -530,6 +530,7 @@ async function runQC() {
     const txt = lines.join('\n') + '\n';
     fs.writeFileSync(txtPath, txt);
     console.log(txt);
+    if (report.summary.status === 'FAIL') process.exitCode = 1;
   } finally {
     await browser.close();
     srv.close();

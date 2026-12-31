@@ -320,6 +320,8 @@ The generic mixer creates a quiet procedural music bed and adds effects listed i
 ```
 - `word` uses the same zero-based index as `T(i)`; `t` is absolute seconds.
 - Built-in effects: `whoosh_in`, `whoosh_air`, `whoosh_air_short`, `whip`, `thud`, `boom`, `impact_big`, `ding_land`, `pop0`–`pop2`, `crash`, `swish0`–`swish2`. See `tools/sfx_synth.mjs`.
+- `{ "name": "war_horn" }` plays `assets/sfx/war_horn.wav` when that file exists. An explicit `"file"` path still wins. If no file exists, the mixer falls back to synth and prints a warning. `db` or `gainDb` sets the level.
+- `plan` and `preview` write scene `reg()` / `mus()` / `amb()` declarations to `out/sound_decl.json`, and the mixer merges those cues.
 - To use a free local music file, add `"music": "voice/music.wav"`. Set `"music": false` for no music.
 - Use effects sparingly. Do not add a whoosh to every cut.
 
@@ -509,7 +511,7 @@ Samples 3 frames per shot using engine telemetry (`window.__QC`) and canvas pixe
 ```bash
 node kit.mjs qc my-video
 ```
-Checks: heads cropped at top, characters cut at frame edges in close shots, speech bubbles overlapping faces/each other or off-screen, static shots (<5% camera motion, excluding animated globes), black/blank frames, audio/video duration mismatch, and audio clipping. Writes `out/qc_report.json`, `out/qc_report.txt`, and an annotated `out/qc_sheet.jpg`.
+Checks: heads cropped at top, characters cut at frame edges in close shots, speech bubbles overlapping faces/each other or off-screen, static shots (<5% camera motion, excluding animated globes), black/blank frames, audio/video duration mismatch, and audio clipping. Writes `out/qc_report.json`, `out/qc_report.txt`, and an annotated `out/qc_sheet.jpg`. Exit code is 1 when the verdict is `FAIL` (`errors>0`), and 0 for `PASS` and `PASS_WITH_WARNINGS`.
 
 ### 6. Music Bed Library (`engine/tools/music_synth.mjs` + `mix_audio.mjs`)
 Seven royalty-free procedural stereo moods: `epic`, `tense`, `sad`, `comedic`, `mysterious`, `triumphant`, `ambient`.

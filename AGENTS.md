@@ -36,7 +36,7 @@ When adding a scene, copy the style and structure of an existing one in the same
 1. Create a project and use the new scene:
    - Demo copy: `node kit.mjs new <dir> --egypt`, `--rome`, `--ww2`, or `--comedy`
    - Era starter: `node kit.mjs new <dir> --era <medieval|viking|japan|wildwest|rome|egypt|ww2>`
-2. Mix audio if the project has narration (`node <dir>/tools/mix_audio.mjs <dir>`), then `node kit.mjs qc <dir>`. Require `errors=0` in `out/qc_report.txt`. QC can exit 0 even when the report has errors, so read the report.
+2. Mix audio if the project has narration (`node <dir>/tools/mix_audio.mjs <dir>`), then `node kit.mjs qc <dir>`. Require `errors=0` in `out/qc_report.txt`. `node kit.mjs qc` exits 1 on `FAIL` and 0 on `PASS` or `PASS_WITH_WARNINGS`.
 3. Render only a short range. `--start` and `--end` are frame numbers at 30 fps (`--start 0 --end 89` is 3 seconds): `node kit.mjs render <dir> --start <startFrame> --end <endFrame>`. If there is no mix yet, pass `--silent`.
 4. Show 2–3 stills of the new work to the user before committing.
 5. Briefly document the change in `SKILL.md` and `README_VI.md`.
