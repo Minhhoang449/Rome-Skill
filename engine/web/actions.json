@@ -102,5 +102,15 @@
   {"id":"statue_topple","batch":8,"era":"france","tod":"dawn","weather":"none","camera":"push","match":"royal statue|statue topple","sfx":[["rope_creak",0],["stone_drag",1],["wood_impact",3]],"preview":2.21,"keys":[]},
   {"id":"wig_gust","batch":8,"era":"france","tod":"day","weather":"none","camera":"follow","match":"powdered wigs|wig gust","sfx":[["wind",0],["footsteps_march",1.2]],"preview":2.5,"keys":[]},
   {"id":"carriage_splash","batch":8,"era":"france","tod":"day","weather":"none","camera":"pan","match":"mud splash|carriage splash","sfx":[["horse_gallop",0],["splash",2.28]],"preview":2.83,"keys":[]},
-  {"id":"semaphore_arms","batch":8,"era":"france","tod":"dawn","weather":"fog","camera":"pan","match":"optical telegraph|semaphore arms","sfx":[["wind",0],["wood_creak",1.2]],"preview":2.5,"keys":[]}
+  {"id":"semaphore_arms","batch":8,"era":"france","tod":"dawn","weather":"fog","camera":"pan","match":"optical telegraph|semaphore arms","sfx":[["wind",0],["wood_creak",1.2]],"preview":2.5,"keys":[]},
+  {"id":"square_defense","batch":9,"era":"napoleon","tod":"dawn","weather":"none","camera":"push","match":"infantry square|square defense","sfx":[["musket_volley",1.88],["horse_gallop",0]],"preview":2.19,"keys":[]},
+  {"id":"limber_turn","batch":9,"era":"napoleon","tod":"day","weather":"none","camera":"follow","match":"horse artillery|limber turn","sfx":[["horse_gallop",0],["chains",2]],"preview":2.5,"keys":[]},
+  {"id":"cuirass_glint","batch":9,"era":"napoleon","tod":"dusk","weather":"none","camera":"pan","match":"cuirassiers|cuirass glint","sfx":[["sword_draw",0],["horse_gallop",1.2],["war_drums",2.4]],"preview":2.5,"keys":[]},
+  {"id":"winter_retreat","batch":9,"era":"napoleon","tod":"dusk","weather":"snow","camera":"pan","match":"retreat from russia|winter retreat","sfx":[["wind",0],["footsteps_march",1.2]],"preview":2.5,"keys":[]},
+  {"id":"trafalgar_cut","batch":9,"era":"napoleon","tod":"dusk","weather":"none","camera":"follow","match":"trafalgar|trafalgar cut","sfx":[["cannon_ship",2.1],["sea_waves",0],["wood_impact",2.9]],"preview":2.81,"keys":[]},
+  {"id":"pontoon_break","batch":9,"era":"napoleon","tod":"dawn","weather":"rain","camera":"pan","match":"pontoon bridge|pontoon break","sfx":[["river",0],["rope_creak",1.2],["splash",2.4]],"preview":2.5,"keys":[]},
+  {"id":"powder_rain","batch":9,"era":"napoleon","tod":"day","weather":"rain","camera":"push","match":"wet powder|powder rain","sfx":[["rain",0],["torch_ignite",1.2]],"preview":2.5,"keys":[]},
+  {"id":"courier_swap","batch":9,"era":"napoleon","tod":"day","weather":"none","camera":"pan","match":"dispatch rider|courier swap","sfx":[["horse_neigh",0],["horse_gallop",1.2]],"preview":2.5,"keys":[]},
+  {"id":"eagle_recovery","batch":9,"era":"napoleon","tod":"dusk","weather":"fog","camera":"follow","match":"rally standard|eagle recovery","sfx":[["footsteps_march",0],["crowd_battle_cry",1.2]],"preview":2.5,"keys":[]},
+  {"id":"field_kitchen","batch":9,"era":"napoleon","tod":"dawn","weather":"none","camera":"follow","match":"field kitchen|field kitchen","sfx":[["wood_creak",0],["splash",1.2],["crowd_murmur",2.4]],"preview":2.5,"keys":[]}
 ]

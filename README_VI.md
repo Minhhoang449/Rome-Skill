@@ -368,3 +368,4 @@ Dùng [silence: 5 visual=desert_axle] hoặc BROLL.action với ID trong docs/AC
 - 06 · yabusame_targets, nagashino_screen, keep_embers, fleet_typhoon, moon_rooftops, rice_dike, palanquin_bend, fire_hooks, cormorant_boats, kite_tangle
 - 07 · atlantic_reefing, gunport_recoil, square_bonfire, dome_keystone, drydock_launch, mirror_signal, bell_cast, canal_lock, fountain_start, reef_sounding
 - 08 · bastille_chains, pike_march, paving_barricade, flight_checkpoint, bread_stampede, versailles_mud, statue_topple, wig_gust, carriage_splash, semaphore_arms
+- 09 · square_defense, limber_turn, cuirass_glint, winter_retreat, trafalgar_cut, pontoon_break, powder_rain, courier_swap, eagle_recovery, field_kitchen

@@ -179,7 +179,7 @@ Một cảnh có thể dùng cho nhiều kênh. Với thần thoại, cột th�
 
 <a id="action-09"></a>
 
-## 09 · Napoleon
+## 09 · ✅ Napoleon
 
 | ID | Thời kỳ | Chuyển động | Camera | SFX | Kênh |
 |---|---|---|---|---|---|
