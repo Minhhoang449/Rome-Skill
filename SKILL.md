@@ -989,3 +989,20 @@ Manual direction always wins: `plan` only writes motion into the file it generat
 - Configure with `"qc": { "characterMotion": { "warnShare": 0.3, "failShare": 0.6, "minShotSec": 2.0 } }` in `project.json`, or `node kit.mjs qc <dir> --motion-warn 0.3 --motion-fail 0.6`.
 - The result is in `out/qc_report.json` under `characterMotion` and on the `Character motion:` line of `out/qc_report.txt`.
 - `node kit.mjs audit <dir>` reads the QC report, so a character-motion FAIL makes the audit FAIL, and `node kit.mjs render <dir>` refuses unless `--force` is passed.
+
+## 16. Date / Event Captions
+
+The auto planner uses the dark cartoon time tag `hud(["1215", "MAGNA CARTA"], t0, t1)` from `engine/web/ui.js` for story scenes and B-roll: a dark plate with gold corner brackets and typed-on text.
+
+- **Globe / world-map scenes only:** use the white rounded top-centre label of the Rome example, through the `title` option of `MAP.map` in `engine/web/maps.js`: a bold dark uppercase place name with a small time-ago subtitle, e.g. ENGLAND / about 960 years ago. The auto globe highlights the destination country or region in yellow and marks it with a place label. The destination comes from `project.json` (`"place": "Hastings"`, or `{"name": "Pompeii", "country": "Italy", "lon": 14.48, "lat": 40.75}`), otherwise from the script. `"date"` or `"year"` in `project.json` overrides the date used for the globe subtitle.
+
+- **Detection.** `node kit.mjs plan <dir>` scans each shot's script line for years and eras (`In 80 AD`, `26 A.D.`, `1348`, `the 1340s`), centuries (`fourteenth-century`, `5th century BC`), day/night/year counts (`Day 3`), calendar dates (`June 6, 1944`), named events (`The Great Fire`, `Black Death`, `Battle of Hastings`, `World War II`, ...) and times of day (`at dusk`). `out/plan_captions.json` lists what was detected and what was emitted.
+- **Placement.** A caption is a short noun-phrase label: the date with a known event name from the same line (for example 1215 / MAGNA CARTA), otherwise the date with a place name (1066 / ENGLAND), or the date alone. The planner never cuts a sentence into a fragment. It stays on screen about 2–4 s. Captions are at least 20 s AND 3 shots apart, so not every shot gets one. They may sit over B-roll. The position of in-scene captions is seeded between top-left (Rome default) and top-right, never bottom-left, so they do not clash with the location card.
+- **Title-card text only.** Captions are screen-space title text. Do not add in-world signs, boards or labelled crates to sets.
+- **Overrides.** `"captions": "none"` in `project.json`, or `node kit.mjs plan <dir> --captions none`, turns them off. An explicit list replaces the automatic choice:
+  ```json
+  { "captions": [ { "shot": 3, "text": "DAY 3 | GRAIN FOR THE CAMP" }, { "t": 33, "text": ["1348", "THE BLACK DEATH"] } ] }
+  ```
+  Shot numbers follow render order (the `S01, S02...` numbers QC prints). `text` is one line, two lines separated by `|`, or an array of two strings.
+- **Manual captions.** Muse should supply good, specific captions in the captions list of project.json for the key moments, and add or adjust other captions by judgement, e.g. `hud(['DAY 3', '5:40 AM · CAMP'], a + 0.15, a + 3.5);` or with `{ x, y }` for the top-right.
+- **QC.** If `script.txt` mentions dates or events but `src/10_film.js` has no caption call (`hud`, `lowerThird`, `stamp`, `kinetic`, `title`, or a globe `title:`), QC warns `CAPTIONS_MISSING`. It is a warning only, and it is skipped when `"captions": "none"`.

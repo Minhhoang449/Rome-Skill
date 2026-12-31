@@ -436,3 +436,16 @@ Trước đây `kit.mjs plan` chỉ đặt mỗi nhân vật đứng yên một 
   Chỉnh tay luôn được ưu tiên.
 - **Cảnh đứng yên có chủ ý:** `"motion": "none"` trong `project.json` hoặc `node kit.mjs plan <dir> --motion none` cho cả video; theo từng cảnh: `"scenes": [{ "shot": 4, "motion": "none" }]`, `{ "shot": 4, "static": true }`, `{ "t": 12.5, "static": true }` hoặc `"staticShots": [4]`; trong code gọi `stillShot();` trong cảnh đó. Số thứ tự cảnh tính theo thứ tự render, giống số `S01, S02...` mà QC in ra.
 - **QC kiểm tra chuyển động nhân vật:** cảnh có nhân vật (từ 2 giây) bị coi là đứng yên nếu nhân vật chỉ mấp máy miệng. Trên 30% số cảnh nhân vật bị đứng yên thì CẢNH BÁO (`CHARACTER_MOTION_LOW`); trên 60% thì QC **FAIL** (`CHARACTER_MOTION_STATIC`, mã thoát 1). Chỉnh ngưỡng bằng `"qc": { "characterMotion": { "warnShare": 0.3, "failShare": 0.6 } }` hoặc `--motion-warn` / `--motion-fail`. `audit` đọc kết quả QC, nên khi FAIL thì `render` từ chối chạy trừ khi có `--force`.
+
+## Chữ mốc thời gian / sự kiện kiểu Rome
+
+Video mẫu Rome có các thẻ chữ hoạt hình như `hud(['DAWN', 'ROMA · 26 A.D.'], t0, t1)`: khung tối có dấu ngoặc ở góc, chữ hiện dần, đặt ở góc trên bên trái. Nay `node kit.mjs plan <dir>` tự thêm loại chữ này. Kiểu khung tối này dùng cho các cảnh trong câu chuyện và B-roll.
+
+- **Riêng cảnh quả địa cầu / bản đồ thế giới** dùng nhãn trắng ở giữa phía trên như đoạn mở đầu của video mẫu Rome: tên địa danh in hoa, kèm dòng nhỏ cho biết cách đây bao lâu (ví dụ ENGLAND / about 960 years ago). Bản đồ tự tô vàng quốc gia hoặc vùng đến và ghi tên địa danh. Có thể chỉ định địa danh bằng `"place"` trong `project.json`; nếu không có, công cụ lấy từ kịch bản.
+
+- **Tự nhận diện** năm và thời kỳ (`In 80 AD`, `1348`), thế kỷ (`fourteenth-century`), mốc ngày (`Day 3`), ngày tháng (`June 6, 1944`), sự kiện có tên (`The Great Fire`, `Black Death`, `Battle of Hastings`...) và thời điểm trong ngày (`at dusk`). Kết quả ghi ở `out/plan_captions.json`.
+- Các mốc cách nhau ít nhất 20 giây và 3 cảnh, không phải cảnh nào cũng có. Được đặt trên cả cảnh B-roll. Vị trí chọn theo seed ở góc trên bên trái hoặc trên bên phải, không bao giờ ở góc dưới bên trái để không đè lên thẻ địa danh. Đây chỉ là chữ tiêu đề trên màn hình, không thêm biển hiệu hay bảng chữ vào bối cảnh.
+- Chữ tự động là cụm danh từ ngắn: ưu tiên tên sự kiện có trong câu (ví dụ 1215 / MAGNA CARTA), nếu không có thì dùng địa danh kèm năm (1066 / ENGLAND) hoặc chỉ ghi năm. Bộ công cụ không cắt ngang câu để làm chữ.
+- **Muse nên ghi các mốc quan trọng vào danh sách captions trong project.json** và tự thêm hoặc chỉnh các mốc khác theo nhận định của mình bằng `hud([...], t0, t1)`.
+- **Tắt hoặc tự chỉ định:** `"captions": "none"` trong `project.json` hoặc `plan --captions none`; danh sách tự chỉ định sẽ thay cho lựa chọn tự động: `"captions": [{ "shot": 3, "text": "DAY 3 | GRAIN FOR THE CAMP" }, { "t": 33, "text": ["1348", "THE BLACK DEATH"] }]`. Số cảnh tính theo thứ tự render.
+- **QC** cảnh báo `CAPTIONS_MISSING` nếu kịch bản có mốc thời gian/sự kiện mà phim không có chữ mốc nào (chỉ là cảnh báo).

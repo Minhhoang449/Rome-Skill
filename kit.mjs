@@ -299,7 +299,7 @@ else if (cmd === 'qc') {
 }
 else if (cmd === 'plan') {
   const pArgs = [path.join(ENGINE, 'tools', 'plan_film.mjs'), P];
-  for (const flag of ['era', 'globe-dur', 'globe-hold', 'globe-spin', 'globe-zoom', 'channel', 'seed', 'registry', 'motion']) {
+  for (const flag of ['era', 'globe-dur', 'globe-hold', 'globe-spin', 'globe-zoom', 'channel', 'seed', 'registry', 'motion', 'captions']) {
     const v = opt(flag, null);
     if (v !== null) pArgs.push('--' + flag, v);
   }

@@ -432,6 +432,147 @@ function findPlace(text) {
 }
 
 
+// Globe destinations: display name, longitude, latitude, highlighted countries, matching words.
+const GLOBE_DEST = [
+ ['Athens',23.73,37.98,['Greece'],'athens'],
+ ['Greece',23.73,37.98,['Greece'],'ancient greece|greek|greeks'],
+ ['Sparta',22.43,37.07,['Greece'],'sparta'],
+ ['Normandy',-0.88,49.37,['France'],'normandy|omaha|d-day|english channel'],
+ ['Egypt',30.8,27.5,['Egypt'],'egyptian|pyramid|pyramids'],
+ ['Nile',31.2,27.8,['Egypt'],'nile'],
+ ['Giza',31.13,29.98,['Egypt'],'giza'],
+ ['Cairo',31.24,30.04,['Egypt'],'cairo'],
+ ['Alexandria',29.92,31.20,['Egypt'],'alexandria'],
+ ['Thebes',32.64,25.70,['Egypt'],'thebes|luxor'],
+ ['Rome',12.50,41.90,['Italy'],'rome|roman|romans|colosseum|forum'],
+ ['Pompeii',14.48,40.75,['Italy'],'pompeii'],
+ ['England',-1.5,52.2,['United Kingdom'],'england'],
+ ['Britain',-1.8,53.0,['United Kingdom'],'britain|great britain'],
+ ['London',-0.13,51.51,['United Kingdom'],'london'],
+ ['York',-1.08,53.96,['United Kingdom'],'york'],
+ ['Hastings',0.57,50.86,['United Kingdom'],'hastings'],
+ ['Runnymede',-0.56,51.44,['United Kingdom'],'runnymede'],
+ ['Lindisfarne',-1.80,55.68,['United Kingdom'],'lindisfarne'],
+ ['Scotland',-4.2,56.8,['United Kingdom'],'scotland'],
+ ['Paris',2.35,48.85,['France'],'paris'],
+ ['Scandinavia',8.5,60.5,['Norway','Sweden','Denmark'],'scandinavia|viking|vikings|fjord|north sea'],
+ ['Japan',138.0,36.2,['Japan'],'shogun|samurai'],
+ ['Kyoto',135.77,35.01,['Japan'],'kyoto'],
+ ['Edo',139.69,35.68,['Japan'],'edo'],
+ ['Tokyo',139.69,35.68,['Japan'],'tokyo'],
+ ['Osaka',135.50,34.69,['Japan'],'osaka'],
+ ['Texas',-99.0,31.0,['United States of America'],'texas'],
+ ['Arizona',-111.65,35.2,['United States of America'],'arizona'],
+ ['Tombstone',-110.07,31.71,['United States of America'],'tombstone'],
+ ['Dodge City',-100.02,37.75,['United States of America'],'dodge city'],
+ ['Kansas',-98.5,38.5,['United States of America'],'kansas'],
+ ['Nevada',-116.6,39.3,['United States of America'],'nevada'],
+ ['California',-119.5,37.2,['United States of America'],'california'],
+ ['New York',-74.0,40.71,['United States of America'],'new york'],
+ ['Boston',-71.06,42.36,['United States of America'],'boston'],
+ ['Philadelphia',-75.17,39.95,['United States of America'],'philadelphia'],
+ ['Western Frontier',-111.65,35.2,['United States of America'],'frontier|wild west|western frontier'],
+ ['America',-98,39,['United States of America'],'america|united states'],
+ ['Persia',53,32,['Iran'],'persia'],
+ ['Babylon',44.42,32.54,['Iraq'],'babylon'],
+ ['Constantinople',28.98,41.01,['Turkey'],'constantinople|byzantium|byzantine'],
+ ['Carthage',10.32,36.85,['Tunisia'],'carthage'],
+ ['Troy',26.24,39.96,['Turkey'],'troy'],
+ ['Jerusalem',35.23,31.78,['Israel'],'jerusalem'],
+ ['Moscow',37.62,55.75,['Russia'],'moscow'],
+ ['Berlin',13.40,52.52,['Germany'],'berlin'],
+ ['Madrid',-3.70,40.42,['Spain'],'madrid'],
+ ['Warsaw',21.01,52.23,['Poland'],'warsaw'],
+ ['Vienna',16.37,48.21,['Austria'],'vienna'],
+ ['Peru',-72.54,-13.16,['Peru'],'machu picchu|incas'],
+ ['Tenochtitlan',-99.13,19.43,['Mexico'],'tenochtitlan|aztec|aztecs'],
+];
+const EUROPE_COUNTRIES = ['France','Germany','Italy','Spain','Poland','Austria','United Kingdom','Belgium','Czechia','Netherlands','Switzerland','Hungary'];
+GLOBE_DEST.push(['Europe',10,48.5,EUROPE_COUNTRIES,'europe']);
+
+let globeGeo = { geo: null, countries: [] };
+try {
+  const { pathToFileURL } = await import('url');
+  const { fileURLToPath } = await import('url');
+  const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../web');
+  const geo = await import(pathToFileURL(path.join(web, 'lib', 'geo.js')).href);
+  const t = JSON.parse(fs.readFileSync(path.join(web, 'data', 'countries-50m.json'), 'utf8'));
+  globeGeo = { geo, countries: geo.feature(t, t.objects.countries).features };
+} catch {}
+const BIG_COUNTRY_CENTRES = { Russia:[90,60], Canada:[-98,56], France:[2.35,46.8], Norway:[8.5,61.5], Indonesia:[116,-2], Chile:[-71,-33], 'United States of America':[-98,39] };
+for (const f of globeGeo.countries) {
+  const n = f.properties.name;
+  const c = BIG_COUNTRY_CENTRES[n] || globeGeo.geo.geoCentroid(f);
+  GLOBE_DEST.push([n, +c[0].toFixed(2), +c[1].toFixed(2), [n], n.toLowerCase()]);
+}
+const globeEsc = (x) => x.replace(/[.*+?^$|()[\]\\]/g, '\\$&').replace(/[{}]/g, '\\$&');
+const GLOBE_MATCHERS = GLOBE_DEST.map((d, idx) => ({
+  d,
+  re: new RegExp('\\b(?:' + d[4].split('|').map(globeEsc).join('|') + ')\\b', 'i'),
+}));
+const COUNTRY_COUNT_START = GLOBE_DEST.length - globeGeo.countries.length;
+
+function findDestination(text, explicit = false) {
+  const t = String(text || '');
+  let best = null;
+  GLOBE_MATCHERS.forEach(({ d, re }, idx) => {
+    const m = re.exec(t);
+    if (!m) return;
+    // Country names in narration are proper nouns ("turkey" can be an ordinary word).
+    if (!explicit && idx >= COUNTRY_COUNT_START && m[0][0] !== m[0][0].toUpperCase()) return;
+    if (!best || m.index < best.index || (m.index === best.index && m[0].length > best.length)) best = { index: m.index, length: m[0].length, d };
+  });
+  return best ? { name: best.d[0], lon: best.d[1], lat: best.d[2], countries: [...best.d[3]] } : null;
+}
+function projectPlaceName() {
+  const raw = projectCfg.place || projectCfg.location || projectCfg.country;
+  if (typeof raw === 'string') return raw.trim();
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) return String(raw.name || raw.label || raw.country || '').trim();
+  return '';
+}
+function configuredGlobeDestination() {
+  const raw = projectCfg.place || projectCfg.location || projectCfg.country;
+  if (!raw) return null;
+  const obj = typeof raw === 'object' && !Array.isArray(raw) ? raw : null;
+  const name = projectPlaceName();
+  let d = name ? findDestination(name, true) : null;
+  if (obj && obj.lon != null && obj.lat != null && Number.isFinite(+obj.lon) && Number.isFinite(+obj.lat)) {
+    const lon = +obj.lon, lat = +obj.lat;
+    const f = globeGeo.countries.find(c => globeGeo.geo.geoContains(c, [lon, lat]));
+    d = { name: name || (f ? f.properties.name : ''), lon, lat, countries: f ? [f.properties.name] : [] };
+  }
+  const co = (obj && obj.country) || projectCfg.country;
+  if (typeof co === 'string' && co.trim()) {
+    const cd = findDestination(co, true);
+    if (cd) {
+      if (!d) d = { ...cd };
+      else d.countries = cd.countries;
+    }
+  }
+  if (d && name) d.name = name;
+  return d;
+}
+const CONFIGURED_GLOBE = configuredGlobeDestination();
+function globePlace(b, i) {
+  if (CONFIGURED_GLOBE) return { ...CONFIGURED_GLOBE, label: CONFIGURED_GLOBE.name.toUpperCase() };
+  const base = findPlace(b.text);
+  let d = findDestination(b.text);
+  if (!base) return null;
+  if (!d || d.name === 'Europe') {
+    for (let j = i + 1; j < beats.length; j++) {
+      const next = findDestination(beats[j].text);
+      if (next && next.name !== 'Europe') { d = next; break; }
+    }
+  }
+  if (d) return { ...base, ...d, name: d.name, label: d.name.toUpperCase() };
+  const fallback = {
+    GREECE:['Greece'], NORMANDY:['France'], GIZA:['Egypt'], ROME:['Italy'], EUROPE:EUROPE_COUNTRIES,
+    SCANDINAVIA:['Norway','Sweden','Denmark'], KYOTO:['Japan'], 'WESTERN FRONTIER':['United States of America']
+  };
+  const name = base.label.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  return { ...base, name, countries: fallback[base.label] || [] };
+}
+
 // 5. Generate src/10_film.js using createRhythm() from camera_presets.js
 const outRel = opt('out', path.join('src', '10_film.js'));
 const outPath = path.join(P, outRel);
@@ -613,7 +754,7 @@ for (let i = 0; i < beats.length; i++) {
   const shotLineStart = lines.length;
   const shotsBefore = emittedShots.length;
   const tExpr = i === 0 ? '0' : (b.lineId != null ? `LS(${b.lineId})` : (b.wordIdx != null ? `T(${b.wordIdx})` : b.t0.toFixed(2)));
-  const place = !usedGlobe && i <= 2 ? findPlace(b.text) : null;
+  const place = !usedGlobe && i <= 2 ? globePlace(b, i) : null;
 
   const tod = pickTod(b.text);
   const weather = pickWeather(b.text);
@@ -652,8 +793,8 @@ for (let i = 0; i < beats.length; i++) {
     emittedShots.push({ t: b.t0, kind: 'other', line: shotLineStart });
     lines.push(`{ const a = ${tExpr};`);
     lines.push(`  cshot(a, globeZoomIn(), () => {`);
-    lines.push(`    MAP.map({ t0: a, style: 'globe', cam: MAP.buildGlobeCam(a, [${fromLon}, ${fromLat}], [${place.lon}, ${place.lat}], { duration: ${gTiming.duration}, leadIn: ${gTiming.leadIn}, spin: ${gTiming.spin}, zoom: ${gTiming.zoom}, hold: ${gTiming.hold} }), cities: [{ at: [${place.lon}, ${place.lat}], name: '', t0: a + ${gTiming.arriveAt} }], traffic: { ships: ${iv.ships}, planes: 0, cars: 0, people: 0 } });`);
-    lines.push(`    BROLL.locationCard('${place.label}', '', { pos: 'bl', alpha: ramp(U, a + ${gTiming.cardAt}, a + ${+(gTiming.cardAt + 0.45).toFixed(2)}) });`);
+    lines.push(`    MAP.map({ t0: a, style: 'globe', cam: MAP.buildGlobeCam(a, [${fromLon}, ${fromLat}], [${place.lon}, ${place.lat}], { duration: ${gTiming.duration}, leadIn: ${gTiming.leadIn}, spin: ${gTiming.spin}, zoom: ${gTiming.zoom}, hold: ${gTiming.hold} }), cities: [{ at: [${place.lon}, ${place.lat}], name: ${JSON.stringify(place.name || '')}, cap: 1, t0: a + ${gTiming.arriveAt} }], highlight: ${JSON.stringify((place.countries || []).map(c => ({ c, col: '#ffd23f', label: false })))}, traffic: { ships: ${iv.ships}, planes: 0, cars: 0, people: 0 } });`);
+    lines.push(`    BROLL.locationCard(${JSON.stringify(place.label)}, '', { pos: 'bl', alpha: ramp(U, a + ${gTiming.cardAt}, a + ${+(gTiming.cardAt + 0.45).toFixed(2)}) });`);
     lines.push(`  }, { tr: 'fade' });`);
     lines.push(`}`);
     i = endIdx - 1;
@@ -882,6 +1023,234 @@ fs.writeFileSync(path.join(P, 'out', 'silence_suggestions.json'), JSON.stringify
     motionLog.push(entry);
   });
   for (const e of edits.sort((x, y) => y.s.blockStart - x.s.blockStart)) lines.splice(e.s.blockStart, e.s.blockEnd - e.s.blockStart, ...e.lines);
+}
+// ---- LY-171: cartoon date / event captions (same hud() time tag as the hand-built Rome example) ----
+const captionLog = [];
+{
+  const capCfg = projectCfg.captions;
+  const capOff = capCfg === 'none' || capCfg === false || opt('captions', null) === 'none';
+  const capRng = mulberry32((VIDEO_PLAN_SEED ^ 0x27d4eb2f) >>> 0);
+  const blocks = [];
+  lines.forEach((l, idx) => { if (/^\{ const a = /.test(l)) blocks.push(idx); });
+  const order = emittedShots.map((s, k) => ({ ...s, k })).sort((x, y) => (x.t - y.t) || (x.k - y.k));
+  const aligned = blocks.length === emittedShots.length;
+  if (!aligned) console.warn('Captions: ' + blocks.length + ' shot blocks vs ' + emittedShots.length + ' planned shots; captions skipped.');
+  const shotNoOf = new Map();
+  order.forEach((s, n) => shotNoOf.set(s.k, n + 1));
+  const blockOfShot = new Map();
+  emittedShots.forEach((s, k) => blockOfShot.set(shotNoOf.get(k), blocks[k]));
+  const endOfShot = (n) => (n < order.length ? order[n].t : (filmDuration || order[n - 1].t + 4));
+
+  const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  const ORD = '(?:\\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth)';
+  const MON = '(?:January|February|March|April|May|June|July|August|September|October|November|December)';
+  const EVENTS = /\b(?:the\s+)?(Magna Carta|Declaration of Independence|D-Day|D Day|Boston Massacre|Great Fire(?:\s+of\s+[A-Z][a-z]+)?|Black Death|Black Plague|Great Plague|French Revolution|Industrial Revolution|American Revolution|Civil War|World War (?:One|Two|I|II|1|2)|Great Depression|Gold Rush|Boston Tea Party|Gunpowder Plot|Hundred Years'? War|Trojan War|Punic Wars?|Crusades?|Reformation|Renaissance|Middle Ages|Bronze Age|Iron Age|Stone Age|Ice Age|Dark Ages|Fall of (?:Rome|Constantinople)|Siege of [A-Z][a-z]+|Battle of [A-Z][a-z]+(?:\s+[A-Z][a-z]+)?|Norman Conquest|Salem Witch Trials|Dust Bowl)\b/;
+  function detectCaption(text) {
+    const t = String(text || '');
+    let m;
+    if ((m = t.match(/\b(\d{1,4})\s*(A\.?\s?D\.?|B\.?\s?C\.?(?:E\.?)?|C\.?\s?E\.?)(?![a-z])/))) {
+      const era = m[2].replace(/[.\s]/g, '').toUpperCase();
+      return { main: m[1] + ' ' + (era === 'AD' ? 'A.D.' : era === 'BC' ? 'B.C.' : era === 'BCE' ? 'B.C.E.' : 'C.E.'), kind: 'year' };
+    }
+    if ((m = t.match(new RegExp('\\b(' + ORD + ')[- ]century(\\s+B\\.?C\\.?(?:E\\.?)?)?(?![a-z])', 'i')))) {
+      return { main: m[1].toUpperCase() + ' CENTURY' + (m[2] ? ' B.C.' : ''), kind: 'century' };
+    }
+    if ((m = t.match(/\b(\d{3,4})s\b/)) && +m[1] >= 500) return { main: m[1] + 's', kind: 'year' };
+    if ((m = t.match(/\b(?:in|by|around|year)\s+(\d{3,4})\b/i)) || (m = t.match(/\b(1\d{3}|20[0-2]\d)\b/))) {
+      const y = +m[1];
+      if (y >= 500 && y <= 2029) return { main: String(y), kind: 'year' };
+    }
+    if ((m = t.match(/\b(Day|Night|Year)\s+(\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten)\b/i))) {
+      const n = /^\d+$/.test(m[2]) ? m[2] : NUMW[m[2].toLowerCase()];
+      return { main: m[1].toUpperCase() + ' ' + n, kind: 'day' };
+    }
+    if ((m = t.match(new RegExp('\\b' + MON + '\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+\\d{3,4})?'))) || (m = t.match(new RegExp('\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?' + MON + '(?:,?\\s+\\d{3,4})?')))) {
+      return { main: m[0].toUpperCase(), kind: 'date' };
+    }
+    if ((m = t.match(EVENTS))) return { main: m[0].replace(/^the\s+/i, '').toUpperCase(), kind: 'event' };
+    if ((m = t.match(/\b(?:at|by|before|after)\s+(dawn|dusk|midnight|sunrise|sunset|nightfall|noon)\b/i))) return { main: m[1].toUpperCase(), kind: 'time' };
+    return null;
+  }
+  // Short noun-phrase captions only. Never cut a sentence into a verb fragment.
+  const PLACE_NAMES = ['Athens','Greece','Normandy','Omaha Beach','England','London','York','Paris','France','Rome','Italy','Pompeii','Herculaneum','Giza','Egypt','Cairo','Memphis','Alexandria','Thebes','Europe','Scandinavia','Norway','Denmark','Sweden','Iceland','Lindisfarne','Japan','Kyoto','Edo','Tokyo','Osaka','Texas','Arizona','Tombstone','Dodge City','Kansas','Nevada','California','China','India','Persia','Baghdad','Constantinople','Byzantium','Jerusalem','Turkey','Russia','Moscow','Germany','Berlin','Spain','Madrid','Portugal','Poland','Warsaw','Austria','Vienna','Babylon','Carthage','Troy','Sparta','Mycenae','Crete','Runnymede','Hastings','Agincourt','Waterloo','Britain','Scotland','Ireland','Wales','America','New York','Boston','Philadelphia','Washington','Mexico','Peru','Machu Picchu','Tenochtitlan','Vietnam','Korea','Australia','Africa','Asia','Nile','Thames'];
+  const NOT_PLACES = new Set(['january','february','march','april','may','june','july','august','september','october','november','december','monday','tuesday','wednesday','thursday','friday','saturday','sunday','king','queen','emperor','pharaoh','lord','sir','day','night','year','ad','bc','the']);
+  function placeOf(text) {
+    // Prefer the first actual place mentioned, using known names.
+    let best = null;
+    for (const name of PLACE_NAMES) {
+      const m = new RegExp('\\b' + name + '\\b', 'i').exec(text);
+      if (m && (!best || m.index < best.index)) best = { index: m.index, name };
+    }
+    if (best) return best.name.toUpperCase();
+    // Otherwise a capitalized name directly after a location preposition.
+    const re = /\b(?:in|at|near|across|through|toward|towards|into|on to|outside|inside|around)\s+(?:the\s+)?([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/g;
+    let m;
+    while ((m = re.exec(text))) {
+      const words = m[1].split(/\s+/);
+      if (NOT_PLACES.has(words[0].toLowerCase())) continue;
+      return m[1].toUpperCase();
+    }
+    const pl = projectCfg.place || projectCfg.location;
+    return projectPlaceName().toUpperCase();
+  }
+  function captionLines(c) {
+    const text = String(c.text || '');
+    const ev = text.match(EVENTS);
+    const place = placeOf(text);
+    if (ev) {
+      const name = ev[1].toUpperCase();
+      if (c.kind !== 'event' && c.kind !== 'time') return [c.main, name];
+      return place ? [name, place] : [name];
+    }
+    // Rome style: "DAWN" / "ROMA · 26 A.D."; for a year: year first, place below.
+    return place ? [c.main, place] : [c.main];
+  }
+
+  const beatTextAt = (t) => { let best = beats[0] ? beats[0].text : ''; for (const b of beats) if (b.t0 <= t + 0.05) best = b.text; return best; };
+  let chosen = [];
+  let detected = [];
+  if (aligned && !capOff) {
+    if (Array.isArray(capCfg)) {
+      for (const c of capCfg) {
+        if (!c || !c.text) continue;
+        let n = c.shot != null ? Number(c.shot) : null;
+        if (n == null && c.t != null) {
+          n = 1;
+          order.forEach((s, i) => { if (s.t <= Number(c.t) + 0.05) n = i + 1; });
+        }
+        if (!n || n < 1 || n > order.length) continue;
+        const parts = Array.isArray(c.text) ? c.text : String(c.text).split(/\s*\|\s*/);
+        chosen.push({ shot: n, lines: parts.map(x => String(x).toUpperCase()).slice(0, 2), source: 'project.json' });
+      }
+    } else {
+      order.forEach((s, i) => {
+        const n = i + 1;
+        const text = s.kind === 'char' && s.text ? s.text : beatTextAt(s.t);
+        const d = detectCaption(text);
+        if (d) detected.push({ shot: n, t: s.t, ...d, text });
+      });
+      let lastT = -Infinity, lastShot = -Infinity;
+      for (const c of detected) {
+        if (c.t - lastT < 20 || c.shot - lastShot < 3) continue;
+        chosen.push({ shot: c.shot, t: c.t, lines: captionLines(c), source: 'auto', kind: c.kind });
+        lastT = c.t; lastShot = c.shot;
+      }
+    }
+  }
+  // Map scenes use the Rome globe's own white title label. Other scenes keep the dark hud.
+  const nowYear = new Date().getFullYear();
+  const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  function timeAgo(text) {
+    const t = String(text ?? '');
+    const rel = t.match(/\b(?:about\s+|around\s+)?(\d[\d,]*)\s+years\s+ago\b/i);
+    if (rel) return rel[0].toLowerCase();
+    const d = detectCaption(t);
+    if (!d) {
+      if (/^\d{1,4}$/.test(t.trim())) return ago(+t.trim());
+      return '';
+    }
+    if (d.kind === 'year') {
+      const m = d.main.match(/^(\d+)(?:\s+(A\.D\.|B\.C\.|B\.C\.E\.|C\.E\.))?$/);
+      if (m) return ago(+m[1], /B/.test(m[2] || ''));
+      const decade = d.main.match(/^(\d+)s$/);
+      if (decade) return decade[1] + 's';
+    }
+    if (d.kind === 'century') return d.main.toLowerCase().toUpperCase().replace(/\s*B\.C\.$/, ' B.C.').replace(' CENTURY',' century');
+    if (d.kind === 'date') {
+      const y = d.main.match(/\b(1\d{3}|20\d{2})\b/);
+      if (y) return ago(+y[1]);
+    }
+    return '';
+  }
+  function ago(year, bc = false) {
+    const diff = bc ? nowYear + year - 1 : nowYear - year;
+    if (diff <= 0) return String(year) + (bc ? ' B.C.' : '');
+    let rounded = diff;
+    const step = diff >= 1000 ? 100 : diff >= 100 ? 10 : diff >= 20 ? 5 : 1;
+    rounded = Math.round(diff / step) * step;
+    return rounded + 0 === diff ? fmt(diff) + (diff === 1 ? ' year ago' : ' years ago') : 'about ' + fmt(rounded) + ' years ago';
+  }
+  for (let n = 1; n <= (aligned ? order.length : 0); n++) {
+    const start = blockOfShot.get(n);
+    if (start == null) continue;
+    let end = lines.length;
+    for (let j = start + 1; j < lines.length; j++) if (/^\{ const a = /.test(lines[j]) || /^\/\/ \[SILENCE\]/.test(lines[j])) { end = j; break; }
+    const mi = lines.findIndex((l, j) => j > start && j < end && /^\s*MAP\.map\(\{/.test(l));
+    if (mi < 0) continue;
+    const l = lines[mi];
+    const city = l.match(/cities: \[\{ at: \[[^\]]+\], name: ("(?:[^"\\]|\\.)*"), cap: 1, t0: a \+ ([\d.]+) \}\]/);
+    const explicit = chosen.find(c => c.shot === n && c.source === 'project.json');
+    const shotStart = order[n - 1].t, shotEnd = endOfShot(n);
+    const projectTime = projectCfg.date ?? projectCfg.year ?? projectCfg.period ?? '';
+    let sub = '';
+    if (projectTime !== '') sub = timeAgo(String(projectTime)) || String(projectTime);
+    if (!sub) {
+      const merged = beats.filter(bt => bt.t0 >= shotStart - 0.05 && bt.t0 < shotEnd - 0.05);
+      for (const bt of merged) { sub = timeAgo(bt.text); if (sub) break; }
+    }
+    if (!sub) {
+      for (const bt of beats) { sub = timeAgo(bt.text); if (sub) break; }
+    }
+    if (explicit) {
+      const parts = explicit.lines;
+      const datePart = parts.find(x => timeAgo(x));
+      const namePart = parts.find(x => x !== datePart);
+      if (parts.length === 2) {
+        const firstDate = timeAgo(parts[0]);
+        const secondDate = timeAgo(parts[1]);
+        explicit.globe = firstDate && !secondDate
+          ? { text: parts[1], sub: firstDate }
+          : { text: parts[0], sub: secondDate || parts[1] };
+      } else {
+        explicit.globe = { text: namePart || parts[0], sub: namePart ? timeAgo(datePart) : sub };
+      }
+    }
+    const timing = city ? +city[2] : 0;
+    const placeName = city ? JSON.parse(city[1]) : '';
+    let next = l.replace(/highlight: (\[.*?\]), traffic:/, (all, arr) => {
+      try {
+        const hs = JSON.parse(arr);
+        const when = Math.max(0, +(timing - 1).toFixed(2));
+        return 'highlight: [' + hs.map(h => '{ c: ' + JSON.stringify(h.c) + ', t0: a + ' + when + ", col: '#ffd23f', label: false }").join(', ') + '], traffic:';
+      } catch { return all; }
+    });
+    if (!capOff && (explicit || (!Array.isArray(capCfg) && placeName))) {
+      const title = explicit ? explicit.globe : { text: placeName.toUpperCase(), sub };
+      next = next.replace('traffic: {', 'title: { text: ' + JSON.stringify(title.text.toUpperCase()) + (title.sub ? ', sub: ' + JSON.stringify(title.sub) : '') + ', t0: a + ' + timing + ' }, traffic: {');
+    }
+    lines[mi] = next;
+  }
+
+  // Seeded placement within the Rome hud() look: top-left (Rome default) or top-right. Never bottom-left (location card).
+  const inserts = [];
+  for (const c of chosen) {
+    const start = blockOfShot.get(c.shot);
+    if (start == null) continue;
+    let end = lines.length;
+    for (let j = start + 1; j < lines.length; j++) if (/^\{ const a = /.test(lines[j]) || /^\/\/ \[SILENCE\]/.test(lines[j])) { end = j; break; }
+    let close = -1;
+    for (let j = end - 1; j > start; j--) { if (/^\s*\}\s*[,)]/.test(lines[j])) { close = j; break; } }
+    if (close < 0) continue;
+    const right = capRng() < 0.45;
+    const y = 40 + Math.floor(capRng() * 3) * 8;
+    const s0 = order[c.shot - 1];
+    if (lines.slice(start, close).some(l => /^\s*MAP\.map\(\{/.test(l) && /title: \{ text:/.test(l)) ||
+        (capOff === false && lines.slice(start, close).some(l => /^\s*MAP\.map\(\{ t0: a, style: 'globe'/.test(l)))) {
+      const mapLine = lines.slice(start, close).find(l => /^\s*MAP\.map\(\{/.test(l));
+      const tm = mapLine.match(/title: \{ text: ("(?:[^"\\]|\\.)*")(?:, sub: ("(?:[^"\\]|\\.)*"))?/);
+      captionLog.push({ shot: c.shot, t: +s0.t.toFixed(2), lines: tm ? [JSON.parse(tm[1]), ...(tm[2] ? [JSON.parse(tm[2])] : [])] : c.lines, position: 'top-center', style: 'globe-white', source: c.source });
+      continue;
+    }
+    const dur = Math.max(1.6, Math.min(4.0, endOfShot(c.shot) - s0.t - 0.2));
+    const width = Math.round(Math.max(...c.lines.map(l => l.length)) * 34 + 52);
+    const opt = right ? ', { x: ' + Math.max(1000, 1864 - width) + ', y: ' + y + ' }' : (y !== 44 ? ', { y: ' + y + ' }' : '');
+    const codeLine = '    hud(' + JSON.stringify(c.lines) + ', a + 0.15, a + ' + (dur + 0.15).toFixed(2) + opt + '); // caption (Rome hud style)' + (c.source === 'project.json' ? ' from project.json' : '');
+    inserts.push({ at: close, code: codeLine });
+    captionLog.push({ shot: c.shot, t: +s0.t.toFixed(2), lines: c.lines, position: right ? 'top-right' : 'top-left', source: c.source });
+  }
+  for (const ins of inserts.sort((x, y) => y.at - x.at)) lines.splice(ins.at, 0, ins.code);
+  fs.mkdirSync(path.join(P, 'out'), { recursive: true });
+  fs.writeFileSync(path.join(P, 'out', 'plan_captions.json'), JSON.stringify({ captions: capOff ? 'none' : (Array.isArray(capCfg) ? 'project.json' : 'auto'), detected: detected.map(d => ({ shot: d.shot, t: +d.t.toFixed(2), text: d.main, kind: d.kind })), emitted: captionLog }, null, 2) + '\n');
 }
 fs.writeFileSync(outPath, lines.join('\n') + '\n');
 

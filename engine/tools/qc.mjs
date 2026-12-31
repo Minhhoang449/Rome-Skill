@@ -712,6 +712,35 @@ export function actor(`);
       };
     }
 
+    // 9. Date / event captions (LY-171): warn when the script names dates or key events but the film draws no caption.
+    let captionSummary = null;
+    {
+      let script = '';
+      try { script = fs.readFileSync(path.join(P, 'script.txt'), 'utf8'); } catch {}
+      let film = '';
+      try { film = fs.readFileSync(path.join(P, 'src', '10_film.js'), 'utf8'); } catch {}
+      let cfg = {};
+      try { cfg = JSON.parse(fs.readFileSync(path.join(P, 'project.json'), 'utf8').replace(/^\uFEFF/, '')); } catch {}
+      const dateRes = [
+        /\b\d{1,4}\s*(?:A\.?\s?D\.?|B\.?\s?C\.?(?:E\.?)?|C\.?\s?E\.?)(?![a-z])/,
+        /\b(?:\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|\w+teenth|twentieth)[- ]century\b/i,
+        /\b(?:in|by|around)\s+(?:the\s+year\s+)?\d{3,4}\b/i,
+        /\b(?:1\d{3}|20[0-2]\d)\b/,
+        /\b(?:Day|Night|Year)\s+\d{1,3}\b/i,
+        /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}/,
+        /\b(?:Great Fire|Black Death|Great Plague|French Revolution|Civil War|World War (?:One|Two|I|II)|Great Depression|Gold Rush|Boston Tea Party|Crusades?|Battle of [A-Z][a-z]+|Siege of [A-Z][a-z]+)\b/,
+      ];
+      const hits = [];
+      for (const sent of script.split(/(?<=[.!?])\s+|\n/)) if (dateRes.some(re => re.test(sent))) hits.push(sent.trim().slice(0, 80));
+      const captionCalls = (film.match(/\b(?:hud|lowerThird|stamp|kinetic|title)\s*\(/g) || []).length + (film.match(/title:\s*\{\s*text/g) || []).length;
+      const optedOut = cfg.captions === 'none' || cfg.captions === false;
+      captionSummary = { script_date_or_event_lines: hits.length, caption_calls: captionCalls, opted_out: optedOut, examples: hits.slice(0, 4) };
+      if (hits.length && captionCalls === 0 && !optedOut) {
+        issues.push({ severity: 'WARN', code: 'CAPTIONS_MISSING', shot: null, frame: null,
+          detail: `script mentions dates/events (${hits.length} line(s), e.g. "${hits[0]}") but the film has no on-screen date/event caption. Run "node kit.mjs plan" or add hud(['1066', 'NORMAN LANDING'], a, a + 4) in the Rome style.` });
+      }
+    }
+
     const errors = issues.filter(i => i.severity === 'ERROR');
     const warns = issues.filter(i => i.severity === 'WARN');
     const report = {
@@ -722,6 +751,7 @@ export function actor(`);
       summary: { errors: errors.length, warnings: warns.length, status: errors.length === 0 ? (warns.length === 0 ? 'PASS' : 'PASS_WITH_WARNINGS') : 'FAIL' },
       broll: brollSummary,
       characterMotion: characterMotionSummary,
+      captions: captionSummary,
       audio: audioInfo,
       scriptLint: scriptLintSummary,
       uniqueness: uniquenessSummary,
