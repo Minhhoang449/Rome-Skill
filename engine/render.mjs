@@ -31,12 +31,23 @@ try {
   await pg.waitForFunction(() => window.ready || window.err, null, { timeout: 180000 });
   const err = await pg.evaluate(() => window.err);
   if (err) throw new Error('page error: ' + err);
+  const draftStart = process.env.ALIX_DRAFT_START;
   const t0 = Date.now();
   for (const f of frames) {
     const file = path.join(outdir, 'f' + String(f).padStart(4, '0') + '.jpg');
     if (process.env.RESUME && fs.existsSync(file)) continue;
-    const d = await pg.evaluate(([f, q]) => { window.renderFrame(f); return document.getElementById('c').toDataURL('image/jpeg', q); }, [f, +qual]);
-    fs.writeFileSync(file, Buffer.from(d.split(',')[1], 'base64'));
+    const d = await pg.evaluate(([frame, q, draft]) => {
+      window.renderFrame(frame);
+      let canvas = document.getElementById('c');
+      if (draft) {
+        const small = window.__draftCanvas ??= Object.assign(document.createElement('canvas'), {width:1280,height:720});
+        small.getContext('2d').drawImage(canvas,0,0,1280,720);
+        canvas = small;
+      }
+      return canvas.toDataURL('image/jpeg', q);
+    }, [draftStart == null ? f : Number(draftStart)+2*f, +qual, draftStart != null]);
+    fs.writeFileSync(file+'.part', Buffer.from(d.split(',')[1], 'base64'));
+    fs.renameSync(file+'.part',file);
   }
   console.log('done ' + frames.length + ' frames, ' + ((Date.now() - t0) / frames.length / 1000).toFixed(2) + ' s/frame');
 } finally { await b.close(); srv.close(); }

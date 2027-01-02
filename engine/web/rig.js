@@ -177,14 +177,14 @@ function pattern(kind, base, pc, x0, x1, y0, y1) {
 const tPath = (w, top, bot, flare, rT = 34) => () => { const hw = w / 2, hb = w / 2 + flare; g.beginPath(); g.moveTo(-hw + rT, top); g.lineTo(hw - rT, top); g.quadraticCurveTo(hw + 2, top, hw + 2, top + rT); g.lineTo(hb, bot - 12); g.quadraticCurveTo(hb, bot, hb - 12, bot); g.lineTo(-hb + 12, bot); g.quadraticCurveTo(-hb, bot, -hb, bot - 12); g.lineTo(-hw - 2, top + rT); g.quadraticCurveTo(-hw - 2, top, -hw + rT, top); g.closePath(); };
 const jag = (w, top, bot, n = 7, d = 16) => () => { g.beginPath(); g.moveTo(-w / 2 + 20, top); g.lineTo(w / 2 - 20, top); g.quadraticCurveTo(w / 2 + 2, top, w / 2 + 4, top + 24); g.lineTo(w / 2 + 10, bot - d); for (let i = 0; i <= n; i++) { const x = w / 2 + 10 - (w + 20) * i / n; g.lineTo(x, bot - (i % 2 ? 0 : d) + hsh(i * 3.1) * 6); } g.lineTo(-w / 2 - 4, top + 24); g.quadraticCurveTo(-w / 2 - 2, top, -w / 2 + 20, top); g.closePath(); };
 
-function torso(sp, G, top, bot, wf, om = 0) {
+function torso(sp, G, top, bot, wf, om = 0, crouch = 0) {
   const cl = sp.top, c = cl.col, c2 = cl.col2 || '#c3c7d0', w = G.torsoW * wf, H = bot - top;
   if (cl.kind === 'swaddle') { // a baby wrapped in a blanket: one soft cocoon from the chin to the feet, folds + a hem band
     const b3 = -4, ww = w * 1.12, sw = () => { g.beginPath(); g.moveTo(-ww * 0.42, top - 14); g.quadraticCurveTo(0, top - 30, ww * 0.42, top - 14); g.quadraticCurveTo(ww * 0.62, top + (b3 - top) * 0.45, ww * 0.4, b3 - 8); g.quadraticCurveTo(0, b3 + 10, -ww * 0.4, b3 - 8); g.quadraticCurveTo(-ww * 0.62, top + (b3 - top) * 0.45, -ww * 0.42, top - 14); g.closePath(); };
     cloth(sw, c, -ww, ww, top - 30, b3, { pattern: cl.pattern, pcol: cl.pcol, edge: 0.5 });
     for (let i = 0; i < 3; i++) curve([-ww * 0.4, top + (b3 - top) * (0.25 + i * 0.22)], [0, top + (b3 - top) * (0.32 + i * 0.22)], [ww * 0.42, top + (b3 - top) * (0.18 + i * 0.22)], 3, rgba(shade(c, -0.5), 0.35));
     curve([-ww * 0.42, top - 12], [0, top + 8], [ww * 0.42, top - 12], 9, cl.band || shade(c, 0.3)); return b3; }
-  const long = { coat: 0.55, labcoat: 0.55, dress: 0.45, raincoat: 0.3, kurta: 0.5, tunic: 0.42, toga: 0.55, fur: 0.22, hide: 0.18, parka: 0.2 }[cl.kind] || 0, b2 = bot + long * G.R * 1.6;
+  const long = { coat: 0.55, labcoat: 0.55, dress: 0.45, raincoat: 0.3, kurta: 0.5, tunic: 0.42, toga: 0.55, fur: 0.22, hide: 0.18, parka: 0.2 }[cl.kind] || 0, b2 = bot + long * G.R * 1.6 * (1 - crouch);
   const flare = long ? 16 : 6, P0 = cl.kind === 'fur' || cl.kind === 'hide' ? jag(w, top, b2, 8, cl.kind === 'fur' ? 18 : 10) : tPath(w, top, b2, flare), x0 = -w / 2 - flare, x1 = w / 2 + flare;
   const open = ['cardigan', 'coat', 'labcoat', 'suit', 'blazer', 'flannelOpen'].includes(cl.kind);
   // layer under an open front / vest
@@ -289,15 +289,18 @@ export function chr(sp, o = {}) {
   if (o.sit) hipY = -o.sit;
   else if (walking) { const wp = walkPose(G, o.walk, face, o.run ? 1 : 0); hipY = -(wp.hipH + shoeH); legs = wp.legs.map((l) => ({ ...l, x: l.k ? -face * R * 0.04 : face * R * 0.04 })); }
   else { hipY = -(G.legL + shoeH) + Math.abs(shift) * 0.15; for (const k of [0, 1]) legs.push({ k, fx: (k ? 1 : -1) * R * (0.3 - av * 0.12) * (prof ? 0.55 : 1) + shift * 0.3, x: (k ? 1 : -1) * R * 0.3 * (1 - av * 0.5), lift: 0, tilt: 0, stance: true }); }
+  // Lower the pelvis while keeping both soles on the ground.
+  const crouch=walking || o.sit ? 0 : clamp(o.crouch || 0);
+  hipY += crouch*G.legL*.44;
   const breath = Math.sin(t * 2.1 + seed) * 0.012;
   const bend = (o.bend || 0) + (walking ? 0.05 * face : 0), torsoTop = hipY - G.torsoH * (1 + breath * 0.4);
   const legsKind = sp.legs.kind;
   const drawLeg = (L, far) => {
     const tl = L.tilt || 0, ah = shoeH * 1.05, hx = (prof ? 0 : L.x * 0.85) + shift * 0.6, hy = hipY - G.legT * 0.35, fx = L.fx + Math.sin(tl) * ah, fy = -L.lift - Math.cos(tl) * ah;
     const col = far ? shade(legCol, -0.28) : legCol, len = walking ? G.legL + G.legT * 0.35 + shoeH * 0.05 : Math.hypot(fx - hx, fy - hy);
-    const pref = prof ? [face, -0.2] : [L.x < 0 ? -1 : 1, 0];
-    if (THIN.includes(legsKind)) hose([hx, hy], [fx, fy], len, G.legT * 0.62, col, { taper: 0.9, puff: 0, prefer: pref });
-    else { hose([hx, hy], [fx, fy], len, G.legT, col, { seam: sp.legs.seam !== false, taper: legsKind === 'shalwar' ? 0.7 : 0.94, puff: legsKind === 'cargo' || legsKind === 'shalwar' ? 0.1 : 0, prefer: pref, knee: 1 });
+    const pref = prof || crouch ? [face, -0.2] : [L.x < 0 ? -1 : 1, 0];
+    if (THIN.includes(legsKind)) hose([hx, hy], [fx, fy], len+crouch*G.legL*.5, G.legT * 0.62, col, { taper: 0.9, puff: 0, prefer: pref });
+    else { hose([hx, hy], [fx, fy], len+crouch*G.legL*.5, G.legT, col, { seam: sp.legs.seam !== false, taper: legsKind === 'shalwar' ? 0.7 : 0.94, puff: legsKind === 'cargo' || legsKind === 'shalwar' ? 0.1 : 0, prefer: pref, knee: 1 });
       const ang = Math.atan2(fy - hy, fx - hx); g.save(); g.translate(fx - Math.cos(ang) * 4, fy - Math.sin(ang) * 4); g.rotate(ang - Math.PI / 2); rr(-G.legT * 0.56, -16, G.legT * 1.12, 15, 6, sp.legs.cuff || shade(col, 0.15)); if (legsKind === 'joggers') rr(-G.legT * 0.5, -8, G.legT, 10, 4, shade(col, -0.2)); g.restore();
       if (legsKind === 'cargo') { g.save(); g.translate(lerp(hx, fx, 0.5), lerp(hy, fy, 0.5)); rr(-G.legT * 0.42, -14, G.legT * 0.7, 26, 4, rgba(shade(col, -0.25), 0.7)); g.restore(); } }
     shoe(sp.shoes || {}, L.fx, -L.lift, L.k ? 1 : -1, v, tl, G, far);
@@ -319,16 +322,22 @@ export function chr(sp, o = {}) {
   g.save(); g.translate(shift, hipY); g.rotate(bend + shift * -0.0012); if (walking) g.scale(1, 1 - 0.022 * Math.pow(Math.abs(Math.cos(o.walk * TAU * 2)), 3)); else if (o.land) g.scale(1 + 0.04 * o.land, 1 - 0.06 * o.land); g.translate(0, -hipY);
   const shY = torsoTop + G.slT * 0.95, shX = G.torsoW * wf / 2 - G.slT * 0.8, AL0 = G.armL;
   const armInfo = (sd) => {
+    const target=sd<0?o.gripL:o.gripR;
     const spec = sd < 0 ? o.armL : o.armR, reach = sd < 0 ? o.reachL : o.reachR;
     const sx = prof ? (sd === face ? 0.08 : -0.08) * R * face : sd * shX, sy = shY; let hx, hy, key = 'down';
     if (reach) { hx = reach[0]; hy = reach[1]; key = 'reach'; }
     else { const a = armTarget(spec, t, AL0); key = a.key; let qx = a.x, qy = a.y;
       if (key === 'wave') qx += Math.sin(t * 10) * 0.2 * R;
-      if (walking && o.run && (key === 'down' || key === 'relax')) { const ph = (o.walk + (sd === face ? 0.5 : 0) - 0.06) * TAU, sw = Math.sin(ph); const dx = sw * 0.7 * R, dy = AL0 * (0.5 - 0.12 * Math.abs(sw)); if (prof) return { sd, s: [sx, sy], h: [sx + dx * face, sy + dy], key, front: false }; return { sd, s: [sx, sy], h: [sx + sd * 0.32 * R, sy + dy + sw * sd * 0.18 * R], key, front: false }; }
-      if (walking && (key === 'down' || key === 'relax')) { const ph = (o.walk + (sd === face ? 0.5 : 0) - 0.06) * TAU; const sw = Math.sin(ph); if (prof) { const dx = sw * 0.62 * R; hx = sx + dx * face; hy = sy + Math.sqrt(Math.max(0, (0.97 * AL0) ** 2 - dx * dx)); return { sd, s: [sx, sy], h: [hx, hy], key, front: false }; } qx += sw * 0.1 * R; }
+      if (walking && !target && o.run && (key === 'down' || key === 'relax')) { const ph = (o.walk + (sd === face ? 0.5 : 0) - 0.06) * TAU, sw = Math.sin(ph); const dx = sw * 0.7 * R, dy = AL0 * (0.5 - 0.12 * Math.abs(sw)); if (prof) return { sd, s: [sx, sy], h: [sx + dx * face, sy + dy], key, front: false }; return { sd, s: [sx, sy], h: [sx + sd * 0.32 * R, sy + dy + sw * sd * 0.18 * R], key, front: false }; }
+      if (walking && !target && (key === 'down' || key === 'relax')) { const ph = (o.walk + (sd === face ? 0.5 : 0) - 0.06) * TAU; const sw = Math.sin(ph); if (prof) { const dx = sw * 0.62 * R; hx = sx + dx * face; hy = sy + Math.sqrt(Math.max(0, (0.97 * AL0) ** 2 - dx * dx)); return { sd, s: [sx, sy], h: [hx, hy], key, front: false }; } qx += sw * 0.1 * R; }
       if (prof) { hx = sx + face * Math.abs(qx) * (FRONT_POSES.has(key) ? 0.75 : 1); } else hx = sx + sd * qx;
       hy = sy + qy + Math.sin(t * 1.6 + sd + seed) * 1.4; }
-    return { sd, s: [sx, sy], h: [hx, hy], key, front: FRONT_POSES.has(key) || (!prof && Math.sign(hx) !== sd && Math.abs(hx) < G.torsoW * wf / 2) };
+    if(target && o.stageMatrix){
+      const pt=stagePoint(o.stageMatrix,target), weight=clamp(target[2]??1);
+      hx=lerp(hx,pt.x,weight); hy=lerp(hy,pt.y,weight);
+      if(weight>.5 && key!=='face') key='hold';
+    }
+    return { sd, s: [sx, sy], h: [hx, hy], key, front: !!target || FRONT_POSES.has(key) || (!prof && Math.sign(hx) !== sd && Math.abs(hx) < G.torsoW * wf / 2) };
   };
   const AL = armInfo(-1), AR = armInfo(1);
   if (SFXH) { for (const spec of [o.armL, o.armR]) if (Array.isArray(spec) && Array.isArray(spec[0])) for (let i = 1; i < spec.length; i++) sfx(spec[i][1] === 'clap' ? 'clap1' : 'rustle', spec[i][0] + (spec[i][1] === 'clap' ? 0.14 : 0), spec[i][1] === 'clap' ? 0.6 : 0.3); if (o.zzz) sfx('snore', NOW, 0.35); if (o.expr === 'sleepy' && o.yawn) sfx('yawn', o.yawn, 0.4); }
@@ -350,7 +359,7 @@ export function chr(sp, o = {}) {
   // hood / collar ring behind the head
   if (['hoodie', 'vest', 'puffervest', 'raincoat', 'parka'].includes(sp.top.kind)) { const hc = ['vest', 'puffervest'].includes(sp.top.kind) ? (sp.top.col2 || '#c3c7d0') : sp.top.col, hp = () => P.blob([[-R * 0.9 * wf, torsoTop + 30], [-R * 0.86 * wf, torsoTop - 16], [-R * 0.42, torsoTop - 40], [R * 0.42, torsoTop - 40], [R * 0.86 * wf, torsoTop - 16], [R * 0.9 * wf, torsoTop + 30], [0, torsoTop + 14]]); cloth(hp, shade(hc, -0.04), -R, R, torsoTop - 34, torsoTop + 26, { edge: 0.55 }); ell(0, torsoTop - 8, R * 0.34 * wf, 13, shade(hc, -0.5)); }
   if (sp.top.kind === 'fur' || sp.top.kind === 'hide') { /* bare shoulders: nothing */ }
-  torso(sp, G, torsoTop, hipY + G.legT * (o.sit ? 0.12 : 0.5), wf);
+  torso(sp, G, torsoTop, hipY + G.legT * (o.sit ? 0.12 : 0.5), wf, 0, crouch);
   // head shadow on the collar (the big head blocks the light)
   g.save(); g.globalAlpha = 0.22; ell(LIGHT.x * -R * 0.1, torsoTop + 10, R * 0.72 * wf, R * 0.2, '#140c1c'); g.restore();
   if (sp.acc?.includes('lanyard')) { curve([-24, torsoTop + 4], [0, torsoTop + 66], [24, torsoTop + 4], 3, sp.lan || '#3a7bd5'); rr(-16, torsoTop + 58, 32, 40, 4, '#f4f4f0'); rr(-12, torsoTop + 64, 24, 11, 2, sp.lan || '#3a7bd5'); }
@@ -360,7 +369,7 @@ export function chr(sp, o = {}) {
   // arms live BEHIND the chest (front view). A hand that comes in front of the body (hold, cross, type, face...) is redrawn over it,
   // clipped away around the shoulder pivot, so the joint itself always stays tucked behind the clothes and never moves.
   const vestish = (['vest', 'puffervest'].includes(sp.top.kind) && !bare) || ['fur', 'hide', 'tunic', 'toga'].includes(sp.top.kind) || (bare && sp.top.kind === 'tee');
-  const armhole = (A) => { if (!vestish) return; g.save(); g.beginPath(); g.arc(A.s[0], A.s[1], G.slT * 0.9, 0, TAU); g.clip(); torso(sp, G, torsoTop, hipY + G.legT * (o.sit ? 0.12 : 0.5), wf, 1); g.restore(); };
+  const armhole = (A) => { if (!vestish) return; g.save(); g.beginPath(); g.arc(A.s[0], A.s[1], G.slT * 0.9, 0, TAU); g.clip(); torso(sp, G, torsoTop, hipY + G.legT * (o.sit ? 0.12 : 0.5), wf, 1, crouch); g.restore(); };
   const overBody = (A) => { g.save(); g.beginPath(); g.rect(-4000, -4000, 8000, 8000); g.arc(A.s[0], A.s[1], G.slT * 1.15, 0, TAU); g.clip('evenodd'); drawArm(A, false); g.restore(); };
   const inFront = (A) => A.front || (Math.abs(A.h[0]) < G.torsoW * wf * 0.42 && A.h[1] > torsoTop && A.h[1] < hipY + G.legT);
   const late = [];
@@ -389,10 +398,27 @@ export function chr(sp, o = {}) {
   if (sp.acc?.includes('nurseCap')) { poly([[-R * 0.72, -R * 0.64], [-R * 0.56, -R * 1.22], [R * 0.56, -R * 1.22], [R * 0.72, -R * 0.64]], '#f5f4f0'); rr(-R * 0.7, -R * 0.76, R * 1.4, R * 0.12, 3, '#3b5878'); }
   // ---- face sprites (the user's sheets) ----
   const ex = EXPR[o.expr || 'neutral'] || EXPR.neutral, eyeId = o.eyes || ex[0];
-  const eyeW = R * 1.36 * (sp.eyeScale || 1), eyeY = -R * 0.16 + (sp.eyeY || 0) * R, fx = face * av * R * 0.5;
+  const aim=o.lookAt && o.stageMatrix ? stagePoint(o.stageMatrix,o.lookAt) : null;
+  const distance=aim ? Math.max(80,Math.hypot(aim.x,aim.y)) : 1;
+  const gazeX=aim?aim.x/distance:0, gazeY=aim?aim.y/distance:0;
+  const eyeW = R * 1.36 * (sp.eyeScale || 1), eyeY = -R * 0.16 + (sp.eyeY || 0) * R + gazeY*R*.095, fx = face * av * R * 0.5+gazeX*R*.054;
   const blinkT = ((t + hsh(seed) * 7) % 3.9), blink = o.blinkOff || eyeId === '20' || eyeId === '33' ? 0 : (blinkT < 0.14 ? 1 - Math.abs(blinkT - 0.07) / 0.07 : 0);
   if (prof) { spr('eyes' + eyeId, fx + face * R * 0.1, eyeY, eyeW, { flip: o.eyesFlip, half: face > 0 ? 'R' : 'L', sx: 0.78, sy: 1 - blink * 0.9 }); if (sp.brow !== false) spr('brow' + eyeId, fx + face * R * 0.1, eyeY, eyeW, { half: face > 0 ? 'R' : 'L', sx: 0.78, filter: sp.browFilter || '' }); }
   else { spr('eyes' + eyeId, fx, eyeY, eyeW, { flip: o.eyesFlip, sx: 1 - av * 0.25, sy: 1 - blink * 0.9 }); if (sp.brow !== false) spr('brow' + eyeId, fx, eyeY - blink * 3, eyeW, { flip: o.eyesFlip, sx: 1 - av * 0.25, filter: sp.browFilter || '' }); }
+  // Preserve the original lids and brows. Only round eyes get movable pupils.
+  if(aim && ['00','30'].includes(eyeId)){
+    const scaleX=prof ? .78 : 1-av*.25, scaleY=1-blink*.9;
+    for(const eye of eyeBox('eyes'+eyeId)??[]){
+      if(prof && Math.sign(eye.cx)!==face)continue;
+      const x=fx+(prof?face*R*.1:0)+eye.cx*eyeW*scaleX;
+      const y=eyeY+eye.cy*eyeW*scaleY;
+      const w=eye.rx*eyeW*scaleX,h=eye.ry*eyeW*scaleY;
+      ell(x,y,w*.92,h*.89,'#fff');
+      const px=x+gazeX*w*.39, py=y+gazeY*h*.34;
+      ell(px,py,w*.44,h*.57,'#0b0a0d');
+      ell(px-w*.13,py-h*.21,w*.12,h*.14,'#fff');
+    }
+  }
   if (sp.mous) { const mc = sp.mous; blob([[fx - R * 0.36, R * 0.4], [fx - R * 0.1, R * 0.32], [fx, R * 0.36], [fx + R * 0.1, R * 0.32], [fx + R * 0.36, R * 0.4], [fx + R * 0.22, R * 0.47], [fx, R * 0.42], [fx - R * 0.22, R * 0.47]], mc); }
   if (sp.beard) blob([[-R * 0.6, R * 0.2], [-R * 0.5, R * 0.75], [0, R * 1.02], [R * 0.5, R * 0.75], [R * 0.6, R * 0.2], [0, R * 0.62]], sp.beard);
   // mouth: smaller and anchored by its TOP below the eyes so it never overlaps them
@@ -462,7 +488,12 @@ function qcArmSeq(spec) {
   if (!Array.isArray(spec) || !Array.isArray(spec[0])) return null;
   try { return spec.map(k => [+(+k[0]).toFixed(2), Array.isArray(k[1]) ? 'xy' : String(k[1])]); } catch { return null; }
 }
+// Convert a world contact to joint space after camera, scale, lean and walking bob.
+function stagePoint(stage,[x,y]){
+  return g.getTransform().inverse().transformPoint(stage.transformPoint({x,y}));
+}
 export function actor(sp, x, y, o = {}) { put(y + (o.zb || 0), () => {
+  if(o.gripL||o.gripR||o.lookAt)o={...o,stageMatrix:g.getTransform()};
   const s = o.s || 1;
   if (typeof window !== 'undefined' && window.__QC_ON && (o.alpha == null || o.alpha > 0.2)) {
     const Gq = geo(sp), Rq = Gq.R, jumpQ = o.jump || 0;

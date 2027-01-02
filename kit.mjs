@@ -11,9 +11,10 @@
 // node kit.mjs build <project>
 // node kit.mjs preview <project>            one still near the middle of every shot + contact sheet
 // node kit.mjs sfx list | new <name> --from <similar> | build [name ...] | preview <name> [--play]
-// node kit.mjs render <project> [--start 0] [--end 89] [--workers 4] [--resume]
+// node kit.mjs render <project> [--start 0] [--end 89] [--workers 4] [--resume] [--fast | --draft]
 import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
 import { spawn, spawnSync } from 'child_process';
+import {renderWorkers} from './engine/tools/render_workers.mjs';
 
 const KIT = path.dirname(fileURLToPath(import.meta.url));
 const ENGINE = path.join(KIT, 'engine');
@@ -159,9 +160,19 @@ async function renderAll() {
   const end = Math.min(total - 1, Number(opt('end', total - 1)));
   if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start) die('Invalid frame range');
   const count = end - start + 1;
-  const workers = Math.max(1, Math.min(count, Number(opt('workers', 4))));
+  const draft = has('draft'), fast = has('fast');
+  if (draft && fast) die('Choose --fast or --draft.');
+  const optimized = fast || draft;
+  const samples = draft ? Math.ceil(count / 2) : count;
+  const first = draft ? 0 : start;
+  const requested = Number(opt('workers', 4));
+  if (!Number.isInteger(requested) || requested < 1) die('Invalid --workers');
+  const {workers,gib,capped}=renderWorkers(samples,requested);
+  console.log('Physical RAM '+gib.toFixed(2)+' GiB. '+(capped?'8 GiB or less, limiting Chrome workers to 2.':'Using '+workers+' Chrome worker(s).'));
   const full = start === 0 && end === total - 1;
-  const dir = path.join(P, full ? 'frames' : 'frames-preview-range');
+  const mode = draft ? 'draft' : fast ? 'fast' : 'standard';
+  const dir = optimized ? path.join(P,'out',mode+'-frames',full ? 'full' : start+'-'+end)
+                        : path.join(P, full ? 'frames' : 'frames-preview-range');
   const resume = has('resume');
   if (!resume) fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true }); fs.mkdirSync(path.join(P, 'out'), { recursive: true });
@@ -171,13 +182,18 @@ async function renderAll() {
   if (!fs.existsSync(audio) && !has('silent')) die('Audio not found: ' + audio + '. Mix audio first (see SKILL.md), pass --audio <file>, or pass --silent.');
 
   const t0 = Date.now();
-  console.log('Rendering frames ' + start + '-' + end + ' (' + count + ') with ' + workers + ' workers, 1920x1080, 30 fps, no swiftshader.');
+  console.log('Rendering frames ' + start + '-' + end + ' (' + count + ') with ' + workers + ' workers, ' + mode + ', '+samples+' sampled frames, no swiftshader.');
   const jobs = [];
   for (let i = 0; i < workers; i++) {
     const a = start + Math.floor(i * count / workers), b = start + Math.floor((i + 1) * count / workers) - 1;
+    // Interleave heavy and light shots so a single worker does not draw the whole globe intro.
+    const range = optimized ? [path.join(ENGINE,'render.mjs'),dir,(first+i)+'-'+(first+samples-1),String(workers),draft?'0.83':'0.93']
+                            : [path.join(P,'render.mjs'),dir,a+'-'+b];
     jobs.push(new Promise(resolve => {
       const env = { ...process.env }; delete env.RESUME; if (resume) env.RESUME = '1'; if (has('no-shade')) env.NO_SHADE = '1';
-      const ch = spawn(process.execPath, [path.join(P, 'render.mjs'), dir, a + '-' + b], { cwd: P, env, windowsHide: true });
+      if (optimized) env.WEB = path.join(P,'web');
+      if (draft) env.ALIX_DRAFT_START = String(start);
+      const ch = spawn(process.execPath, range, { cwd: P, env, windowsHide: true });
       ch.stdout.on('data', d => process.stdout.write('[worker ' + i + '] ' + d));
       ch.stderr.on('data', d => process.stderr.write('[worker ' + i + '] ' + d));
       ch.on('error', e => { console.error(e); resolve(1); });
@@ -186,23 +202,24 @@ async function renderAll() {
   }
   const codes = await Promise.all(jobs);
   if (codes.some(c => c !== 0)) die('A render worker failed: ' + codes.join(',') + '. Fix the error and rerun with --resume.');
-  const missing = []; for (let f = start; f <= end; f++) if (!fs.existsSync(frameFile(dir, f))) missing.push(f);
+  const missing = []; for (let f = first; f < first+samples; f++) if (!fs.existsSync(frameFile(dir, f))) missing.push(f);
   if (missing.length) die('Missing ' + missing.length + ' frames; first missing: ' + missing[0]);
   const frameSec = (Date.now() - t0) / 1000;
 
-  const name = opt('out', full ? 'final.mp4' : 'range_' + start + '_' + end + '.mp4');
+  const name = opt('out', draft ? 'draft_'+start+'_'+end+'.mp4' : full ? 'final.mp4' : 'range_' + start + '_' + end + '.mp4');
   const dest = path.resolve(P, 'out', name);
   const videoSec = count / 30;
-  const args = ['-v','error','-y','-framerate','30','-start_number',String(start),'-i',path.join(dir,'f%04d.jpg')];
+  const args = ['-v','error','-y','-framerate',draft?'15':'30','-start_number',String(first),'-i',path.join(dir,'f%04d.jpg')];
   if (fs.existsSync(audio) && !has('silent')) {
     if (start > 0) args.push('-ss', String(start / 30));
     args.push('-i', audio, '-map','0:v:0','-map','1:a:0','-c:a','aac','-b:a','192k','-af','apad');
   } else args.push('-map','0:v:0');
-  args.push('-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-t',videoSec.toFixed(3),'-movflags','+faststart',dest);
+  if (draft) args.push('-vf','fps=30');
+  args.push('-c:v','libx264','-preset',draft?'ultrafast':fast?'veryfast':'medium','-crf',draft?'23':'18','-pix_fmt','yuv420p','-t',videoSec.toFixed(3),'-movflags','+faststart',dest);
   run(FF, args);
   const totalSec = (Date.now() - t0) / 1000;
   const timing = [
-    'workers: ' + workers,
+    'mode: '+mode, 'samples: '+samples, 'workers: ' + workers, 'physical_ram_gib: '+gib.toFixed(2),
     'frames: ' + count + ' (' + start + '-' + end + ')',
     'video_duration_s: ' + videoSec.toFixed(2),
     'frame_render_wall_s: ' + frameSec.toFixed(2),
@@ -210,12 +227,12 @@ async function renderAll() {
     'render_min_per_video_min_frames_only: ' + (frameSec / videoSec).toFixed(2),
     'render_min_per_video_min_total: ' + (totalSec / videoSec).toFixed(2)
   ].join('\n') + '\n';
-  fs.writeFileSync(path.join(P, 'out', full ? 'render_timing.txt' : 'range_timing.txt'), timing);
+  fs.writeFileSync(path.join(P, 'out', draft ? 'draft_timing.txt' : full ? 'render_timing.txt' : 'range_timing.txt'), timing);
   console.log(timing + 'video: ' + dest);
-  const picked = []; const n = Math.min(count, 36);
-  for (let i = 0; i < n; i++) picked.push(start + Math.min(count - 1, Math.floor((i + 0.5) * count / n)));
-  await sheetFrom(picked.map(f => frameFile(dir, f)), path.join(P, 'out', full ? 'frame_sheet.jpg' : 'range_sheet.jpg'));
-  if (full) {
+  const picked = []; const n = Math.min(samples, 36);
+  for (let i = 0; i < n; i++) picked.push(first + Math.min(samples - 1, Math.floor((i + 0.5) * samples / n)));
+  await sheetFrom(picked.map(f => frameFile(dir, f)), path.join(P, 'out', draft ? 'draft_sheet.jpg' : full ? 'frame_sheet.jpg' : 'range_sheet.jpg'));
+  if (full && !draft) {
     const { recordRender } = await import(pathToFileURL(path.join(ENGINE, 'tools', 'channel_registry.mjs')).href);
     const rec = recordRender(P, { channel: opt('channel', null), registryDir: opt('registry', null) || undefined });
     if (rec) console.log('channel registry updated: ' + rec.file + ' (' + rec.totalVideos + ' video(s))');

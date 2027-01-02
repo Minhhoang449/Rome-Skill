@@ -184,10 +184,10 @@ export const ERA_CATALOG = {
       { id: 'rome', call: (tod, dofExpr) => `SET.rome({ tod: '${tod}', doorX: 520, dof: ${dofExpr} })`, kw: ['rome', 'street', 'forum', 'villa', 'patron', 'line', 'market'] },
     ],
     costumes: {
-      hero: 'ancient(1, "toga")',
+      hero: '{...C.roman(1,"worker"),...heroIn({})}',
       cast: [
-        { role: 'citizen', expr: 'ancient(2, "tunic")', kw: ['citizen', 'worker', 'crowd'] },
-        { role: 'patron', expr: 'ancient(3, "toga")', kw: ['patron', 'senator', 'noble'] },
+        { role: 'citizen', expr: 'C.roman(2, "citizen")', kw: ['citizen', 'worker', 'crowd'] },
+        { role: 'patron', expr: 'C.roman(3, "patron")', kw: ['patron', 'senator', 'noble'] },
       ],
     },
     props: [],

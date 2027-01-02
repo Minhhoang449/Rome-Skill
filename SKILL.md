@@ -365,7 +365,7 @@ Fix problems and preview again before rendering the full video.
 
 ## 8. Final render, join and encode
 
-Default: **4 parallel chunk workers**, **1920x1080**, **30 fps**, **without swiftshader**.
+Default: **2 workers on systems with up to 8 GiB physical RAM, 4 otherwise**, **1920x1080**, **30 fps**, **without swiftshader**.
 
 ```powershell
 node "$KIT\kit.mjs" render "$P" --workers 4
@@ -947,12 +947,13 @@ The channel registry records action scenes from both narrative cutaways (`BROLL.
 
 **The problem this fixes.** The rig supports real character motion (`walkTo()`, arm keyframes, `ex()` expression timelines, `headTilt`, yawns), and the hand-built Egypt/Rome examples use it. The auto planner (`kit.mjs plan`), however, used to place every character in one fixed pose, and QC only measured camera motion, so a film where people stood like statues still passed.
 
-**What `plan` does now.** Every planned character shot gets seeded, varied baseline motion, written as `MOTION.hero(...)` / `MOTION.cast(...)` calls at the top of `src/10_film.js` (a small generated helper built on the rig API):
-- walk-ins and approaches (`walk: 'walkIn' | 'approach'`) and guard patrol walks (`walk: 'patrol'`) when the line mentions guards, patrols, sentries or the watch;
-- arm gestures timed across the shot (point, open palm, show, shrug, think, cheer), about one motion beat every 2.3–3 s;
-- an expression change keyed to the line's sentiment;
-- idle head motion and a nod.
-Consecutive character shots never get the same motion kind with the same timing, and the choice is seeded from the plan seed. B-roll, globe and silent-beat shots get no character motion.
+**Motion follows the line.** The planner uses English action cues and word times, following the Rome example. Characters approach a queue before reacting, look down to read, or respond to danger. Listeners react after the action. If there is no specific action, keep the hands at rest. Only add manual pointing when the viewer can see the intended target. See `out/plan_motion.json` for the intent, pose and planned offset. The generated `MOTION.hero` and `MOTION.cast` helpers use the project's word clock when available. B-roll, globe and silence shots are unchanged.
+
+For shots of at least 1.9 seconds, English cues can stage a coin pickup and handoff, opening a door, lifting and carrying a sack, hammering iron, or a staggered escape. Try “You pick up a coin and pay the merchant.” Check `marks` in seconds from the cut and optional `response` for a second clause such as “then celebrate”. B-roll can still take priority.
+
+See [100 Muse moves](docs/MUSE_MOVES.md) for English and Vietnamese trigger phrases. On character beats lasting at least 1.9 seconds the earliest matching library cue wins. Separate independent actions into separate beats. Confirm `intent` and shot-local `marks.cue` in `out/plan_motion.json`. Rendering existing demo sources preserves their own direction.
+
+For manual interaction, pass stage coordinates to `actor` as `lookAt:[x,y]`, `gripL:[x,y,weight]` and `gripR:[x,y,weight]`. Grip weight and `crouch` range from 0 to 1. For existing films, generate the new plan in a working copy and merge the desired beats. The planner rewrites the shot list. Sync `tools/direct_motion.mjs`, `tools/acting_plan.mjs`, `tools/move_catalog.mjs`, `tools/era_catalog.mjs` alongside the planner and update `web/acting.js`, `web/moves.js`, `web/rig.js`, and `web/action/` from the engine.
 
 **Muse still directs the key beats.** The baseline only stops characters from standing like statues. For the moments that matter (a reaction, an entrance, a confrontation), replace the `MOTION.*` call with your own direction using the manual API, for example:
 ```javascript
@@ -1006,3 +1007,12 @@ The auto planner uses the dark cartoon time tag `hud(["1215", "MAGNA CARTA"], t0
   Shot numbers follow render order (the `S01, S02...` numbers QC prints). `text` is one line, two lines separated by `|`, or an array of two strings.
 - **Manual captions.** Muse should supply good, specific captions in the captions list of project.json for the key moments, and add or adjust other captions by judgement, e.g. `hud(['DAY 3', '5:40 AM · CAMP'], a + 0.15, a + 3.5);` or with `{ x, y }` for the top-right.
 - **QC.** If `script.txt` mentions dates or events but `src/10_film.js` has no caption call (`hud`, `lowerThird`, `stamp`, `kinetic`, `title`, or a globe `title:`), QC warns `CAPTIONS_MISSING`. It is a warning only, and it is skipped when `"captions": "none"`.
+
+
+## Render options for Muse
+
+Keep the channel, QC and audit steps above. Add one option to `node kit.mjs render <project> --channel "<Channel Name>"`.
+
+- Use `--draft` to review timing and framing, preferably with `--start` and `--end`. The draft samples every other original frame and exports 720p at 30 fps with repeated frames. Audio stays at normal speed. It writes a separate draft MP4 and does not register a published episode.
+- Use `--fast` for faster 1080p at 30 fps. This distributes frames across workers and uses intermediate JPEG quality 0.93 and x264 veryfast. Compression and output size can change. Standard rendering remains the default.
+- All render modes enforce a two-worker maximum on machines with up to 8 GiB physical RAM, even with an explicit higher request. Use `--workers 1` under memory pressure. Keep `engine/tools/render_workers.mjs` with the CLI. Use `--resume` only for unchanged inputs, range and mode. Optimized frames are cached separately in `out/fast-frames` or `out/draft-frames`. Test timings include worker startup and encoding and exclude the contact sheet.

@@ -420,7 +420,11 @@ Lịch sử kênh lưu các cảnh hành động, gồm cả cảnh xen (`BROLL.
 
 Trước đây `kit.mjs plan` chỉ đặt mỗi nhân vật đứng yên một tư thế, còn QC chỉ đo chuyển động camera, nên video có nhân vật đứng như tượng vẫn báo đạt. Nay:
 
-- **`plan` tự thêm chuyển động cơ bản** cho mọi cảnh có nhân vật: đi bộ vào khung hình hoặc đi tới gần người khác, lính gác đi tuần khi lời thoại nhắc tới lính gác/tuần tra, cử chỉ tay theo lời thoại (chỉ tay, mở lòng bàn tay, nhún vai...), đổi biểu cảm theo sắc thái câu, nghiêng đầu và gật đầu nhẹ. Chuyển động được chọn theo seed và thay đổi giữa các cảnh liên tiếp. Cảnh B-roll, quả địa cầu và khoảng lặng không bị thêm chuyển động nhân vật.
+- **Diễn theo câu kể kiểu Rome.** Planner nhận diện hành động bằng từ khóa tiếng Anh, căn theo thời điểm của từ nếu có. Ví dụ, nhân vật bước tới cuối hàng rồi quan sát, người đang chờ quay lại nhìn sau đó. Khi chưa có hành động cụ thể, tay thả lỏng. Chỉ thêm động tác chỉ tay thủ công khi có vật hoặc người cụ thể trong khung. Xem `out/plan_motion.json` để rà ý định và thời điểm.
+- Với cảnh từ 1,9 giây, planner có thể ghép các nhịp nhặt và trao đồng tiền, mở cửa, nâng và vác bao, rèn sắt hoặc nghe báo động rồi chạy. Ví dụ “You pick up a coin and pay the merchant.” Các mốc `marks` tính bằng giây từ đầu cảnh. Với câu có “then” hoặc “but”, xem thêm `response` nếu có phản ứng tiếp theo. B-roll vẫn có thể thay một cảnh diễn.
+- Khi dựng tay, `actor` nhận `lookAt:[x,y]`, `gripL` và `gripR` dạng `[x,y,mức_bám]` theo tọa độ sân khấu. Mức bám và độ khuỵu gối `crouch` từ 0 đến 1.
+- [100 động tác Muse](docs/MUSE_MOVES.md) có cụm gợi ý tiếng Anh và tiếng Việt. Mỗi cảnh nhân vật từ 1,9 giây chọn một động tác theo cụm khớp đầu tiên. Giữ nguyên phim mẫu cũ khi chỉ render. Chạy lại planner trên bản sao để áp dụng thư viện.
+- Với phim cũ đã chỉnh tay, chạy `plan` trên bản sao rồi ghép các đoạn cần vì lệnh này ghi lại danh sách cảnh. Đồng bộ `tools/direct_motion.mjs`, `tools/acting_plan.mjs`, `tools/move_catalog.mjs`, `tools/era_catalog.mjs` cùng planner và `web/acting.js`, `web/moves.js`, `web/rig.js`, `web/action/` từ engine.
 - **Muse vẫn phải tự đạo diễn các nhịp chuyển động quan trọng** theo nhận định của mình, thay lời gọi `MOTION.hero(...)` / `MOTION.cast(...)` bằng API thủ công, ví dụ:
   ```javascript
   const w = walkTo(HERO, -540, -140, a, { speed: 170, endView: 0.5 });
@@ -449,3 +453,18 @@ Video mẫu Rome có các thẻ chữ hoạt hình như `hud(['DAWN', 'ROMA · 2
 - **Muse nên ghi các mốc quan trọng vào danh sách captions trong project.json** và tự thêm hoặc chỉnh các mốc khác theo nhận định của mình bằng `hud([...], t0, t1)`.
 - **Tắt hoặc tự chỉ định:** `"captions": "none"` trong `project.json` hoặc `plan --captions none`; danh sách tự chỉ định sẽ thay cho lựa chọn tự động: `"captions": [{ "shot": 3, "text": "DAY 3 | GRAIN FOR THE CAMP" }, { "t": 33, "text": ["1348", "THE BLACK DEATH"] }]`. Số cảnh tính theo thứ tự render.
 - **QC** cảnh báo `CAPTIONS_MISSING` nếu kịch bản có mốc thời gian/sự kiện mà phim không có chữ mốc nào (chỉ là cảnh báo).
+
+
+## Render nhanh cho Muse
+
+Vẫn chạy QC và audit trước khi render. Ví dụ với kênh Goofball History, thay đường dẫn và tên kênh cho đúng dự án.
+
+```powershell
+node kit.mjs render <project> --channel "Goofball History" --draft --start 0 --end 89 --workers 2
+node kit.mjs render <project> --channel "Goofball History" --fast --workers 2
+```
+
+- `--draft` xuất riêng bản nháp 720p, vẽ 15 hình mỗi giây rồi lặp khung để phát 30 fps, giữ tốc độ tiếng và không ghi lịch sử phát hành.
+- `kit.mjs render` tự đo tổng RAM vật lý bằng `engine/tools/render_workers.mjs`. Máy tối đa 8 GiB chạy tối đa 2 workers kể cả khi lệnh yêu cầu nhiều hơn. Dùng `--workers 1` nếu đang thiếu RAM. Máy lớn hơn mặc định dùng 4. Kiểm tra `physical_ram_gib` và `workers` trong báo cáo thời gian render.
+- `--fast` giữ 1080p và đủ 30 hình mỗi giây. Chất lượng JPEG trung gian giảm từ 0,96 xuống 0,93 và x264 dùng veryfast. Dung lượng và độ nén có thể thay đổi. Bỏ cả hai tùy chọn để dùng chế độ chuẩn.
+- Máy ít RAM nên thử 2 rồi 3 worker với cùng đoạn ngắn. Chỉ dùng `--resume` khi giữ nguyên nội dung, chế độ và khoảng khung. Bộ nhớ đệm riêng nằm trong `out/fast-frames` hoặc `out/draft-frames`.
